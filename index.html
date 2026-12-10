@@ -356,7 +356,7 @@
 
       <div class="err" id="setupErr"></div>
       <div style="height:16px"></div>
-      <button class="btn" id="btnAnalyze" type="button" data-i18n="analyze">Get My Report</button>
+      <button class="btn ghost" id="btnAnalyze" type="button" data-i18n="analyze">Get My Report</button>
       <p class="privacy" data-i18n-html="privacySetup"><b>Private:</b> your photo stays on your phone — nothing is uploaded.</p>
     </div>
   </section>
@@ -582,7 +582,7 @@
 
       <div class="err" id="hairErr"></div>
       <div style="height:16px"></div>
-      <button class="btn teal" id="btnHairGo" type="button" data-i18n="hairGo">Plan My Hair</button>
+      <button class="btn teal ghost" id="btnHairGo" type="button" data-i18n="hairGo">Plan My Hair</button>
       <p class="privacy" data-i18n-html="privacySetup"><b>Private:</b> your photo stays on your phone — nothing is uploaded.</p>
     </div>
 
@@ -1816,20 +1816,46 @@ function setPhoto(img, url){
   $("#btnHairChange").style.display = "block";
   hideErr(); hideHairErr();
 }
-function loadPhotoFile(f, errFn){
+function loadPhotoFile(f, errFn, onOk){
   if (!f) return;
   const url = URL.createObjectURL(f);
   const img = new Image();
-  img.onload = () => setPhoto(img, url);
+  img.onload = () => { setPhoto(img, url); if (onOk) onOk(); };
   img.onerror = () => errFn(t().errFile);
   img.src = url;
 }
 const fileInput = $("#fileInput");
 $("#uplBox").addEventListener("click", () => fileInput.click());
-fileInput.addEventListener("change", () => loadPhotoFile(fileInput.files && fileInput.files[0], showErr));
+/* v7.1: picking a photo runs the report right away — the exact same
+   action as the button below (local guardrail first, honest error if
+   the photo fails it). The button stays as the re-run fallback for
+   after changing options. */
+fileInput.addEventListener("change", () => {
+  const f = fileInput.files && fileInput.files[0];
+  fileInput.value = "";
+  loadPhotoFile(f, showErr, () => $("#btnAnalyze").click());
+});
 const hairFileInput = $("#hairFileInput");
 $("#hairUplBox").addEventListener("click", () => hairFileInput.click());
-hairFileInput.addEventListener("change", () => loadPhotoFile(hairFileInput.files && hairFileInput.files[0], showHairErr));
+/* v7.1: same for the hair studio — auto-plan on pick. runHair(false)
+   is exactly what the Plan button runs (guardrail included); the
+   button stays as the re-run fallback. */
+hairFileInput.addEventListener("change", () => {
+  const f = hairFileInput.files && hairFileInput.files[0];
+  hairFileInput.value = "";
+  loadPhotoFile(f, showHairErr, autoHairPlan);
+});
+function autoHairPlan(){
+  const btn = $("#btnHairGo");
+  btn.textContent = t().scan[2];
+  const done = () => {
+    btn.textContent = t().hairGo;
+    const e = $("#hairErr");
+    if (e.style.display === "block")
+      e.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  runHair(false).then(done, done);
+}
 $("#btnHeroCta").addEventListener("click", () => { state.mode = "outfit"; show("scr-setup"); fileInput.click(); });
 $("#btnResultPhoto").addEventListener("click", () => { show("scr-setup"); fileInput.click(); });
 function showErr(msg){ const e = $("#setupErr"); e.textContent = msg; e.style.display = "block"; }
