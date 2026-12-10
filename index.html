@@ -674,10 +674,11 @@
         <div class="genstatus" id="gridStatus" hidden></div>
         <div id="gridWrap" hidden>
           <div class="gridbox"><img id="gridImg" alt="CutCue 9-style grid"><div class="gridcells" id="gridCells"></div></div>
-          <p class="hsdisc" data-i18n="gridNote">All 9 are AI-generated ideas on your photo — tap a square to pick that style.</p>
+          <p class="hsdisc" data-i18n="gridNote">All 9 are AI-generated ideas — a square may differ slightly from its name; the 4-angle view is the reference. Tap a square to pick.</p>
           <div class="gridsel" id="gridSel"></div>
           <div class="minirow">
             <button class="btn teal" id="btnAngles" type="button"></button>
+            <button class="btn ghost genbtn" id="btnGridReroll" type="button" data-i18n="gridRerollBtn">Try another 9-style grid</button>
             <button class="btn ghost" id="btnGridPoster" type="button" data-i18n="gridPosterBtn">Save grid poster</button>
           </div>
           <div class="genstatus" id="anglesStatus" hidden></div>
@@ -685,7 +686,10 @@
             <div class="gridbox"><img id="anglesImg" alt="CutCue 4-angle view"><div class="anglecells" id="angleCells"></div></div>
             <p class="hsdisc" data-i18n="anglesNote">Side and back views are AI estimates drawn from your front photo — a guide for your stylist, not a photo of you.</p>
             <div class="anglestalk" id="anglesTalk"></div>
-            <button class="btn teal" id="btnAnglesPoster" type="button" data-i18n="anglesPosterBtn" style="margin-top:12px">Save 4-angle poster</button>
+            <div class="minirow" style="margin-top:12px">
+              <button class="btn teal" id="btnAnglesPoster" type="button" data-i18n="anglesPosterBtn">Save 4-angle poster</button>
+              <button class="btn ghost genbtn" id="btnAnglesReroll" type="button" data-i18n="anglesRerollBtn">Try another 4-angle view</button>
+            </div>
           </div>
         </div>
       </div>
@@ -871,7 +875,8 @@ en:{
   gridTag:"3 · 9-style grid — pick your look",
   gridSub:"One picture, nine hairstyles on your own face. The first row is your top 3 picks; tap any square to choose.",
   gridBtn:"Create my 9-style grid — free",
-  gridNote:"All 9 are AI-generated ideas on your photo — tap a square to pick that style.",
+  gridNote:"All 9 are AI-generated ideas — a square may differ slightly from its name; the 4-angle view is the reference. Tap a square to pick.",
+  gridRerollBtn:"Try another 9-style grid",
   gridTopTag:"Top pick",
   gridSelTag:"You picked #{n}",
   gridCardBtn:"See its full logic card",
@@ -881,10 +886,11 @@ en:{
   gridPosterTitle:"My 9 hairstyles — which one?",
   anglesNote:"Side and back views are AI estimates drawn from your front photo — a guide for your stylist, not a photo of you.",
   anglesPosterBtn:"Save 4-angle poster",
+  anglesRerollBtn:"Try another 4-angle view",
   anglesPosterTitle:"Show this to your stylist — 4 angles",
   angleFront:"Front",
-  angleRight:"Right side",
-  angleLeft:"Left front",
+  angleRight:"Side",
+  angleLeft:"Three-quarter",
   angleBack:"Back",
   talkCardTitle:"Show this to your stylist",
   posterBtn:"Create My Plan Poster", dlBtn:"Save Poster",
@@ -1237,7 +1243,8 @@ zh:{
   gridTag:"3 · 9宫格选款",
   gridSub:"一张图，9 款发型长在你自己脸上。第一行是为你主推的 3 款，点任意一格选款。",
   gridBtn:"生成我的9宫格选款图 — 免费",
-  gridNote:"9 款均为 AI 在你照片上生成的示意，点一格选款。",
+  gridNote:"9 款均为 AI 生成示意，个别格可能与名称略有出入，以四角度图为准。点一格选款。",
+  gridRerollBtn:"换一张九宫格",
   gridTopTag:"主推",
   gridSelTag:"你选了第 {n} 款",
   gridCardBtn:"看它的完整逻辑卡",
@@ -1247,10 +1254,11 @@ zh:{
   gridPosterTitle:"我的9款发型，选哪款？",
   anglesNote:"侧面与背面为 AI 按正面推测的示意，是给理发师看的参考，不是你的实拍。",
   anglesPosterBtn:"保存四角度海报",
+  anglesRerollBtn:"换一张四角度",
   anglesPosterTitle:"拿给理发师看 — 四角度",
   angleFront:"正面",
-  angleRight:"右侧",
-  angleLeft:"左前",
+  angleRight:"侧面",
+  angleLeft:"斜侧",
   angleBack:"背面",
   talkCardTitle:"请照这张卡剪",
   posterBtn:"生成我的方案海报", dlBtn:"保存海报",
@@ -1600,7 +1608,8 @@ pt:{
   gridTag:"3 · Grade de 9 estilos — escolha o seu",
   gridSub:"Uma imagem, nove penteados no seu próprio rosto. A primeira fileira são seus 3 favoritos; toque num quadrado para escolher.",
   gridBtn:"Criar minha grade de 9 estilos — grátis",
-  gridNote:"Os 9 são ideias geradas por IA na sua foto — toque num quadrado para escolher o estilo.",
+  gridNote:"Os 9 são ideias geradas por IA — um quadrado pode diferir um pouco do nome; os 4 ângulos são a referência. Toque para escolher.",
+  gridRerollBtn:"Gerar outra grade de 9",
   gridTopTag:"Favorito",
   gridSelTag:"Você escolheu o nº {n}",
   gridCardBtn:"Ver o cartão de lógica completo",
@@ -1610,10 +1619,11 @@ pt:{
   gridPosterTitle:"Meus 9 penteados — qual escolho?",
   anglesNote:"Laterais e costas são estimativas da IA a partir da sua foto frontal — guia para o salão, não uma foto sua.",
   anglesPosterBtn:"Salvar pôster de 4 ângulos",
+  anglesRerollBtn:"Gerar outros 4 ângulos",
   anglesPosterTitle:"Mostre no salão — 4 ângulos",
   angleFront:"Frente",
-  angleRight:"Lado direito",
-  angleLeft:"Frente esquerda",
+  angleRight:"Lado",
+  angleLeft:"Três quartos",
   angleBack:"Costas",
   talkCardTitle:"Mostre isto ao seu cabeleireiro",
   posterBtn:"Criar Meu Pôster do Plano", dlBtn:"Salvar Pôster",
@@ -3124,12 +3134,17 @@ function buildPrompt(kind, promptKey){
     const nine = nineStyles();
     if (kind === "grid9") {
       const list = nine.map((s, i) => (i + 1) + ") " + s.prompt).join(", ");
-      return "Create a clean 3x3 grid collage photo, nine equal square panels " +
-        "with thin white dividers, like an ID-photo contact sheet on a plain " +
-        "white background. Every panel shows " + who + " with the same face " +
-        "and identity from the reference photo, front-facing, wearing the " +
+      return "Create one clean 3x3 grid collage photo with exactly nine " +
+        "panels in exactly 3 rows and 3 columns, no extra rows, no extra " +
+        "panels, and no partial or cropped heads. All nine panels are " +
+        "equal size and aligned in a strict grid with thin white dividers, " +
+        "like an ID-photo contact sheet on a plain white background. Each " +
+        "panel contains exactly one complete head and shoulders, fully " +
+        "inside that panel, showing " + who + " with the same face and " +
+        "identity from the reference photo, front-facing, wearing the " +
         "same clothes, only the hairstyle changes in each panel: " + list +
-        ". All hairstyles neat, smooth, salon-finished, no frizz. " +
+        ". Keep the nine hairstyles visually very different from one " +
+        "another. All hairstyles neat, smooth, salon-finished, no frizz. " +
         "Photorealistic, even studio lighting, no text, no labels, no watermark.";
     }
     const s = nine[promptKey] || nine[0];
@@ -3138,13 +3153,17 @@ function buildPrompt(kind, promptKey){
       : pool === "female"
       ? "back view of the head showing the layers and length"
       : "back view of the head showing the layers and outline";
-    return "Create a clean 2x2 grid collage photo, four equal square panels " +
-      "with thin white dividers, plain white background, showing " + who +
-      " with the same face and identity from the reference photo, wearing " +
-      "the same clothes, with the exact same hairstyle in all four panels: " +
-      s.prompt + ". Top-left panel: front view facing camera. Top-right " +
-      "panel: right side profile view. Bottom-left panel: left " +
-      "three-quarter view. Bottom-right panel: " + back + ". Neat, smooth, " +
+    return "Create one clean 2x2 grid collage photo with exactly four " +
+      "panels in exactly 2 rows and 2 columns, no extra rows and no " +
+      "extra panels. All four panels are equal size and aligned in a " +
+      "strict grid with thin white dividers, plain white background, " +
+      "showing " + who + " with the same face and identity from the " +
+      "reference photo, wearing the same clothes, with the identical " +
+      "hairstyle and identical hair color in all four panels: " +
+      s.prompt + ". Do not change the hairstyle or hair color between " +
+      "panels. Top-left panel: front view facing camera. Top-right " +
+      "panel: side profile view. Bottom-left panel: three-quarter " +
+      "view. Bottom-right panel: " + back + ". Neat, smooth, " +
       "salon-finished hair, no frizz. Photorealistic, even studio " +
       "lighting, no text, no labels, no watermark.";
   }
@@ -3405,7 +3424,7 @@ $("#hairOut").addEventListener("click", async ev => {
    row = the 3 logic-card picks, then 6 inspiration styles chosen
    from the pool library by face-shape / texture / length fit,
    always including 2 colour styles). Tapping a square picks that
-   style; the 4-angle view (front / right / left-front / back) of
+   style; the 4-angle view (front / side / three-quarter / back) of
    the picked style is one more generation, unlocked by the same
    beta signup as the logic cards. Both pictures save as posters.
    Grid pictures are AI ideas, never dressed up as real photos,
@@ -3414,6 +3433,7 @@ $("#hairOut").addEventListener("click", async ev => {
 let photoSeq = 0;
 let gridState = { img: null, sel: 0, anglesImg: null, anglesSel: -1, key: "" };
 let pendingAngles = false;
+let gridGenBusy = false;
 let gridSaveTimer = null;
 
 function gridKey(){
@@ -3526,12 +3546,20 @@ function renderGridSection(){
         "<div class='trow'><span>" + l + "</span></div>").join("") + "</div>";
   }
 }
-async function runGrid(){
+async function runGrid(keepSel){
   const d = t(), st = $("#gridStatus"), btn = $("#btnGrid9");
+  const reroll = $("#btnGridReroll");
+  if (gridGenBusy) return;
   if (!genState.consent) { showGenStatus(st, d.genNeedConsent); return; }
   if (!state.img) { showGenStatus(st, d.errNoPhoto); return; }
   if (activeProvider().id === "none") { showGenStatus(st, d.genOff); return; }
+  gridGenBusy = true;
   btn.disabled = true;
+  if (reroll) reroll.disabled = true;
+  const anglesReroll = $("#btnAnglesReroll");
+  if (anglesReroll) anglesReroll.disabled = true;
+  const anglesBtn = $("#btnAngles");
+  if (anglesBtn) anglesBtn.disabled = true;
   showGenStatus(st, d.genWorking);
   try {
     const res = await generatePreview(
@@ -3539,10 +3567,13 @@ async function runGrid(){
     if (res.status === "ok" && res.imageUrl) {
       genState.used++;               // one generation = one count
       updateGenCount();
-      gridState = { img: res.imageUrl, sel: 0, anglesImg: null,
-                    anglesSel: -1, key: gridKey() };
+      gridState = { img: res.imageUrl,
+                    sel: keepSel ? gridState.sel : 0,
+                    anglesImg: keepSel ? gridState.anglesImg : null,
+                    anglesSel: keepSel ? gridState.anglesSel : -1,
+                    key: gridKey() };
       lastPreviews.grid9 = res.imageUrl;
-      delete lastPreviews.angles;
+      if (!keepSel) delete lastPreviews.angles;
       st.hidden = true;
       renderGridSection();
       saveLast();
@@ -3554,19 +3585,30 @@ async function runGrid(){
   } catch(e) {
     showGenStatus(st, d.genError);
   } finally {
+    gridGenBusy = false;
     btn.disabled = !genState.consent;
+    if (reroll) reroll.disabled = !genState.consent;
+    if (anglesReroll) anglesReroll.disabled = !genState.consent;
+    if (anglesBtn) anglesBtn.disabled = false;
   }
 }
 async function runAngles(){
   const d = t(), st = $("#anglesStatus"), btn = $("#btnAngles");
+  const reroll = $("#btnAnglesReroll"), gridReroll = $("#btnGridReroll");
   /* Locked: the email wall comes first; applyLockState re-runs this
      after signup so the user lands straight on their 4 angles. */
   if (!state.unlocked) { pendingAngles = true; scrollToJoin(); return; }
+  if (gridGenBusy) return;
   if (!gridState.img) return;
   if (!genState.consent) { showGenStatus(st, d.genNeedConsent); return; }
   if (!state.img) { showGenStatus(st, d.errNoPhoto); return; }
   if (activeProvider().id === "none") { showGenStatus(st, d.genOff); return; }
+  gridGenBusy = true;
   btn.disabled = true;
+  if (reroll) reroll.disabled = true;
+  if (gridReroll) gridReroll.disabled = true;
+  const gridBtn = $("#btnGrid9");
+  if (gridBtn) gridBtn.disabled = true;
   showGenStatus(st, d.genWorking);
   try {
     const res = await generatePreview(
@@ -3588,7 +3630,11 @@ async function runAngles(){
   } catch(e) {
     showGenStatus(st, d.genError);
   } finally {
+    gridGenBusy = false;
     btn.disabled = false;
+    if (reroll) reroll.disabled = !genState.consent;
+    if (gridReroll) gridReroll.disabled = !genState.consent;
+    if (gridBtn) gridBtn.disabled = !genState.consent;
     refreshAnglesBtn();
   }
 }
@@ -3699,8 +3745,10 @@ async function anglesPoster(){
     downloadCanvas(cv, "cutcue-4angles.png");
   } catch(e) { showToast(t().toastSaveFail); }
 }
-$("#btnGrid9").addEventListener("click", runGrid);
+$("#btnGrid9").addEventListener("click", () => runGrid(false));
+$("#btnGridReroll").addEventListener("click", () => runGrid(true));
 $("#btnAngles").addEventListener("click", runAngles);
+$("#btnAnglesReroll").addEventListener("click", runAngles);
 $("#btnGridPoster").addEventListener("click", gridPoster);
 $("#btnAnglesPoster").addEventListener("click", anglesPoster);
 $("#gridCells").addEventListener("click", ev => {
