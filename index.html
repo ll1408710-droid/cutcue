@@ -128,6 +128,7 @@
   .subrow .bar{flex:1;height:8px;background:var(--acc-soft);border-radius:99px;overflow:hidden;}
   .subrow .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--gold));border-radius:99px;}
   .subrow .sv{width:30px;text-align:right;font-weight:800;font-size:13.5px;flex:none;}
+  .esttag{flex:none;font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line,#e5e0d5);border-radius:99px;padding:1px 7px;white-space:nowrap;}
   .subev{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 7px 128px;}
   .verdict{text-align:center;font-size:16.5px;line-height:1.6;margin:12px 4px 4px;}
   .basis{background:#FBF3EA;border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-top:14px;}
@@ -453,7 +454,7 @@
         <div class="subev" id="evColor"></div>
         <div class="subrow"><span class="sl" data-i18n="subFit">Fit</span><span class="bar"><i id="barFit" style="width:0%"></i></span><span class="sv" id="svFit">–</span></div>
         <div class="subev" id="evFit"></div>
-        <div class="subrow"><span class="sl" data-i18n="subMakeup">Makeup Fit</span><span class="bar"><i id="barMakeup" style="width:0%"></i></span><span class="sv" id="svMakeup">–</span></div>
+        <div class="subrow"><span class="sl" data-i18n="subMakeup">Makeup Fit</span><span class="bar"><i id="barMakeup" style="width:0%"></i></span><span class="sv" id="svMakeup">–</span><span class="esttag" id="makeupEstTag" hidden></span></div>
         <div class="subev" id="evMakeup"></div>
       </div>
       <details class="fold"><summary data-i18n="weightsTag">How the score is built</summary><div class="weights" data-i18n="weightsNote">How the total is built: Proportion 30% · Color 30% · Fit 20% · Makeup Fit 20% — the same weights for everyone.</div></details>
@@ -480,27 +481,28 @@
              Until then: title-level placeholders + skeleton bars. -->
         <div id="lockedContent" aria-hidden="true"></div>
         <div class="lockveil" id="lockVeil">
-          <div class="lt" data-i18n="lockTitle">Your full report is ready 🔓</div>
-          <div class="ls" data-i18n="lockSub">Join the free beta to unlock fixes #2–#3, your makeup map and the hair studio.</div>
+          <div class="lt" data-i18n="lockTitle">Your full report is right here 🔓</div>
+          <div class="ls" data-i18n="lockSub">Enter your email to unlock fixes #2–#3, your makeup map and the hair studio right away. No email to wait for.</div>
           <form class="signup" id="signupForm" novalidate>
             <input type="email" id="fEmail" autocomplete="email" required>
             <input type="text" id="fNick" autocomplete="nickname">
+            <input type="text" id="fRef" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12">
             <select id="fLang">
               <option value="">Language (optional)</option>
               <option value="en">English</option>
               <option value="pt">Português</option>
               <option value="zh">中文</option>
             </select>
-            <button class="btn" id="btnJoin" type="submit" data-i18n="joinBtn">Unlock My Full Report</button>
+            <button class="btn" id="btnJoin" type="submit" data-i18n="joinBtn">Enter email, unlock instantly</button>
             <div class="formmsg" id="formMsg"></div>
-            <div class="formnote" data-i18n="formNote">Free during beta. No spam — just your report and your beta invite.</div>
+            <div class="formnote" data-i18n="formNote">Free in beta. Unlocks instantly on this page — no report email is sent.</div>
           </form>
         </div>
       </div>
 
       <!-- after signup -->
       <div class="codebox" id="codeBox">
-        <div class="cb-t" data-i18n="codeT">Your invite code — friends who join with it move you up the list</div>
+        <div class="cb-t" data-i18n="codeT">Your invite code — friends who enter it when joining move you up</div>
         <div class="cb-c" id="myCode">CUT-XXXXXX</div>
         <div class="cb-n" id="codeNote"></div>
         <div class="minirow">
@@ -687,38 +689,39 @@
         <div class="lockwrap" id="hsCardWrap" style="margin-top:0">
           <div id="hsStyleCard"></div>
           <div class="lockveil mini" id="hsVeil1" style="display:none">
-            <div class="lt" data-i18n="hairLockTitle">The full plan is in the free beta 🔒</div>
-            <div class="ls" data-i18n="hairLockSub">Join the free beta to unlock every style, the avoid-list, salon card and daily care.</div>
-            <button type="button" class="btn teal small btnHsJoin" data-i18n="unlockBtn">Save my spot</button>
+            <div class="lt" data-i18n="hairLockTitle">Full plan — enter email, unlock instantly 🔒</div>
+            <div class="ls" data-i18n="hairLockSub">Enter your email to unlock the 4 angles and every style right away. No email to wait for.</div>
+            <button type="button" class="btn teal small btnHsJoin" data-i18n="unlockBtn">Unlock instantly</button>
           </div>
         </div>
         <p class="hsdisc" data-i18n="baNote">AI preview drawn from your own photo — a guide to show your stylist, not a promise. The real result in the mirror may vary.</p>
         <div class="unlockbar" id="hsUnlockBar" hidden>
           <p id="hsUnlockText"></p>
-          <button type="button" class="btn teal small btnHsJoin" data-i18n="unlockBtn">Save my spot</button>
+          <button type="button" class="btn teal small btnHsJoin" data-i18n="unlockBtn">Unlock instantly</button>
         </div>
       </div>
 
       <div class="hsect joinsect" id="hsJoin">
-        <div class="lt" data-i18n="hairLockTitle">The full plan is in the free beta 🔒</div>
-        <div class="ls" data-i18n="hairLockSub">Join the free beta to unlock every style, the avoid-list, salon card and daily care.</div>
+        <div class="lt" data-i18n="hairLockTitle">Full plan — enter email, unlock instantly 🔒</div>
+        <div class="ls" data-i18n="hairLockSub">Enter your email to unlock the 4 angles and every style right away. No email to wait for.</div>
         <form class="signup" id="hairSignupForm" novalidate>
           <input type="email" id="hEmail" autocomplete="email" required>
           <input type="text" id="hNick" autocomplete="nickname">
+          <input type="text" id="hRef" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12">
           <select id="hLang">
             <option value="">Language (optional)</option>
             <option value="en">English</option>
             <option value="pt">Português</option>
             <option value="zh">中文</option>
           </select>
-          <button class="btn teal" id="btnHairJoin" type="submit" data-i18n="joinBtn">Unlock My Full Report</button>
+          <button class="btn teal" id="btnHairJoin" type="submit" data-i18n="joinBtn">Enter email, unlock instantly</button>
           <div class="formmsg" id="hairFormMsg"></div>
-          <div class="formnote" data-i18n="formNote">Free during beta. No spam — just your report and your beta invite.</div>
+          <div class="formnote" data-i18n="formNote">Free in beta. Unlocks instantly on this page — no report email is sent.</div>
         </form>
       </div>
 
       <div class="codebox" id="hairCodeBox">
-        <div class="cb-t" data-i18n="codeT">Your invite code — friends who join with it move you up the list</div>
+        <div class="cb-t" data-i18n="codeT">Your invite code — friends who enter it when joining move you up</div>
         <div class="cb-c" id="hairMyCode">CUT-XXXXXX</div>
         <div class="cb-n" id="hairCodeNote"></div>
       </div>
@@ -813,7 +816,7 @@ en:{
   errNoFace:"For the face guide we need to see your face clearly. Try a front-facing selfie in good light, hair off your face.",
   errOccluded:"Your face looks mostly covered in this photo (hair, hand, mask or shadow). We can't read a covered face honestly — retake with your face fully visible.",
   scoreOf:"out of 100 · friendly estimate",
-  subProp:"Proportion", subColor:"Color", subFit:"Fit", subMakeup:"Makeup Fit",
+  subProp:"Proportion", subColor:"Color", subFit:"Fit", subMakeup:"Makeup Fit", makeupEstTag:"general estimate",
   weightsNote:"How the total is built: Proportion 30% · Color 30% · Fit 20% · Makeup Fit 20% — the same fixed weights for everyone.",
   evProp:"Subject centered {center}% · subject fills {subj}% of the frame",
   evColor:"Average brightness {mean} · left–right light gap {lr}% · average saturation {sat}%",
@@ -832,20 +835,20 @@ en:{
     "You picked a great day to check. Small fixes, big difference — see below."
   ],
   freeTipTag:"Your #1 fix — free", tip2Tag:"Fix #2 — for your undertone", tip3Tag:"Fix #3 — for your face shape", mapTag:"Your makeup map",
-  lockTitle:"Your full report is ready 🔓",
-  lockSub:"Join the free beta to unlock fixes #2–#3, your makeup map and the hair studio.",
-  emailPh:"Your email", nickPh:"Nickname (optional)", langPh:"Language (optional)",
-  joinBtn:"Unlock My Full Report", joining:"Joining…",
-  formNote:"Free during beta. No spam — just your report and your beta invite.",
-  errEmail:"Please enter a valid email so we can send your invite.",
+  lockTitle:"Your full report is right here 🔓",
+  lockSub:"Enter your email to unlock fixes #2–#3, your makeup map and the hair studio right away. No email to wait for.",
+  emailPh:"Your email", nickPh:"Nickname (optional)", langPh:"Language (optional)", refPh:"Invite code (optional), e.g. CUT-XXXXXX", refBadNote:"That invite code was not accepted, so we ignored it — your report is unlocked anyway.",
+  joinBtn:"Enter email, unlock instantly", joining:"Unlocking…",
+  formNote:"Free in beta. Unlocks instantly on this page — no report email is sent.",
+  errEmail:"Please enter a valid email to register your beta spot.",
   errNet:"Something went wrong. Check your connection and try once more.",
-  okNew:"You're in! Spot #{q} is yours — full report unlocked. 🎉",
-  okOld:"Welcome back! This email is already in — your full report is unlocked.",
-  okWait:"You're on the waitlist at #{q} — full report unlocked, and we'll email you when a spot opens.",
-  codeT:"Your invite code — friends who join with it move you up the list",
-  codeNote:"Share it anywhere. Every friend who joins with your code bumps you up.",
+  okNew:"Full report unlocked 🎉 You're beta member #{q} — new features first, and inviting friends moves you up.",
+  okOld:"Welcome back! Full report unlocked — you're beta member #{q}, new features first.",
+  okWait:"Full report unlocked 🎉 You're signup #{q}, on the waitlist for now — spots go in queue order, and inviting friends moves you up.",
+  codeT:"Your invite code — friends who enter it when joining move you up",
+  codeNote:"Share it anywhere: friends enter your code in the signup form and your queue spot moves up. (Your report is already unlocked — no waiting.)",
   copyBtn:"Copy invite text", copied:"Copied! ✓",
-  inviteText:"I just checked my outfit, makeup & hair with CutCue before walking out 😍 Try it free and use my code {code} to skip the line: {url}",
+  inviteText:"I just checked my outfit, makeup & hair with CutCue before walking out 😍 Try it free and enter my invite code {code} when you join: {url}",
   planTag:"Your action plan",
   planSub:"Your photo, untouched.",
   planMakeupTag:"Makeup first move",
@@ -863,8 +866,8 @@ en:{
   segAvoid:"Avoid these", segTalk:"Show this to your stylist", segCare:"Daily care",
   hairTabN:"Option {n}",
   hairRoles:{classic:"Safe classic", bold:"Biggest change", easy:"Easy everyday"},
-  unlockText:"Unlock 4 angles + all styles — free beta, {n} spots left.",
-  unlockBtn:"Save my spot",
+  unlockText:"Enter email to unlock 4 angles + all styles instantly — free beta, {n} spots left.",
+  unlockBtn:"Unlock instantly",
   hsObsShapeAuto:"Face shape reads as {shape} (estimated from your photo's face outline).",
   hsObsShapeUser:"Face shape: {shape} (set by you — we trust your mirror over our estimate).",
   hsObsShapeNone:"We couldn't read your face shape clearly in this photo, so this plan uses balanced proportions as a starting point — pick your shape above and it re-plans instantly.",
@@ -872,8 +875,8 @@ en:{
   hsObsNote:"Styles below are matched to that combination — change any option above and the plan re-runs by itself.",
   styleFreeTag:"First pick — free", styleWhy:"Why it works", styleDiff:"Upkeep",
   diffStars:["","★ easy","★★ moderate","★★★ high-maintenance"],
-  hairLockTitle:"The full plan is in the free beta 🔒",
-  hairLockSub:"Free beta unlocks 4 angles + every style.",
+  hairLockTitle:"Full plan — enter email, unlock instantly 🔒",
+  hairLockSub:"Enter your email to unlock the 4 angles and every style right away. No email to wait for.",
   talkLen:"Length", talkLayer:"Layers", talkBang:"Fringe", talkTrim:"Focus",
   careBlow:"Blow-dry", careStyle:"Styling", careRoot:"Root lift",
   talkCardBtn:"Save My Stylist Card as a Picture",
@@ -1125,12 +1128,12 @@ en:{
   basisShapeNone:"We couldn't read your face shape clearly in this photo, so we're not rating it — a front-facing photo with hair down will read sharper.",
   tipShapeNone:"No clear face-shape read this time, so keep it simple: one clean line in the outfit (tuck, belt or cropped layer) flatters almost everyone.",
   makeupMapNone:{"blush": "Soft circles on the apples of your cheeks, blended upward — safe for almost every face shape.", "lip": "A satin lip one step deeper than your natural lip; it reads polished without needing a shape verdict.", "highlight": "Highlight cheekbone tops and inner eye corners lightly; skip strong contour until we can read your shape."},
-  lockedPh:"🔒 Locked — join the free beta to read this part.",
+  lockedPh:"🔒 Locked — enter your email above to unlock this part instantly.",
   planLockedStep:"🔒 Fix locked — unlock the full report to read it.",
-  posterLocked:"🔒 Locked fix — unlock in the app",
+  posterLocked:"🔒 Locked fix — enter email on the page to unlock",
   toastSaved:"Saved ✓",
   toastSaveFail:"Saving failed — long-press the picture to save it instead.",
-  talkLockedMsg:"That style is locked — join the free beta first, then save its stylist card.",
+  talkLockedMsg:"That style is locked — enter your email to unlock instantly, then save its stylist card.",
   genRedrawNote:"Heads-up: AI redraws the whole picture, so your face may differ slightly from the real you. Drag the divider to compare.",
   saveThisBtn:"Save this picture",
   cmpWeak:"⚠️ This preview barely changed anything — we won't dress it up as an improvement. Try another style, or a clearer front-facing photo.",
@@ -1182,7 +1185,7 @@ zh:{
   errNoFace:"脸型指南需要清楚看到你的脸。换一张光线好的正脸自拍，头发别挡脸。",
   errOccluded:"这张照片里你的脸大部分被挡住了（头发、手、口罩或阴影）。脸看不清我们没法诚实判断——把脸完整露出来再拍一张。",
   scoreOf:"满分 100 · 友好估算",
-  subProp:"比例", subColor:"色彩", subFit:"合身", subMakeup:"妆容适配",
+  subProp:"比例", subColor:"色彩", subFit:"合身", subMakeup:"妆容适配", makeupEstTag:"通用估算",
   weightsNote:"总分怎么来的：比例 30% · 色彩 30% · 合身 20% · 妆容适配 20%——所有人同一套固定权重。",
   evProp:"主体居中度 {center}% · 主体占画面 {subj}%",
   evColor:"平均亮度 {mean} · 左右光差 {lr}% · 平均饱和度 {sat}%",
@@ -1201,20 +1204,20 @@ zh:{
     "今天查得很值。小改动、大差别——看下面。"
   ],
   freeTipTag:"第 1 条调整 — 免费看", tip2Tag:"调整 #2 — 按你的肤色", tip3Tag:"调整 #3 — 按你的脸型", mapTag:"你的妆容落点图",
-  lockTitle:"你的完整报告已经好了 🔓",
-  lockSub:"加入免费内测，解锁第 2、3 条调整、妆容落点图和发型工作室。",
-  emailPh:"你的邮箱", nickPh:"昵称（可选）", langPh:"语言（可选）",
-  joinBtn:"解锁我的完整报告", joining:"提交中…",
-  formNote:"内测期免费。不发广告邮件——只发你的报告和内测邀请。",
-  errEmail:"请填一个有效的邮箱，不然邀请发不到你手里。",
+  lockTitle:"你的完整报告就在这里 🔓",
+  lockSub:"填邮箱，立刻解锁第 2、3 条调整、妆容落点图和发型工作室。不用等邮件。",
+  emailPh:"你的邮箱", nickPh:"昵称（可选）", langPh:"语言（可选）", refPh:"邀请码（选填），如 CUT-XXXXXX", refBadNote:"邀请码没通过，已忽略——报告照常解锁。",
+  joinBtn:"填邮箱，立刻解锁", joining:"解锁中…",
+  formNote:"内测免费。填完在本页当场解锁，不发报告邮件。",
+  errEmail:"请填一个有效的邮箱，用来登记内测名额。",
   errNet:"出了点问题。检查一下网络，再试一次。",
-  okNew:"你进来了！第 #{q} 号名额是你的——完整报告已解锁。🎉",
-  okOld:"欢迎回来！这个邮箱已经登记过——完整报告已为你解锁。",
-  okWait:"你已在候补名单第 #{q} 位——完整报告先解锁，有名额了第一时间邮件通知你。",
-  codeT:"你的专属邀请码——朋友用你的码加入，你的顺位往前升",
-  codeNote:"发到任何地方。每个用你邀请码加入的朋友，都帮你往前挪一位。",
+  okNew:"完整报告已解锁 🎉 你是内测第 #{q} 号——新功能优先体验，邀请朋友加入还能升顺位。",
+  okOld:"欢迎回来！完整报告已解锁——你是内测第 #{q} 号，新功能优先体验。",
+  okWait:"完整报告已解锁 🎉 你是登记第 #{q} 号，目前在候补顺位——有名额按顺位优先体验，邀请朋友加入还能升顺位。",
+  codeT:"你的专属邀请码——朋友登记时填你的码，你的顺位往前升",
+  codeNote:"发到任何地方：朋友在登记表单里填你的邀请码，你的顺位就往前升。（报告已经解锁，不用等。）",
   copyBtn:"复制邀请文案", copied:"已复制！✓",
-  inviteText:"我刚用 CutCue 在出门前测了穿搭、妆容和发型 😍 你也来免费试试，用我的邀请码 {code} 可以插队：{url}",
+  inviteText:"我刚用 CutCue 在出门前测了穿搭、妆容和发型 😍 你也来免费试试，登记时填我的邀请码 {code}：{url}",
   planTag:"你的改造方案卡",
   planSub:"你的原图，没动过。",
   planMakeupTag:"妆容先动这一步",
@@ -1232,8 +1235,8 @@ zh:{
   segAvoid:"避坑指南", segTalk:"拿给理发师看的话术卡", segCare:"日常打理小贴士",
   hairTabN:"款式 {n}",
   hairRoles:{classic:"稳妥经典", bold:"变化最大", easy:"省心好打理"},
-  unlockText:"解锁四角度＋全部款式——免费内测，还剩 {n} 个名额。",
-  unlockBtn:"抢我的名额",
+  unlockText:"填邮箱立刻解锁四角度＋全部款式——免费内测，还剩 {n} 个名额。",
+  unlockBtn:"立刻解锁",
   hsObsShapeAuto:"你的脸型偏{shape}（按照片里的人脸轮廓估算）。",
   hsObsShapeUser:"脸型：{shape}（你自己定的——你的镜子比我们的估算靠谱）。",
   hsObsShapeNone:"这张照片里没看清脸型，方案先按均衡比例做起点——在上面选一下你的脸型，立刻按你的脸型重排。",
@@ -1241,8 +1244,8 @@ zh:{
   hsObsNote:"下面的款式就是按这个组合匹配的——上面任何一项改一改，方案自动重排。",
   styleFreeTag:"首选 — 免费看", styleWhy:"为什么适合", styleDiff:"打理难度",
   diffStars:["","★ 简单","★★ 中等","★★★ 需要勤打理"],
-  hairLockTitle:"完整方案在免费内测里 🔒",
-  hairLockSub:"免费内测解锁四角度＋全部款式。",
+  hairLockTitle:"完整方案——填邮箱立刻解锁 🔒",
+  hairLockSub:"填邮箱，立刻解锁四角度＋全部款式。不用等邮件。",
   talkLen:"长度", talkLayer:"层次", talkBang:"刘海", talkTrim:"修剪重点",
   careBlow:"吹发", careStyle:"定型", careRoot:"发根蓬松",
   talkCardBtn:"把话术卡存成图片",
@@ -1491,12 +1494,12 @@ zh:{
   basisShapeNone:"这张照片里没看清脸型，就不评脸型了——正脸、头发放下来重拍会更准。",
   tipShapeNone:"这次没看清脸型，先走通用稳妥路：全身留一条干净的线（塞衣角、腰带或短外套），几乎谁都适合。",
   makeupMapNone:{"blush": "腮红在苹果肌打柔和圆圈、向上晕开——几乎所有脸型都安全。", "lip": "缎光唇色比原生唇深一号，不用等脸型结论也显精致。", "highlight": "颧骨顶和眼内角轻轻提亮；没看清脸型前先别上强修容。"},
-  lockedPh:"🔒 已锁定——加入免费内测后可看这一段。",
+  lockedPh:"🔒 已锁定——在上方填邮箱，立刻解锁这一段。",
   planLockedStep:"🔒 这一条已锁定——解锁完整报告后可看。",
-  posterLocked:"🔒 已锁定的调整——在页面里解锁",
+  posterLocked:"🔒 已锁定的调整——在页面填邮箱解锁",
   toastSaved:"已保存 ✓",
   toastSaveFail:"保存失败——长按图片手动保存试试。",
-  talkLockedMsg:"这一款还锁着——先加入免费内测，再保存它的话术卡。",
+  talkLockedMsg:"这一款还锁着——填邮箱立刻解锁，再保存它的话术卡。",
   genRedrawNote:"先说清：AI 会重绘整张图，人脸和本人会有细微差别。拖动中间的分界线就能直接对比。",
   saveThisBtn:"保存这张图",
   cmpWeak:"⚠️ 这次预览几乎没变——我们不把它包装成大改善。换一款，或换张更清晰的正脸照再试。",
@@ -1548,7 +1551,7 @@ pt:{
   errNoFace:"Para o guia de rosto, precisamos ver seu rosto com clareza. Tente uma selfie de frente, com boa luz e o cabelo longe do rosto.",
   errOccluded:"Seu rosto parece quase todo coberto nesta foto (cabelo, mão, máscara ou sombra). Não lemos um rosto coberto com honestidade — tire outra com o rosto totalmente visível.",
   scoreOf:"de 100 · estimativa amigável",
-  subProp:"Proporção", subColor:"Cor", subFit:"Caimento", subMakeup:"Make Ideal",
+  subProp:"Proporção", subColor:"Cor", subFit:"Caimento", subMakeup:"Make Ideal", makeupEstTag:"estimativa geral",
   weightsNote:"Como o total é calculado: Proporção 30% · Cor 30% · Caimento 20% · Make Ideal 20% — os mesmos pesos fixos para todo mundo.",
   evProp:"Pessoa centrada em {center}% · a pessoa ocupa {subj}% do quadro",
   evColor:"Brilho médio {mean} · diferença de luz esquerda–direita {lr}% · saturação média {sat}%",
@@ -1567,20 +1570,20 @@ pt:{
     "Ótimo dia para conferir. Ajustes pequenos, diferença grande — veja abaixo."
   ],
   freeTipTag:"Seu ajuste nº 1 — grátis", tip2Tag:"Ajuste nº 2 — para o seu subtom", tip3Tag:"Ajuste nº 3 — para o seu rosto", mapTag:"Seu mapa de maquiagem",
-  lockTitle:"Seu relatório completo está pronto 🔓",
-  lockSub:"Entre no beta grátis para desbloquear os ajustes nº 2–3, seu mapa de maquiagem e o estúdio de cabelo.",
-  emailPh:"Seu e-mail", nickPh:"Apelido (opcional)", langPh:"Idioma (opcional)",
-  joinBtn:"Desbloquear Meu Relatório", joining:"Entrando…",
-  formNote:"Grátis durante o beta. Sem spam — só o seu relatório e o convite do beta.",
-  errEmail:"Digite um e-mail válido para enviarmos seu convite.",
+  lockTitle:"Seu relatório completo está aqui 🔓",
+  lockSub:"Digite seu e-mail para desbloquear os ajustes nº 2–3, seu mapa de maquiagem e o estúdio de cabelo na hora. Sem esperar e-mail.",
+  emailPh:"Seu e-mail", nickPh:"Apelido (opcional)", langPh:"Idioma (opcional)", refPh:"Código de convite (opcional), ex. CUT-XXXXXX", refBadNote:"O código de convite não foi aceito e foi ignorado — seu relatório já está desbloqueado.",
+  joinBtn:"Digite o e-mail e desbloqueie na hora", joining:"Desbloqueando…",
+  formNote:"Grátis no beta. Desbloqueia na hora nesta página — nenhum e-mail de relatório é enviado.",
+  errEmail:"Digite um e-mail válido para registrar sua vaga no beta.",
   errNet:"Algo deu errado. Confira sua conexão e tente de novo.",
-  okNew:"Você entrou! A vaga nº {q} é sua — relatório completo desbloqueado. 🎉",
-  okOld:"Bem-vinda de volta! Este e-mail já estava registrado — relatório completo desbloqueado.",
-  okWait:"Você está na lista de espera na posição nº {q} — relatório desbloqueado, e avisamos por e-mail quando abrir uma vaga.",
-  codeT:"Seu código de convite — amigas que entram com ele fazem você subir na lista",
-  codeNote:"Compartilhe onde quiser. Cada amiga que entrar com seu código te sobe uma posição.",
+  okNew:"Relatório completo desbloqueado 🎉 Você é a participante nº {q} do beta — novidades primeiro, e convidar amigas te faz subir na fila.",
+  okOld:"Bem-vinda de volta! Relatório completo desbloqueado — você é a participante nº {q} do beta, novidades primeiro.",
+  okWait:"Relatório completo desbloqueado 🎉 Você é o cadastro nº {q}, na lista de espera por enquanto — as vagas seguem a ordem da fila, e convidar amigas te faz subir.",
+  codeT:"Seu código de convite — amigas que digitam ele ao entrar fazem você subir",
+  codeNote:"Compartilhe onde quiser: amigas digitam seu código no formulário e sua posição na fila sobe. (Seu relatório já está desbloqueado — sem esperar.)",
   copyBtn:"Copiar texto do convite", copied:"Copiado! ✓",
-  inviteText:"Acabei de testar meu look, maquiagem e cabelo no CutCue antes de sair 😍 Testa grátis e usa meu código {code} para furar a fila: {url}",
+  inviteText:"Acabei de testar meu look, maquiagem e cabelo no CutCue antes de sair 😍 Testa grátis e digita meu código de convite {code} ao entrar: {url}",
   planTag:"Seu plano de ação",
   planSub:"Sua foto, sem retoque.",
   planMakeupTag:"Primeiro passo da maquiagem",
@@ -1598,8 +1601,8 @@ pt:{
   segAvoid:"Evite estes", segTalk:"Mostre isto ao seu cabeleireiro", segCare:"Cuidados diários",
   hairTabN:"Opção {n}",
   hairRoles:{classic:"Clássico seguro", bold:"Maior mudança", easy:"Fácil no dia a dia"},
-  unlockText:"Libere 4 ângulos + todos os estilos — beta grátis, restam {n} vagas.",
-  unlockBtn:"Garantir minha vaga",
+  unlockText:"Digite o e-mail e libere 4 ângulos + todos os estilos na hora — beta grátis, restam {n} vagas.",
+  unlockBtn:"Desbloquear na hora",
   hsObsShapeAuto:"Seu rosto é {shape} (estimado pelo contorno do rosto na foto).",
   hsObsShapeUser:"Formato do rosto: {shape} (definido por você — confiamos no seu espelho mais do que na nossa estimativa).",
   hsObsShapeNone:"Não lemos seu formato de rosto com clareza nesta foto, então o plano parte de proporções equilibradas — escolha seu formato acima e ele replanta na hora.",
@@ -1607,8 +1610,8 @@ pt:{
   hsObsNote:"Os estilos abaixo combinam com essa combinação — mude qualquer opção acima e o plano roda de novo sozinho.",
   styleFreeTag:"Primeira escolha — grátis", styleWhy:"Por que funciona", styleDiff:"Manutenção",
   diffStars:["","★ fácil","★★ moderada","★★★ alta manutenção"],
-  hairLockTitle:"O plano completo está no beta grátis 🔒",
-  hairLockSub:"Beta grátis libera 4 ângulos + todos os estilos.",
+  hairLockTitle:"Plano completo — digite o e-mail e desbloqueie na hora 🔒",
+  hairLockSub:"Digite seu e-mail para desbloquear os 4 ângulos e todos os estilos na hora. Sem esperar e-mail.",
   talkLen:"Comprimento", talkLayer:"Camadas", talkBang:"Franja", talkTrim:"Foco",
   careBlow:"Secagem", careStyle:"Finalização", careRoot:"Volume na raiz",
   talkCardBtn:"Salvar Meu Cartão do Cabeleireiro como Foto",
@@ -1857,12 +1860,12 @@ pt:{
   basisShapeNone:"Não conseguimos ler seu formato de rosto com clareza nesta foto, então não vamos avaliá-lo — foto de frente com cabelo solto lê melhor.",
   tipShapeNone:"Sem leitura clara de formato desta vez: uma linha limpa no look (por dentro, cinto ou camada curta) favorece quase todo mundo.",
   makeupMapNone:{"blush": "Círculos macios nas maçãs, esfumando para cima — seguro para quase todo formato.", "lip": "Batom acetinado um tom mais fundo que o natural; polido sem precisar de veredito de formato.", "highlight": "Ilumine topo das maçãs e cantos internos levemente; pule contorno forte até lermos seu formato."},
-  lockedPh:"🔒 Bloqueado — entre no beta grátis para ler esta parte.",
+  lockedPh:"🔒 Bloqueado — digite seu e-mail acima para desbloquear esta parte na hora.",
   planLockedStep:"🔒 Ajuste bloqueado — desbloqueie o relatório completo para ler.",
-  posterLocked:"🔒 Ajuste bloqueado — desbloqueie no app",
+  posterLocked:"🔒 Ajuste bloqueado — digite o e-mail na página para desbloquear",
   toastSaved:"Salvo ✓",
   toastSaveFail:"Falha ao salvar — pressione e segure a imagem para salvar.",
-  talkLockedMsg:"Esse estilo está bloqueado — entre no beta grátis primeiro, depois salve o cartão.",
+  talkLockedMsg:"Esse estilo está bloqueado — digite seu e-mail para desbloquear na hora e depois salve o cartão.",
   genRedrawNote:"Aviso: a IA redesenha a imagem inteira, então seu rosto pode diferir um pouco do real. Arraste a divisória para comparar.",
   saveThisBtn:"Salvar esta imagem",
   cmpWeak:"⚠️ Esta prévia quase não mudou nada — não vamos vender como melhoria. Tente outro estilo ou foto de frente mais clara.",
@@ -1920,7 +1923,8 @@ const state = {
   hairVol: "mid", hairTex: "straight", shapeOverride: "", hairPool: "female",
   img: null, imgURL: "", px: null, result: null, hairResult: null,
   myCode: "", queueNo: 0, unlocked: false, hairBack: "home",
-  referredBy: new URLSearchParams(location.search).get("ref") || ""
+  pxFor: null, faceFor: null, faceCache: null,
+  referredBy: (new URLSearchParams(location.search).get("ref") || "").trim().toUpperCase()
 };
 const t = () => I18N[state.lang] || I18N.en;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -1960,6 +1964,7 @@ function applyLang(lang){
     c.textContent = d.pool[c.dataset.pool]);
   $("#fEmail").placeholder = d.emailPh; $("#hEmail").placeholder = d.emailPh;
   $("#fNick").placeholder = d.nickPh;   $("#hNick").placeholder = d.nickPh;
+  $("#fRef").placeholder = d.refPh;     $("#hRef").placeholder = d.refPh;
   $("#fLang").options[0].textContent = d.langPh;
   $("#hLang").options[0].textContent = d.langPh;
   updateSpotsText(window._spotsLeft);
@@ -2081,6 +2086,7 @@ function setPhoto(img, url){
   gridState = { img: null, sel: 0, anglesImg: null, anglesSel: -1, key: "" };
   delete lastPreviews.grid9; delete lastPreviews.angles;
   state.img = img; state.imgURL = url; state.px = null;
+  state.pxFor = null; state.faceFor = null; state.faceCache = null;
   const p1 = $("#uplImg"); p1.src = url; p1.style.display = "block";
   $("#btnChange").style.display = "block";
   const p2 = $("#hairUplImg"); p2.src = url; p2.style.display = "block";
@@ -2140,12 +2146,7 @@ function hideHairErr(){ $("#hairErr").style.display = "none"; }
    Every metric below is a real measurement of the pixels; the
    scores are fixed formulas of those measurements (deterministic).
    ================================================================ */
-function samplePixels(img){
-  const W = 96, H = Math.max(48, Math.round(96 * img.naturalHeight / img.naturalWidth)) || 96;
-  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-  const cx = cv.getContext("2d", { willReadFrequently: true });
-  cx.drawImage(img, 0, 0, W, H);
-  const data = cx.getImageData(0, 0, W, H).data;
+function measureSample(data, W, H){
   const n = W * H;
   // background estimate: average colour of the four corner blocks
   let bgR = 0, bgG = 0, bgB = 0, bgN = 0;
@@ -2205,6 +2206,51 @@ function samplePixels(img){
     skinMask, maskW: W, maskH: H
   };
 }
+/* v9.4 deterministic sampling. The old path drew the photo straight
+   into a 96px canvas: browser downscaling is implementation-defined
+   (GPU raster / scaled-decode cache can shift pixels between runs),
+   which jittered sub-scores by ±1 on the same photo. Now the photo
+   is copied 1:1 in horizontal strips (no scaling at all) and
+   box-averaged into the fixed 96×H grid here, with a fixed stride
+   cap for huge photos and fixed Math.round per channel.
+   Same file → same grid → same scores, every run. */
+function samplePixels(img){
+  const sw = img.naturalWidth, sh = img.naturalHeight;
+  const W = 96, H = Math.max(48, Math.round(96 * sh / sw)) || 96;
+  if (!sw || !sh) return measureSample(new Uint8ClampedArray(W * H * 4), W, H);
+  const step = Math.max(1, Math.ceil(Math.sqrt((sw * sh) / 2000000)));
+  const sums = new Float64Array(W * H * 3);
+  const counts = new Uint32Array(W * H);
+  const stripH = Math.min(256, sh);
+  const cv = document.createElement("canvas"); cv.width = sw; cv.height = stripH;
+  const cx = cv.getContext("2d", { willReadFrequently: true });
+  for (let y0 = 0; y0 < sh; y0 += stripH) {
+    const hh = Math.min(stripH, sh - y0);
+    cx.clearRect(0, 0, sw, stripH);
+    cx.drawImage(img, 0, y0, sw, hh, 0, 0, sw, hh);
+    const data = cx.getImageData(0, 0, sw, hh).data;
+    const yStart = (step - (y0 % step)) % step;   // fixed global stride grid
+    for (let y = yStart; y < hh; y += step) {
+      const ty = Math.min(H - 1, Math.floor((y0 + y) * H / sh));
+      const rowBase = y * sw;
+      for (let x = 0; x < sw; x += step) {
+        const tx = Math.min(W - 1, Math.floor(x * W / sw));
+        const i = (rowBase + x) * 4, c = ty * W + tx;
+        sums[c * 3] += data[i]; sums[c * 3 + 1] += data[i + 1]; sums[c * 3 + 2] += data[i + 2];
+        counts[c]++;
+      }
+    }
+  }
+  const data = new Uint8ClampedArray(W * H * 4);
+  for (let c = 0; c < W * H; c++) {
+    const n = counts[c] || 1;
+    data[c * 4]     = Math.round(sums[c * 3] / n);
+    data[c * 4 + 1] = Math.round(sums[c * 3 + 1] / n);
+    data[c * 4 + 2] = Math.round(sums[c * 3 + 2] / n);
+    data[c * 4 + 3] = 255;
+  }
+  return measureSample(data, W, H);
+}
 /* share of skin pixels inside a normalised box — the occlusion signal */
 function skinFracInBox(px, box){
   if (!px.skinMask || !box) return null;
@@ -2223,10 +2269,17 @@ async function detectFace(img){
     const faces = await det.detect(img);
     if (faces && faces.length) {
       const b = faces[0].boundingBox;
-      return { w: b.width, h: b.height,
-               wn: b.width / img.naturalWidth, hn: b.height / img.naturalHeight,
-               cx: (b.x + b.width / 2) / img.naturalWidth,
-               cy: (b.y + b.height / 2) / img.naturalHeight };
+      /* v9.4: snap the box to a fixed 1%-of-frame grid so tiny
+         detector jitter between runs cannot move the scores. */
+      const gx = Math.max(1, Math.round(img.naturalWidth * 0.01));
+      const gy = Math.max(1, Math.round(img.naturalHeight * 0.01));
+      const qw = Math.max(gx, Math.round(b.width / gx) * gx);
+      const qh = Math.max(gy, Math.round(b.height / gy) * gy);
+      const qx = Math.round(b.x / gx) * gx, qy = Math.round(b.y / gy) * gy;
+      return { w: qw, h: qh,
+               wn: qw / img.naturalWidth, hn: qh / img.naturalHeight,
+               cx: (qx + qw / 2) / img.naturalWidth,
+               cy: (qy + qh / 2) / img.naturalHeight };
     }
     return { none: true };
   } catch(e){ return null; }
@@ -2243,14 +2296,17 @@ function shapeFromRatio(r){
    Returns { error } or { px, faceBox, shape, shapeSrc }. */
 async function guardrail(mode){
   const img = state.img, d = t();
-  const px = samplePixels(img);
-  state.px = px;
+  /* v9.4: measure each photo once — re-runs (answer changes) reuse
+     the exact same pixels, so scores cannot jitter in a session. */
+  const px = (state.px && state.pxFor === img) ? state.px : samplePixels(img);
+  state.px = px; state.pxFor = img;
   if (px.mean < 42) return { error: d.errDark };            // too dark to read
   if (px.std < 9) return { error: d.errBlank };             // solid / empty frame
   if (px.lapMean < 1.6) return { error: d.errBlur };        // too blurry to read honestly
 
   let faceBox = null;
-  const fd = await detectFace(img);
+  const fd = state.faceFor === img ? state.faceCache : await detectFace(img);
+  state.faceFor = img; state.faceCache = fd;
   if (fd && !fd.none) faceBox = fd;
 
   const needsFace = mode !== "outfit";
@@ -2284,6 +2340,31 @@ async function guardrail(mode){
   return { px, faceBox, shape, shapeSrc };
 }
 
+/* Pure score math: same measurements in → same scores out.
+   (Extracted in v9.4 so determinism is testable; formula unchanged.) */
+function subScores(px, faceBox){
+/* ---- deterministic sub-scores, each bound to measured evidence ---- */
+const lightQ   = 1 - Math.min(1, Math.abs(px.mean - 135) / 110);
+const colorQ   = 1 - Math.min(1, Math.abs(px.sat - 0.30) / 0.28);
+const sharpQ   = Math.min(1, px.lapMean / 9);
+const skinQ    = Math.min(1, px.skinRatio / 0.22);
+const uniformQ = 1 - Math.min(1, (Math.abs(px.leftMean - px.rightMean) / Math.max(1, px.mean)) / 0.45);
+const subjBand = 1 - Math.min(1, Math.abs(px.subjRatio - 0.45) / 0.5);
+const anchor = faceBox || px.skinBox;
+const centerQ = anchor
+  ? clamp(1 - (Math.abs(anchor.cx - 0.5) + Math.abs(anchor.cy - 0.42)) * 1.1, 0, 1)
+  : clamp(1 - (Math.abs(px.subjCx - 0.5) + Math.abs(px.subjCy - 0.45)) * 1.1, 0, 1);
+const faceArea = faceBox ? faceBox.wn * faceBox.hn : 0;
+const faceQ = faceBox ? clamp(faceArea / 0.16, 0, 1) : (px.skinBox ? 0.5 : 0.25);
+
+const prop   = Math.round(clamp(46 + 34 * centerQ + 20 * subjBand, 42, 96));
+const color  = Math.round(clamp(46 + 26 * colorQ + 16 * lightQ + 12 * uniformQ, 42, 96));
+const fit    = Math.round(clamp(46 + 28 * subjBand + 26 * sharpQ, 42, 96));
+const makeup = Math.round(clamp(46 + 30 * skinQ + 24 * faceQ, 42, 96));
+const total  = Math.round(prop * 0.30 + color * 0.30 + fit * 0.20 + makeup * 0.20);
+  return { prop, color, fit, makeup, total, centerQ, faceArea };
+}
+
 async function analyze(){
   const d = t();
   const g = await guardrail(state.mode);
@@ -2300,25 +2381,8 @@ async function analyze(){
   else if (px.toneDiff === null) tone = "neutral";
   else tone = px.toneDiff > 40 ? "warm" : px.toneDiff < 22 ? "cool" : "neutral";
 
-  /* ---- deterministic sub-scores, each bound to measured evidence ---- */
-  const lightQ   = 1 - Math.min(1, Math.abs(px.mean - 135) / 110);
-  const colorQ   = 1 - Math.min(1, Math.abs(px.sat - 0.30) / 0.28);
-  const sharpQ   = Math.min(1, px.lapMean / 9);
-  const skinQ    = Math.min(1, px.skinRatio / 0.22);
-  const uniformQ = 1 - Math.min(1, (Math.abs(px.leftMean - px.rightMean) / Math.max(1, px.mean)) / 0.45);
-  const subjBand = 1 - Math.min(1, Math.abs(px.subjRatio - 0.45) / 0.5);
-  const anchor = faceBox || px.skinBox;
-  const centerQ = anchor
-    ? clamp(1 - (Math.abs(anchor.cx - 0.5) + Math.abs(anchor.cy - 0.42)) * 1.1, 0, 1)
-    : clamp(1 - (Math.abs(px.subjCx - 0.5) + Math.abs(px.subjCy - 0.45)) * 1.1, 0, 1);
-  const faceArea = faceBox ? faceBox.wn * faceBox.hn : 0;
-  const faceQ = faceBox ? clamp(faceArea / 0.16, 0, 1) : (px.skinBox ? 0.5 : 0.25);
-
-  const prop   = Math.round(clamp(46 + 34 * centerQ + 20 * subjBand, 42, 96));
-  const color  = Math.round(clamp(46 + 26 * colorQ + 16 * lightQ + 12 * uniformQ, 42, 96));
-  const fit    = Math.round(clamp(46 + 28 * subjBand + 26 * sharpQ, 42, 96));
-  const makeup = Math.round(clamp(46 + 30 * skinQ + 24 * faceQ, 42, 96));
-  const total  = Math.round(prop * 0.30 + color * 0.30 + fit * 0.20 + makeup * 0.20);
+  const sc = subScores(px, faceBox);
+  const centerQ = sc.centerQ, faceArea = sc.faceArea;
 
   const metrics = {
     mean: Math.round(px.mean),
@@ -2330,7 +2394,7 @@ async function analyze(){
     skin: Math.round(px.skinRatio * 100),
     face: faceBox ? Math.round(faceArea * 100) : null
   };
-  return { subs: { prop, color, fit, makeup }, total, shape, shapeSrc, tone, toneSelf, metrics };
+  return { subs: { prop: sc.prop, color: sc.color, fit: sc.fit, makeup: sc.makeup }, total: sc.total, shape, shapeSrc, tone, toneSelf, metrics };
 }
 
 /* ---------- Scan animation → result ---------- */
@@ -2390,6 +2454,10 @@ function renderResultTexts(){
   $("#barColor").style.width = r.subs.color + "%";   $("#svColor").textContent = r.subs.color;
   $("#barFit").style.width = r.subs.fit + "%";       $("#svFit").textContent = r.subs.fit;
   $("#barMakeup").style.width = r.subs.makeup + "%"; $("#svMakeup").textContent = r.subs.makeup;
+  /* v9.4: no face read = the makeup score is a general estimate,
+     labelled as such right next to the number. */
+  const estTag = $("#makeupEstTag");
+  if (estTag) { estTag.hidden = m.face !== null; estTag.textContent = m.face === null ? d.makeupEstTag : ""; }
   // measured evidence under each sub-score — the numbers the score came from
   $("#evProp").textContent = d.evProp.replace("{center}", m.center).replace("{subj}", m.subj);
   $("#evColor").textContent = d.evColor.replace("{mean}", m.mean).replace("{lr}", m.lr).replace("{sat}", m.sat);
@@ -2461,11 +2529,11 @@ function genCode(email){
   for (let i = 0; i < 6; i++) { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; out += chars[h % chars.length]; }
   return "CUT-" + out;
 }
-async function registerBeta(email, nickname, language){
+async function registerBeta(email, nickname, language, refCode){
   if (sb) {
     const { data, error } = await sb.rpc("register_beta", {
       p_email: email, p_nickname: nickname || null,
-      p_language: language || null, p_referred_by: state.referredBy || null
+      p_language: language || null, p_referred_by: refCode || null
     });
     if (error) throw error;
     return data; // {status:'created'|'existing'|'waitlist', referral_code, queue_no}
@@ -2475,12 +2543,12 @@ async function registerBeta(email, nickname, language){
   const found = list.find(x => x.email === email);
   if (found) return { status: "existing", referral_code: found.referral_code, queue_no: found.queue_no };
   const code = genCode(email);
-  if (state.referredBy) {
-    const inviter = list.find(x => x.referral_code === state.referredBy);
+  if (refCode) {
+    const inviter = list.find(x => x.referral_code === refCode);
     if (inviter) inviter.referral_count = (inviter.referral_count || 0) + 1;
   }
   const row = { email, nickname, language, referral_code: code,
-                referred_by: state.referredBy || null, referral_count: 0,
+                referred_by: refCode || null, referral_count: 0,
                 queue_no: list.length + 1 };
   list.push(row);
   try { localStorage.setItem("cc_demo_signups", JSON.stringify(list)); } catch(e){}
@@ -2509,10 +2577,10 @@ function applyLockState(){
   $("#hairCodeBox").style.display = showCode ? "block" : "none";
   if (showCode) { $("#myCode").textContent = state.myCode; $("#hairMyCode").textContent = state.myCode; }
 }
-function unlock(msgText){
+function unlock(msgText, extraNote){
   state.unlocked = true;
   account.is_beta_user = true; // phase-2 read-point: beta members stay free
-  const note = msgText + " " + t().codeNote;
+  const note = msgText + (extraNote ? " " + extraNote : "") + " " + t().codeNote;
   $("#codeNote").textContent = note;
   $("#hairCodeNote").textContent = note;
   applyLockState();
@@ -2525,13 +2593,28 @@ async function handleSignup(ids){
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
     msg.textContent = d.errEmail; msg.classList.add("bad"); return;
   }
+  /* v9.4 invite code: optional, typed in the form (or prefilled from
+     a ?ref= link). A malformed or backend-rejected code never blocks
+     signup — it is ignored, the report still unlocks, and the success
+     note says so plainly. */
+  const rawRef = ($(ids.ref).value || "").trim().toUpperCase();
+  const refCode = /^CUT-[A-Z0-9]{6}$/.test(rawRef) ? rawRef : null;
+  let refIgnored = !!rawRef && !refCode;
   const btn = $(ids.btn);
   btn.disabled = true; btn.textContent = d.joining;
   try {
-    const res = await registerBeta(email, $(ids.nick).value.trim(), $(ids.lang).value);
+    let res;
+    try {
+      res = await registerBeta(email, $(ids.nick).value.trim(), $(ids.lang).value, refCode);
+    } catch(e) {
+      if (!refCode) throw e;
+      refIgnored = true;   // backend rejected the code — retry without it
+      res = await registerBeta(email, $(ids.nick).value.trim(), $(ids.lang).value, null);
+    }
     state.myCode = res.referral_code; state.queueNo = res.queue_no;
+    if (refCode && !refIgnored) state.referredBy = refCode;
     const tpl = res.status === "existing" ? d.okOld : res.status === "waitlist" ? d.okWait : d.okNew;
-    unlock(tpl.replace("{q}", res.queue_no));
+    unlock(tpl.replace("{q}", res.queue_no), refIgnored ? d.refBadNote : "");
     fetchSpots();
   } catch(e) {
     msg.textContent = d.errNet; msg.classList.add("bad");
@@ -2539,13 +2622,24 @@ async function handleSignup(ids){
     btn.disabled = false; btn.textContent = d.joinBtn;
   }
 }
+
 $("#signupForm").addEventListener("submit", ev => {
   ev.preventDefault();
-  handleSignup({ email: "#fEmail", nick: "#fNick", lang: "#fLang", msg: "#formMsg", btn: "#btnJoin" });
+  handleSignup({ email: "#fEmail", nick: "#fNick", lang: "#fLang", ref: "#fRef", msg: "#formMsg", btn: "#btnJoin" });
 });
 $("#hairSignupForm").addEventListener("submit", ev => {
   ev.preventDefault();
-  handleSignup({ email: "#hEmail", nick: "#hNick", lang: "#hLang", msg: "#hairFormMsg", btn: "#btnHairJoin" });
+  handleSignup({ email: "#hEmail", nick: "#hNick", lang: "#hLang", ref: "#hRef", msg: "#hairFormMsg", btn: "#btnHairJoin" });
+});
+
+/* invite-code inputs: prefill from ?ref= and mirror each other, so
+   whichever form the user reaches carries the same code */
+["#fRef", "#hRef"].forEach(id => {
+  const el = $(id);
+  if (state.referredBy) el.value = state.referredBy;
+  el.addEventListener("input", () => {
+    $(id === "#fRef" ? "#hRef" : "#fRef").value = el.value;
+  });
 });
 
 $("#btnCopy").addEventListener("click", async () => {
@@ -2929,7 +3023,7 @@ $("#btnPoster").addEventListener("click", () => {
   cx.fillStyle = "#221C17";
   cx.font = "600 27px sans-serif";
   cx.fillText(d.subProp + " " + r.subs.prop + "   ·   " + d.subColor + " " + r.subs.color, W/2, 912);
-  cx.fillText(d.subFit + " " + r.subs.fit + "   ·   " + d.subMakeup + " " + r.subs.makeup, W/2, 954);
+  cx.fillText(d.subFit + " " + r.subs.fit + "   ·   " + d.subMakeup + " " + r.subs.makeup + (r.metrics && r.metrics.face === null ? " (" + d.makeupEstTag + ")" : ""), W/2, 954);
   // the plan: today's 3 steps
   cx.fillStyle = "#8F3E1D";
   cx.font = "800 30px sans-serif";
