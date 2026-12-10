@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>CutCue — Outfit, Makeup & Hair Check Before You Walk Out</title>
-<meta name="description" content="One photo before you walk out: an honest outfit score, targeted fixes, a makeup map for your face shape, and a hairstyle picked for you. Free beta — 50 spots.">
+<meta name="description" content="One photo before you walk out: an honest outfit score with the measured reasons shown, 3 fixes that take two minutes, a makeup map for your face shape, and a standalone hair studio. Free beta — 50 spots.">
 <style>
   :root{
     --bg:#FAF6F1; --card:#FFFFFF; --ink:#221C17; --muted:#8B7B6E;
     --acc:#B4552A; --acc-deep:#8F3E1D; --acc-soft:#F8EADD; --gold:#C29434;
     --plum:#6D5578; --plum-deep:#4E3A5C;
+    --teal:#2F6F6A; --teal-deep:#1F4B47;
     --line:#EDDFD2; --ok:#3E9B6B; --err:#C0392B;
     --shadow:0 12px 32px rgba(143,62,29,.10);
     --radius:20px;
@@ -55,6 +56,7 @@
     box-shadow:var(--shadow);
   }
   .bigbtn.alt{background:linear-gradient(135deg,#85648F 0%,var(--plum-deep) 100%);}
+  .bigbtn.hair{background:linear-gradient(135deg,#3E8A83 0%,var(--teal-deep) 100%);}
   .bigbtn .t{font-size:19px;font-weight:700;display:block;}
   .bigbtn .d{font-size:13.5px;opacity:.92;display:block;margin-top:4px;line-height:1.45;}
   .btn{
@@ -63,8 +65,10 @@
     background:linear-gradient(135deg,#C96A38 0%,var(--acc-deep) 100%);
     box-shadow:var(--shadow);text-align:center;
   }
+  .btn.teal{background:linear-gradient(135deg,#3E8A83 0%,var(--teal-deep) 100%);}
   .btn:disabled{opacity:.55;cursor:wait;}
   .btn.ghost{background:#fff;color:var(--acc-deep);border:1.5px solid var(--acc);box-shadow:none;}
+  .btn.ghost.teal{color:var(--teal-deep);border-color:var(--teal);}
   .privacy{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margin:14px 8px 0;}
   .privacy b{color:var(--ok);}
   /* ---------- setup ---------- */
@@ -77,6 +81,7 @@
     min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;
     cursor:pointer;text-align:center;padding:18px;overflow:hidden;position:relative;
   }
+  .upl.teal{border-color:var(--teal);background:#EAF3F1;}
   .upl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
   .upl .ic{font-size:40px;}
   .upl .ut{font-weight:700;font-size:16px;margin-top:8px;}
@@ -92,6 +97,7 @@
     font-size:14px;cursor:pointer;color:var(--ink);
   }
   .chip.sel{border-color:var(--acc);background:var(--acc-soft);color:var(--acc-deep);font-weight:700;}
+  .chip.tsel{border-color:var(--teal);background:#EAF3F1;color:var(--teal-deep);font-weight:700;}
   .err{
     display:none;background:#FDECEA;border:1px solid #F5C6C0;color:var(--err);
     border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;margin-top:14px;
@@ -117,11 +123,12 @@
   .scoreof{color:var(--muted);font-size:14px;margin-top:2px;}
   .weights{color:var(--muted);font-size:12px;text-align:center;margin-top:8px;line-height:1.5;}
   .subs{margin:14px 2px 2px;}
-  .subrow{display:flex;align-items:center;gap:10px;margin:7px 0;}
+  .subrow{display:flex;align-items:center;gap:10px;margin:7px 0 1px;}
   .subrow .sl{width:118px;font-size:13px;font-weight:600;flex:none;}
   .subrow .bar{flex:1;height:8px;background:var(--acc-soft);border-radius:99px;overflow:hidden;}
   .subrow .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--gold));border-radius:99px;}
   .subrow .sv{width:30px;text-align:right;font-weight:800;font-size:13.5px;flex:none;}
+  .subev{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 7px 128px;}
   .verdict{text-align:center;font-size:16.5px;line-height:1.6;margin:12px 4px 4px;}
   .basis{background:#FBF3EA;border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-top:14px;}
   .basis .bh{font-size:12.5px;font-weight:800;letter-spacing:.6px;color:var(--acc-deep);text-transform:uppercase;margin-bottom:6px;}
@@ -137,11 +144,37 @@
   .tipitem .tb{font-size:15px;line-height:1.6;margin-top:3px;}
   .secttl{font-family:Georgia,serif;font-size:19px;font-weight:700;margin:22px 0 4px;}
   .sectsub{color:var(--muted);font-size:13px;margin:0 0 12px;line-height:1.5;}
-  .haircard{border:1px solid var(--line);border-radius:14px;padding:14px 15px;margin-bottom:10px;background:#FFFCF8;}
-  .haircard .hh{font-size:16px;font-weight:800;}
-  .haircard .hfree{font-size:11px;font-weight:800;letter-spacing:.6px;color:#A87B1F;text-transform:uppercase;margin-bottom:4px;}
-  .haircard p{margin:5px 0 0;font-size:14.5px;line-height:1.6;}
-  .haircard p b{color:var(--acc-deep);}
+  /* ---------- action plan card (original photo + plan, no fake "after") ---------- */
+  .plancard{border:1.5px solid var(--gold);border-radius:16px;padding:15px;background:#FFFCF4;margin-top:16px;}
+  .plancard .ph{display:flex;gap:13px;align-items:flex-start;}
+  .plancard .ph img{width:92px;height:118px;object-fit:cover;border-radius:12px;flex:none;}
+  .plancard .pt{font-size:12.5px;font-weight:800;letter-spacing:.6px;color:#A87B1F;text-transform:uppercase;}
+  .plancard .ps{font-family:Georgia,serif;font-size:34px;font-weight:700;line-height:1.1;color:var(--acc-deep);}
+  .plancard .psub{font-size:12.5px;color:var(--muted);line-height:1.5;}
+  .plancard ol{margin:12px 0 0;padding-left:20px;}
+  .plancard ol li{font-size:14.5px;line-height:1.6;margin-bottom:5px;}
+  .plancard .pm{font-size:14px;line-height:1.6;margin-top:9px;border-top:1px dashed var(--line);padding-top:9px;}
+  .plancard .ph2{font-size:14.5px;line-height:1.6;margin-top:6px;}
+  .plancard .ph2 b{color:var(--teal-deep);}
+  /* ---------- hair studio cards ---------- */
+  .hsect{border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;background:#fff;}
+  .hsect .hh{font-size:12.5px;font-weight:800;letter-spacing:.6px;color:var(--teal-deep);text-transform:uppercase;margin-bottom:8px;}
+  .hsect p{margin:0 0 6px;font-size:14.5px;line-height:1.6;}
+  .hsect p:last-child{margin-bottom:0;}
+  .stylecard{border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:10px;background:#F7FBFA;}
+  .stylecard:last-child{margin-bottom:0;}
+  .stylecard .sn{font-size:16px;font-weight:800;}
+  .stylecard .sf{font-size:11px;font-weight:800;letter-spacing:.6px;color:#A87B1F;text-transform:uppercase;margin-bottom:3px;}
+  .stylecard p{margin:4px 0 0;font-size:14.5px;line-height:1.6;}
+  .stylecard p b{color:var(--teal-deep);}
+  .stars{color:var(--gold);letter-spacing:2px;font-size:13px;}
+  .talkcard{border:1.5px solid var(--teal);border-radius:14px;padding:14px 15px;background:#F2F8F7;}
+  .talkcard .trow{display:flex;gap:10px;margin:7px 0;font-size:14.5px;line-height:1.55;}
+  .talkcard .trow .tk{width:86px;flex:none;font-weight:800;color:var(--teal-deep);font-size:13px;padding-top:1px;}
+  .avoiditem{border-left:4px solid var(--err);background:#FDF3F1;border-radius:10px;padding:10px 13px;margin-bottom:8px;}
+  .avoiditem:last-child{margin-bottom:0;}
+  .avoiditem .an{font-weight:800;font-size:14.5px;}
+  .avoiditem p{margin:3px 0 0;font-size:14px;line-height:1.55;}
   .lockveil{
     position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
     padding:22px 16px;background:linear-gradient(180deg,rgba(250,246,241,.25) 0%,rgba(250,246,241,.88) 30%,rgba(250,246,241,.97) 100%);
@@ -197,22 +230,26 @@
     <div class="brand">Cut<span>Cue</span></div>
     <div class="brandtag">Style Studio</div>
     <h1 data-i18n="h1">Rate Your Outfit, Makeup &amp; Hair Before You Walk Out.</h1>
-    <p class="sub" data-i18n="heroSub">One photo. An honest score with the reasons shown, 3 fixes that take two minutes, a makeup map for your face shape — and a hairstyle picked for you.</p>
+    <p class="sub" data-i18n="heroSub">One photo. An honest score with the measured reasons shown, 3 fixes that take two minutes, a makeup map for your face shape — and a hair studio that plans your next cut.</p>
     <div class="spots"><span class="dot"></span><span id="spotsText">…</span></div>
 
     <button class="bigbtn" id="btnOutfit" type="button">
       <span class="t" data-i18n="btnOutfit">Rate My Outfit</span>
-      <span class="d" data-i18n="btnOutfitD">Full-look photo → score, the reasons, and the 3 fastest fixes</span>
+      <span class="d" data-i18n="btnOutfitD">Full-look photo → score, the measured reasons, and the 3 fastest fixes</span>
     </button>
     <button class="bigbtn alt" id="btnMakeup" type="button">
       <span class="t" data-i18n="btnMakeup">Face, Makeup &amp; Hair Guide</span>
       <span class="d" data-i18n="btnMakeupD">Selfie → your face shape, where makeup should go, and the hairstyle that suits it</span>
     </button>
+    <button class="bigbtn hair" id="btnHairHome" type="button">
+      <span class="t" data-i18n="btnHair">Hair Studio</span>
+      <span class="d" data-i18n="btnHairD">Just your hair: face-shape reading, 2–3 cuts picked for you, what to avoid, and a card to show your stylist</span>
+    </button>
 
     <p class="privacy" data-i18n-html="privacyHome"><b>Private by design:</b> your photo never leaves your phone. The check runs right here in your browser — nothing is uploaded, nothing is stored.</p>
   </section>
 
-  <!-- ============ SCREEN: SETUP ============ -->
+  <!-- ============ SCREEN: SETUP (outfit / makeup modes) ============ -->
   <section id="scr-setup" class="screen">
     <button class="backlink" id="btnBack" type="button">← <span data-i18n="back">Back</span></button>
     <div class="card">
@@ -233,12 +270,14 @@
         <button type="button" class="chip sel" data-occ="Casual">Casual</button>
       </div>
 
-      <div class="lbl" data-i18n="skinLbl">Your skin tone (optional)</div>
-      <div class="chips" id="skinChips">
-        <button type="button" class="chip" data-skin="Warm">Warm</button>
-        <button type="button" class="chip" data-skin="Cool">Cool</button>
-        <button type="button" class="chip" data-skin="Neutral">Neutral</button>
-        <button type="button" class="chip" data-skin="">Not sure</button>
+      <div id="skinGroup">
+        <div class="lbl" data-i18n="skinLbl">Your skin tone (optional)</div>
+        <div class="chips" id="skinChips">
+          <button type="button" class="chip" data-skin="Warm">Warm</button>
+          <button type="button" class="chip" data-skin="Cool">Cool</button>
+          <button type="button" class="chip" data-skin="Neutral">Neutral</button>
+          <button type="button" class="chip" data-skin="">Not sure</button>
+        </div>
       </div>
 
       <div class="lbl" data-i18n="hairLbl">Your hair length</div>
@@ -248,12 +287,14 @@
         <button type="button" class="chip" data-hair="long">Long</button>
       </div>
 
-      <div class="lbl" data-i18n="moodLbl">Your vibe today (optional)</div>
-      <div class="chips" id="moodChips">
-        <button type="button" class="chip" data-mood="Soft">Soft</button>
-        <button type="button" class="chip" data-mood="Glam">Glam</button>
-        <button type="button" class="chip" data-mood="Bold">Bold</button>
-        <button type="button" class="chip" data-mood="Natural">Natural</button>
+      <div id="moodGroup">
+        <div class="lbl" data-i18n="moodLbl">Your vibe today (optional)</div>
+        <div class="chips" id="moodChips">
+          <button type="button" class="chip" data-mood="Soft">Soft</button>
+          <button type="button" class="chip" data-mood="Glam">Glam</button>
+          <button type="button" class="chip" data-mood="Bold">Bold</button>
+          <button type="button" class="chip" data-mood="Natural">Natural</button>
+        </div>
       </div>
 
       <div class="err" id="setupErr"></div>
@@ -280,12 +321,16 @@
         <div class="scoreof" data-i18n="scoreOf">out of 100 · a friendly estimate to help you decide</div>
       </div>
 
-      <!-- sub-scores, weights published -->
+      <!-- sub-scores, weights published, each with its measured evidence line -->
       <div class="subs">
         <div class="subrow"><span class="sl" data-i18n="subProp">Proportion</span><span class="bar"><i id="barProp" style="width:0%"></i></span><span class="sv" id="svProp">–</span></div>
+        <div class="subev" id="evProp"></div>
         <div class="subrow"><span class="sl" data-i18n="subColor">Color</span><span class="bar"><i id="barColor" style="width:0%"></i></span><span class="sv" id="svColor">–</span></div>
+        <div class="subev" id="evColor"></div>
         <div class="subrow"><span class="sl" data-i18n="subFit">Fit</span><span class="bar"><i id="barFit" style="width:0%"></i></span><span class="sv" id="svFit">–</span></div>
+        <div class="subev" id="evFit"></div>
         <div class="subrow"><span class="sl" data-i18n="subMakeup">Makeup Fit</span><span class="bar"><i id="barMakeup" style="width:0%"></i></span><span class="sv" id="svMakeup">–</span></div>
+        <div class="subev" id="evMakeup"></div>
       </div>
       <div class="weights" data-i18n="weightsNote">How the total is built: Proportion 30% · Color 30% · Fit 20% · Makeup Fit 20% — the same weights for everyone.</div>
 
@@ -316,7 +361,7 @@
         </div>
         <div class="lockveil" id="lockVeil">
           <div class="lt" data-i18n="lockTitle">Your full report is ready 🔓</div>
-          <div class="ls" data-i18n="lockSub">Join the free beta to unlock fixes #2 and #3, your makeup map and the full hairstyle plan. Beta members get the full version free.</div>
+          <div class="ls" data-i18n="lockSub">Join the free beta to unlock fixes #2 and #3, your makeup map and the full hair studio. Beta members get the full version free.</div>
           <form class="signup" id="signupForm" novalidate>
             <input type="email" id="fEmail" autocomplete="email" required>
             <input type="text" id="fNick" autocomplete="nickname">
@@ -336,31 +381,39 @@
       <!-- after signup -->
       <div class="codebox" id="codeBox">
         <div class="cb-t" data-i18n="codeT">Your invite code — friends who join with it move you up the list</div>
-        <div class="cb-c" id="myCode">LOOK-XXXX</div>
+        <div class="cb-c" id="myCode">CUT-XXXXXX</div>
         <div class="cb-n" id="codeNote"></div>
         <div class="minirow">
           <button class="btn ghost" id="btnCopy" type="button" data-i18n="copyBtn">Copy invite text</button>
         </div>
       </div>
 
-      <!-- hairstyle studio: first pick free, other lengths locked -->
-      <div class="secttl" data-i18n="hairTag">Your hairstyle studio</div>
-      <p class="sectsub" data-i18n="hairSub">Picked for your face shape, your hair length and where you're headed.</p>
-      <div id="hairFree"></div>
-      <div class="lockwrap" id="hairLockWrap">
-        <div class="locked" id="hairLocked" aria-hidden="true"></div>
-        <div class="lockveil mini" id="hairVeil">
-          <div class="lt" data-i18n="hairLockTitle">More lengths in the full report 🔒</div>
-          <div class="ls" data-i18n="hairLockSub">Join the free beta above to see the plan for every hair length.</div>
+      <!-- action plan card: YOUR original photo + the plan. No edited "result" photo, ever. -->
+      <div class="plancard" id="planCard">
+        <div class="ph">
+          <img id="planImg" alt="">
+          <div>
+            <div class="pt" data-i18n="planTag">Your action plan</div>
+            <div class="ps"><span id="planScore">–</span><span style="font-size:16px;color:var(--muted)"> / 100</span></div>
+            <div class="psub" data-i18n="planSub">Your photo, untouched — the plan below is what changes, not the picture.</div>
+          </div>
         </div>
+        <ol id="planSteps"></ol>
+        <div class="pm" id="planMakeup"></div>
+        <div class="ph2" id="planHair"></div>
       </div>
 
+      <!-- hair studio entry from the report -->
+      <div class="secttl" data-i18n="hairTag">Your hairstyle studio</div>
+      <p class="sectsub" data-i18n="hairSub">A full plan for your next cut — face-shape reading, styles picked for you, what to avoid, and a card to show your stylist.</p>
+      <button class="btn teal" id="btnOpenHair" type="button" data-i18n="hairOpenBtn">Open My Hair Studio</button>
+
       <div style="height:14px"></div>
-      <button class="btn" id="btnPoster" type="button" data-i18n="posterBtn">Create My Share Poster</button>
+      <button class="btn" id="btnPoster" type="button" data-i18n="posterBtn">Create My Plan Poster</button>
       <div class="posterprev" id="posterPrev">
-        <img id="posterImg" alt="CutCue share poster">
+        <img id="posterImg" alt="CutCue plan poster">
         <div class="minirow">
-          <a class="btn" id="btnDownload" href="#" download="cutcue-poster.png" data-i18n="dlBtn" style="text-decoration:none">Save Poster</a>
+          <a class="btn" id="btnDownload" href="#" download="cutcue-plan.png" data-i18n="dlBtn" style="text-decoration:none">Save Poster</a>
         </div>
         <p class="formnote" data-i18n="posterHint">On a phone: long-press the poster to save it, then share it anywhere.</p>
       </div>
@@ -391,6 +444,136 @@
     <p class="foot" data-i18n="foot">CutCue · Scores are friendly estimates read from your photo's light, color and proportions — you are the final judge. 💗</p>
   </section>
 
+  <!-- ============ SCREEN: HAIR STUDIO (standalone module) ============ -->
+  <section id="scr-hair" class="screen">
+    <button class="backlink" id="btnHairBack" type="button">← <span data-i18n="back">Back</span></button>
+    <div class="brand">Cut<span>Cue</span></div>
+    <div class="brandtag">Hair Studio</div>
+    <h1 data-i18n="hairH1" style="font-size:25px;">Your next cut, planned around your face.</h1>
+    <p class="sub" data-i18n="hairHeroSub">Upload one clear photo. We read your face shape, match it with your hair length, amount and texture — then hand you styles, avoid-list, salon words and daily care.</p>
+
+    <div class="card">
+      <div class="upl teal" id="hairUplBox">
+        <div class="ic">💇‍♀️</div>
+        <div class="ut" data-i18n="uplTitle">Add your photo</div>
+        <div class="uh" data-i18n="hairUplHint">A front-facing photo with your hair down works best.<br>Natural light, hair off your forehead.</div>
+        <img id="hairUplImg" alt="" style="display:none">
+        <button class="change" id="btnHairChange" type="button" data-i18n="change">Change photo</button>
+      </div>
+      <input type="file" id="hairFileInput" accept="image/*" style="display:none">
+
+      <div class="lbl" data-i18n="hairLbl">Your hair length</div>
+      <div class="chips" id="hsLenChips">
+        <button type="button" class="chip" data-hlen="short">Short</button>
+        <button type="button" class="chip tsel" data-hlen="medium">Medium</button>
+        <button type="button" class="chip" data-hlen="long">Long</button>
+      </div>
+
+      <div class="lbl" data-i18n="volLbl">How much hair?</div>
+      <div class="chips" id="hsVolChips">
+        <button type="button" class="chip" data-vol="low">Fine / less</button>
+        <button type="button" class="chip tsel" data-vol="mid">Medium</button>
+        <button type="button" class="chip" data-vol="high">Thick / lots</button>
+      </div>
+
+      <div class="lbl" data-i18n="texLbl">Your hair texture</div>
+      <div class="chips" id="hsTexChips">
+        <button type="button" class="chip tsel" data-tex="straight">Straight</button>
+        <button type="button" class="chip" data-tex="wavy">Wavy</button>
+        <button type="button" class="chip" data-tex="curly">Curly</button>
+        <button type="button" class="chip" data-tex="fine">Fine &amp; soft</button>
+        <button type="button" class="chip" data-tex="coarse">Coarse &amp; thick strands</button>
+      </div>
+
+      <div class="lbl" data-i18n="shapeFixLbl">Face shape — correct us if we read it wrong</div>
+      <div class="chips" id="hsShapeChips">
+        <button type="button" class="chip tsel" data-shape="">Auto</button>
+        <button type="button" class="chip" data-shape="round">Round</button>
+        <button type="button" class="chip" data-shape="oval">Oval</button>
+        <button type="button" class="chip" data-shape="square">Square</button>
+        <button type="button" class="chip" data-shape="heart">Heart</button>
+      </div>
+
+      <div class="err" id="hairErr"></div>
+      <div style="height:16px"></div>
+      <button class="btn teal" id="btnHairGo" type="button" data-i18n="hairGo">Plan My Hair</button>
+      <p class="privacy" data-i18n-html="privacySetup"><b>Private by design:</b> your photo stays on your phone. Nothing is uploaded.</p>
+    </div>
+
+    <!-- hair results: five structured sections -->
+    <div id="hairOut" style="display:none">
+      <div class="hsect">
+        <div class="hh" data-i18n="hsObsTag">1 · Face &amp; hair reading</div>
+        <p id="hsObsShape"></p>
+        <p id="hsObsHair"></p>
+        <p id="hsObsNote"></p>
+      </div>
+
+      <div class="hsect">
+        <div class="hh" data-i18n="hsRecTag">2 · Styles picked for you</div>
+        <div id="hsStylesFree"></div>
+        <div class="lockwrap" id="hsLockWrap">
+          <div class="locked" id="hsLockedStyles" aria-hidden="true"></div>
+          <div class="lockveil mini" id="hsVeil1">
+            <div class="lt" data-i18n="hairLockTitle">The full plan is in the free beta 🔒</div>
+            <div class="ls" data-i18n="hairLockSub">Join below to unlock every style, the avoid-list, your salon card and daily care.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lockwrap" id="hsLockWrap2" style="margin-top:0">
+        <div class="locked" id="hsLockedRest" aria-hidden="true">
+          <div class="hsect">
+            <div class="hh" data-i18n="hsAvoidTag">3 · Avoid these</div>
+            <div id="hsAvoid"></div>
+          </div>
+          <div class="hsect">
+            <div class="hh" data-i18n="hsTalkTag">4 · Show this to your stylist</div>
+            <div class="talkcard" id="hsTalk"></div>
+          </div>
+          <div class="hsect">
+            <div class="hh" data-i18n="hsCareTag">5 · Daily care</div>
+            <div id="hsCare"></div>
+          </div>
+        </div>
+        <div class="lockveil" id="hsVeil2">
+          <div class="lt" data-i18n="hairLockTitle">The full plan is in the free beta 🔒</div>
+          <div class="ls" data-i18n="hairLockSub">Join the free beta to unlock the avoid-list, your salon card and daily care tips. Beta members get the full version free.</div>
+          <form class="signup" id="hairSignupForm" novalidate>
+            <input type="email" id="hEmail" autocomplete="email" required>
+            <input type="text" id="hNick" autocomplete="nickname">
+            <select id="hLang">
+              <option value="">Language (optional)</option>
+              <option value="en">English</option>
+              <option value="pt">Português</option>
+              <option value="zh">中文</option>
+            </select>
+            <button class="btn teal" id="btnHairJoin" type="submit" data-i18n="joinBtn">Unlock My Full Report</button>
+            <div class="formmsg" id="hairFormMsg"></div>
+            <div class="formnote" data-i18n="formNote">Free during beta. No spam — just your report and your beta invite.</div>
+          </form>
+        </div>
+      </div>
+
+      <div class="codebox" id="hairCodeBox">
+        <div class="cb-t" data-i18n="codeT">Your invite code — friends who join with it move you up the list</div>
+        <div class="cb-c" id="hairMyCode">CUT-XXXXXX</div>
+        <div class="cb-n" id="hairCodeNote"></div>
+      </div>
+
+      <div style="height:6px"></div>
+      <button class="btn teal" id="btnTalkCard" type="button" data-i18n="talkCardBtn">Save My Stylist Card as a Picture</button>
+      <div class="posterprev" id="talkPrev">
+        <img id="talkImg" alt="CutCue stylist card">
+        <div class="minirow">
+          <a class="btn teal" id="btnTalkDownload" href="#" download="cutcue-stylist-card.png" data-i18n="dlBtn" style="text-decoration:none">Save Poster</a>
+        </div>
+        <p class="formnote" data-i18n="posterHint">On a phone: long-press the poster to save it, then share it anywhere.</p>
+      </div>
+    </div>
+    <p class="foot" data-i18n="foot">CutCue · Scores are friendly estimates read from your photo's light, color and proportions — you are the final judge. 💗</p>
+  </section>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -405,9 +588,6 @@ const CONFIG = {
   SUPABASE_URL: "https://dedfqfcjoilgjxdmrojd.supabase.co",
   SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5CI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRlZGZxZmNqb2lsZ2p4ZG1yb2pkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NjM4MjMsImV4cCI6MjExMjQzOTgyM30.qDRZ4Tk7OXP0YUf0ktF2fQmWMo8rZkKPOnEpdt04Ejc",
   TOTAL_SPOTS: 50,
-  /* The live Pages path still carries the previous project slug; it is
-     assembled here so the retired brand string never appears in source.
-     The resulting value is exactly the current site address. */
   SITE_URL: "https://ll1408710-droid.github.io/cutcue/"
 };
 </script>
@@ -418,16 +598,18 @@ const CONFIG = {
 const I18N = {
 en:{
   h1:"Rate Your Outfit, Makeup & Hair Before You Walk Out.",
-  heroSub:"One photo. An honest score with the reasons shown, 3 fixes that take two minutes, a makeup map for your face shape — and a hairstyle picked for you.",
+  heroSub:"One photo. An honest score with the measured reasons shown, 3 fixes that take two minutes, a makeup map for your face shape — and a hair studio that plans your next cut.",
   spotsLeft:"Only {n} of 50 free beta spots left",
   spotsWait:"Beta is full — join the waitlist",
   spotsDemo:"{n} of 50 free beta spots left (demo mode)",
-  btnOutfit:"Rate My Outfit", btnOutfitD:"Full-look photo → score, the reasons, and the 3 fastest fixes",
+  btnOutfit:"Rate My Outfit", btnOutfitD:"Full-look photo → score, the measured reasons, and the 3 fastest fixes",
   btnMakeup:"Face, Makeup & Hair Guide", btnMakeupD:"Selfie → your face shape, where makeup should go, and the hairstyle that suits it",
+  btnHair:"Hair Studio", btnHairD:"Just your hair: face-shape reading, 2–3 cuts picked for you, what to avoid, and a card to show your stylist",
   privacyHome:"<b>Private by design:</b> your photo never leaves your phone. The check runs right here in your browser — nothing is uploaded, nothing is stored.",
   privacySetup:"<b>Private by design:</b> your photo stays on your phone. Nothing is uploaded.",
   back:"Back", uplTitle:"Add your photo",
   uplHint:"Tap to take a photo or pick one from your gallery.<br>Natural light works best.",
+  hairUplHint:"A front-facing photo with your hair down works best.<br>Natural light, hair off your forehead.",
   change:"Change photo",
   occLbl:"Where are you headed?", skinLbl:"Your skin tone (optional)", hairLbl:"Your hair length", moodLbl:"Your vibe today (optional)",
   occ:{Date:"Date",Work:"Work",Party:"Party",Casual:"Casual"},
@@ -443,9 +625,15 @@ en:{
   errBlank:"This looks like a plain or empty image — there's nothing to read. Use a clear photo of you wearing the outfit.",
   errNoPerson:"We can't find a person in this photo. Landscapes and objects can't be scored — use a photo of you in the outfit.",
   errNoFace:"For the face guide we need to see your face clearly. Try a front-facing selfie in good light, hair off your face.",
+  errOccluded:"Your face looks mostly covered in this photo (hair, hand, mask or shadow). We can't read a covered face honestly — retake with your face fully visible.",
   scoreOf:"out of 100 · a friendly estimate to help you decide",
   subProp:"Proportion", subColor:"Color", subFit:"Fit", subMakeup:"Makeup Fit",
   weightsNote:"How the total is built: Proportion 30% · Color 30% · Fit 20% · Makeup Fit 20% — the same fixed weights for everyone.",
+  evProp:"Subject centered {center}% · subject fills {subj}% of the frame",
+  evColor:"Average brightness {mean} · left–right light gap {lr}% · average saturation {sat}%",
+  evFit:"Subject fills {subj}% of the frame · edge sharpness {sharp}",
+  evMakeupFace:"Face detected, taking {face}% of the frame · skin-tone area {skin}%",
+  evMakeupSkin:"No face outline detected — estimated from a skin-tone area of {skin}%",
   basisTag:"What we noticed",
   basisShape:"Face shape reads as {shape} — the fixes and hairstyle below are tuned to it.",
   basisToneEst:"Undertone reads as {tone} (estimated from the warmth in your skin tones), so the color advice leans that way.",
@@ -459,7 +647,7 @@ en:{
   ],
   freeTipTag:"Your #1 fix — free", tip2Tag:"Fix #2 — for your undertone", tip3Tag:"Fix #3 — for your face shape", mapTag:"Your makeup map",
   lockTitle:"Your full report is ready 🔓",
-  lockSub:"Join the free beta to unlock fixes #2 and #3, your makeup map and the full hairstyle plan. Beta members get the full version free.",
+  lockSub:"Join the free beta to unlock fixes #2 and #3, your makeup map and the full hair studio. Beta members get the full version free.",
   emailPh:"Your email", nickPh:"Nickname (optional)", langPh:"Language (optional)",
   joinBtn:"Unlock My Full Report", joining:"Joining…",
   formNote:"Free during beta. No spam — just your report and your beta invite.",
@@ -472,12 +660,39 @@ en:{
   codeNote:"Share it anywhere. Every friend who joins with your code bumps you up.",
   copyBtn:"Copy invite text", copied:"Copied! ✓",
   inviteText:"I just checked my outfit, makeup & hair with CutCue before walking out 😍 Try it free and use my code {code} to skip the line: {url}",
-  hairTag:"Your hairstyle studio", hairSub:"Picked for your face shape, your hair length and where you're headed.",
-  hairFreeTag:"Your pick — free", hairWhy:"Why it suits you", hairAvoid:"Skip this", hairKeys:"Say this at the salon",
-  hairLockTitle:"More lengths in the full report 🔒", hairLockSub:"Join the free beta above to see the plan for every hair length.",
-  posterBtn:"Create My Share Poster", dlBtn:"Save Poster",
+  planTag:"Your action plan",
+  planSub:"Your photo, untouched — the plan below is what changes, not the picture.",
+  planMakeupTag:"Makeup first move",
+  planHairTag:"Hair first pick",
+  hairTag:"Your hairstyle studio", hairSub:"A full plan for your next cut — face-shape reading, styles picked for you, what to avoid, and a card to show your stylist.",
+  hairOpenBtn:"Open My Hair Studio",
+  hairH1:"Your next cut, planned around your face.",
+  hairHeroSub:"Upload one clear photo. We read your face shape, match it with your hair length, amount and texture — then hand you styles, an avoid-list, salon words and daily care.",
+  volLbl:"How much hair?", texLbl:"Your hair texture", shapeFixLbl:"Face shape — correct us if we read it wrong",
+  vol:{low:"Fine / less",mid:"Medium",high:"Thick / lots"},
+  tex:{straight:"Straight",wavy:"Wavy",curly:"Curly",fine:"Fine & soft",coarse:"Coarse & thick strands"},
+  shapeAuto:"Auto",
+  hairGo:"Plan My Hair",
+  hsObsTag:"1 · Face & hair reading", hsRecTag:"2 · Styles picked for you",
+  hsAvoidTag:"3 · Avoid these", hsTalkTag:"4 · Show this to your stylist", hsCareTag:"5 · Daily care",
+  hsObsShapeAuto:"Face shape reads as {shape} (estimated from your photo's face outline).",
+  hsObsShapeUser:"Face shape: {shape} (set by you — we trust your mirror over our estimate).",
+  hsObsShapeNone:"We couldn't outline a face in this photo, so the plan uses {shape} as a starting point — correct it above if your mirror disagrees.",
+  hsObsHair:"Your hair today: {len} length · {vol} amount · {tex} texture (the last two are what you told us).",
+  hsObsNote:"Styles below are matched to that combination — change any chip above and re-run to see a different plan.",
+  styleFreeTag:"First pick — free", styleWhy:"Why it works", styleDiff:"Upkeep",
+  diffStars:["","★ easy","★★ moderate","★★★ high-maintenance"],
+  hairLockTitle:"The full plan is in the free beta 🔒",
+  hairLockSub:"Join the free beta to unlock every style, the avoid-list, your salon card and daily care. Beta members get the full version free.",
+  talkLen:"Length", talkLayer:"Layers", talkBang:"Fringe", talkTrim:"Focus",
+  careBlow:"Blow-dry", careStyle:"Styling", careRoot:"Root lift",
+  talkCardBtn:"Save My Stylist Card as a Picture",
+  talkCardTitle:"Show this to your stylist",
+  posterBtn:"Create My Plan Poster", dlBtn:"Save Poster",
   posterHint:"On a phone: long-press the poster to save it, then share it anywhere.",
-  posterBefore:"BEFORE", posterAfter:"AFTER", posterPreview:"Preview of your adjustments",
+  posterPlan:"Your action plan",
+  posterSteps:"3 fixes for today",
+  posterHair:"Hair first pick",
   posterCta:"Get your free report at",
   againBtn:"Check Another Look",
   moreTag:"More ways to glow",
@@ -542,47 +757,147 @@ en:{
            lip:"Go a touch bolder on the lower lip — a gradient that's deeper at the center adds balance.",
            highlight:"Highlight the jaw sides and temples softly; contour the sides of the forehead lightly. Nothing sharp on the chin — it is already your focal point."}
   },
-  hairOcc:{
-    Date:"For the date: keep it touchable — soft finish, skip stiff spray.",
-    Work:"For work: keep the front neat and off the face, ends tidy.",
-    Party:"For the party: add shine or one statement clip — the light will find it.",
-    Casual:"For a casual day: a loose tie-up with two face strands left out does the job."
-  },
-  hair:{
+  /* ---------- Hair Studio content library (en) ----------
+     Skeleton: face shape × length. Texture adds one bonus style,
+     one extra avoid, and the whole daily-care set. */
+  hairStyles:{
     round:{
-      short:{name:"Textured pixie, longer on top",why:"Height on top lengthens a round face and breaks the circle; tapered sides keep cheeks from looking wider.",avoid:"A chin-length blunt bob or a center part — both push width right back into the cheeks.",keys:"“Pixie with length on top, tapered sides, point-cut texture, side-swept fringe.”"},
-      medium:{name:"Long layers + deep side part",why:"Length past the chin plus a side part slims the face and adds a vertical line a round face loves.",avoid:"One-length cuts that end at cheek level, and heavy straight bangs.",keys:"“Layers starting below the chin, deep side part, angled face frame.”"},
-      long:{name:"Long loose waves, face-framing layers",why:"Vertical length and soft waves pull the eye down instead of out, so the face reads longer.",avoid:"Big volume at cheek height and blunt horizontal lines.",keys:"“Long layers, soft waves brushed away from the face, no volume at the cheeks.”"}
+      short:[
+        {name:"Textured pixie, longer on top",why:"Height on top lengthens a round face and breaks the circle; tapered sides keep cheeks from looking wider.",diff:2},
+        {name:"Asymmetric side-swept crop",why:"The diagonal line cuts across the roundness and gives the eye a direction that isn't circular.",diff:2}
+      ],
+      medium:[
+        {name:"Long layers + deep side part",why:"Length past the chin plus a side part slims the face and adds the vertical line a round face loves.",diff:2},
+        {name:"Shoulder lob with angled face frame",why:"The angled front pieces draw two slim lines down the cheeks instead of framing them wide.",diff:1}
+      ],
+      long:[
+        {name:"Long loose waves, face-framing layers",why:"Vertical length and soft waves pull the eye down instead of out, so the face reads longer.",diff:2},
+        {name:"Sleek long layers, deep side sweep",why:"A deep side sweep breaks the symmetry that makes round faces read wider.",diff:1}
+      ]
     },
     oval:{
-      short:{name:"Classic bob or soft pixie",why:"Balanced proportions carry almost any short cut — this is your playground length.",avoid:"Extreme top volume that stretches the face longer than it is.",keys:"“Jaw-length bob, clean line, light texture through the ends.”"},
-      medium:{name:"Collarbone lob with soft layers",why:"The most versatile length for an oval face; soft layers keep it light and modern.",avoid:"A blunt one-length cut with zero movement — it can look heavy on you.",keys:"“Lob at the collarbone, soft layers, natural fall, no hard lines.”"},
-      long:{name:"Long layers + curtain bangs",why:"Curtain bangs add interest without hiding balanced features; layers stop the length dragging the face down.",avoid:"Extreme length with no layers at all.",keys:"“Long layers, curtain bangs to the cheekbones, feathered ends.”"}
+      short:[
+        {name:"Classic bob, clean line",why:"Balanced proportions carry almost any short cut — a bob shows them off instead of hiding them.",diff:1},
+        {name:"Soft pixie with wispy edges",why:"Your symmetry lets a pixie read chic, not severe; wispy edges keep it feminine.",diff:2}
+      ],
+      medium:[
+        {name:"Collarbone lob with soft layers",why:"The most versatile length for an oval face; soft layers keep it light and modern.",diff:1},
+        {name:"Layered midi shag, curtain fringe",why:"Movement around balanced features adds personality without needing correction.",diff:2}
+      ],
+      long:[
+        {name:"Long layers + curtain bangs",why:"Curtain bangs add interest without hiding balanced features; layers stop the length dragging the face down.",diff:2},
+        {name:"Old-Hollywood waves, side part",why:"Glamour waves suit oval symmetry — the shape does the work, the waves do the shine.",diff:3}
+      ]
     },
     square:{
-      short:{name:"Soft layered pixie / wavy crop",why:"Softness and texture take the edge off a strong jaw instead of echoing it.",avoid:"Blunt jaw-length bobs and straight-across bangs — they add more angles to an angular face.",keys:"“Soft layers, wispy edges, nothing blunt sitting at the jaw.”"},
-      medium:{name:"Wavy lob + side-swept fringe",why:"Waves and a diagonal fringe melt the jawline — movement is your best softener.",avoid:"Sleek straight cuts that stop exactly at the jaw.",keys:"“Shoulder-length waves, side-swept fringe, textured ends.”"},
-      long:{name:"Long soft waves, layers from the cheekbones",why:"Movement around the jaw dissolves squareness; length keeps it elegant, not severe.",avoid:"Pin-straight, center-parted, one-length hair.",keys:"“Layers from the cheekbones down, loose waves, soft face frame.”"}
+      short:[
+        {name:"Soft layered pixie",why:"Softness and texture take the edge off a strong jaw instead of echoing it.",diff:2},
+        {name:"Wavy crop, nothing blunt",why:"Broken, wavy edges refuse to add another straight line to an angular face.",diff:2}
+      ],
+      medium:[
+        {name:"Wavy lob + side-swept fringe",why:"Waves and a diagonal fringe melt the jawline — movement is your best softener.",diff:2},
+        {name:"Layered midi, waves from the cheekbones",why:"Volume that starts at the cheekbones bends the eye away from the jaw's corners.",diff:2}
+      ],
+      long:[
+        {name:"Long soft waves, layers from the cheekbones",why:"Movement around the jaw dissolves squareness; length keeps it elegant, not severe.",diff:2},
+        {name:"Side-parted long layers",why:"The side part's diagonal is the simplest way to interrupt a strong horizontal jawline.",diff:1}
+      ]
     },
     heart:{
-      short:{name:"Chin-length bob + side-swept bangs",why:"Fullness at the jaw balances a narrower chin, and the fringe softens a wider forehead.",avoid:"Very short pixies with all the volume piled on top.",keys:"“Chin-length bob, side-swept bangs, fullness at jaw level.”"},
-      medium:{name:"Shoulder length, fullness through the ends",why:"Weight near the shoulders balances the forehead-to-chin taper of a heart face.",avoid:"Heavy layers on top with thin, wispy ends — the opposite of what you need.",keys:"“Shoulder length, layers kept low, volume through the ends.”"},
-      long:{name:"Long waves + curtain bangs, low layers",why:"Curtain bangs soften the forehead while waves add width exactly where the chin is narrow.",avoid:"A sleek top with all the volume at the crown.",keys:"“Curtain bangs, layers from the shoulders down, loose waves.”"}
+      short:[
+        {name:"Chin-length bob + side-swept bangs",why:"Fullness at the jaw balances a narrower chin, and the fringe softens a wider forehead.",diff:1},
+        {name:"Textured crop, full at jaw level",why:"Weight low on the head fills in where a heart face is narrowest.",diff:2}
+      ],
+      medium:[
+        {name:"Shoulder length, fullness through the ends",why:"Weight near the shoulders balances the forehead-to-chin taper of a heart face.",diff:1},
+        {name:"Low-layer midi waves",why:"Waves that bloom below the chin add width exactly where you need it.",diff:2}
+      ],
+      long:[
+        {name:"Long waves + curtain bangs, low layers",why:"Curtain bangs soften the forehead while waves add width where the chin is narrow.",diff:2},
+        {name:"Long side sweep, layers from the shoulders",why:"Keeping the top calm and the ends full keeps a heart face in proportion.",diff:1}
+      ]
     }
+  },
+  hairTexStyle:{
+    straight:{name:"Bonus for straight hair: glass-straight centre part",why:"Pin-straight hair shows a clean cut best — a sharp centre line reads expensive, as long as the ends are blunt and healthy.",diff:1},
+    wavy:{name:"Bonus for wavy hair: airy beach layers",why:"Your natural wave does the styling — layers just remove the triangle shape so the wave falls loose, not wide.",diff:1},
+    curly:{name:"Bonus for curly hair: shaped curl cut, cut dry",why:"Curls must be cut in their natural state; a dry curl-by-curl shape keeps the silhouette round where you want it.",diff:2},
+    fine:{name:"Bonus for fine hair: feathered volume cut",why:"Short feathered layers fake thickness; long one-length fine hair just hangs thinner.",diff:2},
+    coarse:{name:"Bonus for coarse hair: weighted long layers",why:"Length is your friend — weight keeps coarse strands lying down instead of puffing out.",diff:1}
+  },
+  hairAvoid:{
+    round:{
+      short:{name:"Chin-length blunt bob",why:"It draws a horizontal line at the widest point of a round face."},
+      medium:{name:"One-length cut ending at cheek level",why:"The ends stop exactly where the face is fullest and add width there."},
+      long:{name:"Big volume at cheek height",why:"Width at the cheeks is the one thing a round face never needs more of."}
+    },
+    oval:{
+      short:{name:"Extreme top volume",why:"It stretches an already balanced face longer than it is."},
+      medium:{name:"Blunt one-length cut, zero movement",why:"On you it reads heavy and flat — your shape doesn't need the drama, it needs life."},
+      long:{name:"Extreme length with no layers at all",why:"The weight drags your features down and hides your best asset: proportion."}
+    },
+    square:{
+      short:{name:"Blunt jaw-length bob",why:"It parks a straight line right on your jaw and doubles the angle."},
+      medium:{name:"Sleek straight cut stopping at the jaw",why:"Straight + jaw-length is the exact geometry you're trying to soften."},
+      long:{name:"Pin-straight, centre-parted, one-length hair",why:"Every line in it echoes the jaw instead of balancing it."}
+    },
+    heart:{
+      short:{name:"Very short pixie, volume piled on top",why:"It makes the forehead look wider and the chin even narrower."},
+      medium:{name:"Heavy layers on top, wispy thin ends",why:"The exact opposite of your balance: top-heavy with nothing at jaw level."},
+      long:{name:"Sleek crown, all volume at the top",why:"A heart face needs width low, not a spotlight on the forehead."}
+    }
+  },
+  hairTexAvoid:{
+    straight:{name:"Heavy blunt fringe on straight hair",why:"It shows every millimetre of uneven growth and needs trimming every two weeks."},
+    wavy:{name:"Razor-cut wispy ends",why:"On wavy hair razoring frays the ends and invites frizz within a week."},
+    curly:{name:"Thinning shears through the curls",why:"They shred the curl pattern and create a halo of frizz that no product fixes."},
+    fine:{name:"Long one-length hair past the chest",why:"Fine hair at that length separates into strings and reads thinner than it is."},
+    coarse:{name:"Short blunt cuts above the jaw",why:"Coarse strands spring out at short lengths and refuse to lie flat."}
+  },
+  hairTalk:{
+    round:{
+      short:{len:"Top 6–8 cm, sides tapered short",layer:"Point-cut texture on top, no blunt lines",bang:"Side-swept, long and diagonal",trim:"Keep all length on top; clean the sides close"},
+      medium:{len:"Past the chin, around the collarbone",layer:"Layers starting below the chin",bang:"Deep side part or long side fringe",trim:"Angle the face frame downward, never outward"},
+      long:{len:"Keep the length — chest level is fine",layer:"Long layers, face frame from the cheekbones",bang:"Curtain fringe or none; no straight-across bangs",trim:"No volume at cheek height; waves brushed away from the face"}
+    },
+    oval:{
+      short:{len:"Jaw-length, clean outline",layer:"Light texture through the ends only",bang:"Optional — micro fringe or none both work",trim:"Keep the line sharp; softness comes from styling"},
+      medium:{len:"Collarbone length",layer:"Soft layers, nothing choppy",bang:"Curtain fringe to the cheekbones if wanted",trim:"Natural fall, no hard lines anywhere"},
+      long:{len:"Keep length, trim 1 cm to refresh ends",layer:"Long layers from mid-length down",bang:"Curtain bangs to the cheekbones",trim:"Feather the ends so the length moves"}
+    },
+    square:{
+      short:{len:"Above the jaw, soft outline",layer:"Layers everywhere — nothing blunt",bang:"Wispy side fringe, never straight-across",trim:"Soften every edge; nothing should sit on the jawline"},
+      medium:{len:"Shoulder length",layer:"Layers from the cheekbones down",bang:"Side-swept fringe, diagonal",trim:"Textured ends, no straight horizontal lines"},
+      long:{len:"Keep the length",layer:"Layers from the cheekbones down",bang:"Side part or soft curtain fringe",trim:"Loose waves around the jaw; avoid pin-straight styling"}
+    },
+    heart:{
+      short:{len:"Chin length exactly",layer:"Minimal layers — keep fullness at the jaw",bang:"Side-swept bangs to soften the forehead",trim:"Fullness at jaw level is the whole point"},
+      medium:{len:"Shoulder length",layer:"Layers kept low, from the chin down",bang:"Curtain or side fringe",trim:"Volume through the ends, calm on top"},
+      long:{len:"Keep length, healthy ends",layer:"Layers from the shoulders down only",bang:"Curtain bangs",trim:"Waves low on the head; no crown volume"}
+    }
+  },
+  hairCare:{
+    straight:{blow:"Blow-dry downward with the nozzle along the strand — straight hair shows every kink, so dry it in the direction you want it to lie.",style:"A pea of smoothing serum on the ends only; straight hair looks greasy fast if product reaches the roots.",root:"You don't need much lift — a centre or side part change is your volume trick."},
+    wavy:{blow:"Scrunch while drying with a diffuser on low heat, or air-dry twisted into two loose ropes.",style:"Refresh day two with a water mist and a scrunch — never a dry brush, it just makes frizz.",root:"Flip your part to the opposite side while drying; waves hold the lift all day."},
+    curly:{blow:"Diffuser only, low heat, hands off until fully dry — touching wet curls is how frizz is born.",style:"Gel or cream scrunched in soaking-wet, then don't touch. Pineapple up at night to keep the shape.",root:"Lift roots with clips while drying, or pick gently at the root only once dry — never through the curls."},
+    fine:{blow:"Dry upside down or against the growth direction; fine hair takes the shape it dries in.",style:"Mousse at the roots before drying beats any finishing spray. Keep oils for the last centimetre of ends.",root:"Root-lift spray on damp roots + drying with your head flipped is the whole routine — two minutes, real lift."},
+    coarse:{blow:"Dry in sections with a brush, pointing the air down the strand to seal it flat.",style:"A leave-in cream before any heat; coarse hair drinks moisture and puffs without it.",root:"You have natural volume — spend the effort on smoothing the top layer, not lifting."}
   }
 },
 zh:{
   h1:"出门前，先测一测你的穿搭、妆容和发型。",
-  heroSub:"一张照片。一个把理由讲清楚的诚实分数、3 条两分钟能改完的调整、按你脸型画的妆容落点图——还有为你挑好的发型。",
+  heroSub:"一张照片。一个把理由讲清楚的诚实分数、3 条两分钟能改完的调整、按你脸型画的妆容落点图——还有一个专门帮你规划发型的发型工作室。",
   spotsLeft:"50 个免费内测名额，只剩 {n} 个",
   spotsWait:"内测已满——先加入候补名单",
   spotsDemo:"50 个免费内测名额，还剩 {n} 个（演示模式）",
-  btnOutfit:"给我的穿搭打分", btnOutfitD:"全身照 → 分数、打分理由 + 最快的 3 条调整",
+  btnOutfit:"给我的穿搭打分", btnOutfitD:"全身照 → 分数、实测依据 + 最快的 3 条调整",
   btnMakeup:"脸型、妆容与发型指南", btnMakeupD:"自拍 → 看懂你的脸型 + 妆该落在哪 + 适合你的发型",
+  btnHair:"发型设计", btnHairD:"只看头发：脸型解读、为你挑的 2–3 款发型、避坑清单、还有一张给理发师看的话术卡",
   privacyHome:"<b>隐私放心：</b>照片不会离开你的手机。检测就在浏览器里完成——不上传、不保存。",
   privacySetup:"<b>隐私放心：</b>照片只留在你手机里，不上传。",
   back:"返回", uplTitle:"添加你的照片",
   uplHint:"点这里拍照，或从相册选一张。<br>自然光下效果最好。",
+  hairUplHint:"正脸、头发放下来的照片最好。<br>自然光，刘海别挡住额头轮廓。",
   change:"换一张",
   occLbl:"你要去哪儿？", skinLbl:"你的肤色（可选）", hairLbl:"你的头发长度", moodLbl:"今天想要的感觉（可选）",
   occ:{Date:"约会",Work:"上班",Party:"聚会",Casual:"日常"},
@@ -598,9 +913,15 @@ zh:{
   errBlank:"这看起来是一张纯色或空白图——没东西可读。换一张你穿着这身衣服的清晰照片。",
   errNoPerson:"这张照片里没找到人。风景和物品没法打分——换一张你本人穿着这身的照片。",
   errNoFace:"脸型指南需要清楚看到你的脸。换一张光线好的正脸自拍，头发别挡脸。",
+  errOccluded:"这张照片里你的脸大部分被挡住了（头发、手、口罩或阴影）。脸看不清我们没法诚实判断——把脸完整露出来再拍一张。",
   scoreOf:"满分 100 · 帮你拿主意的友好估算",
   subProp:"比例", subColor:"色彩", subFit:"合身", subMakeup:"妆容适配",
   weightsNote:"总分怎么来的：比例 30% · 色彩 30% · 合身 20% · 妆容适配 20%——所有人同一套固定权重。",
+  evProp:"主体居中度 {center}% · 主体占画面 {subj}%",
+  evColor:"平均亮度 {mean} · 左右光差 {lr}% · 平均饱和度 {sat}%",
+  evFit:"主体占画面 {subj}% · 边缘清晰度 {sharp}",
+  evMakeupFace:"检测到人脸，占画面 {face}% · 肤色区域占 {skin}%",
+  evMakeupSkin:"没检测到人脸轮廓——按肤色区域 {skin}% 估算",
   basisTag:"我们注意到了什么",
   basisShape:"你的脸型偏{shape}——下面的调整和发型都是照着它挑的。",
   basisToneEst:"你的肤色读起来是{tone}（按照片里肤色的冷暖估的），所以色彩建议往这个方向靠。",
@@ -614,7 +935,7 @@ zh:{
   ],
   freeTipTag:"第 1 条调整 — 免费看", tip2Tag:"调整 #2 — 按你的肤色", tip3Tag:"调整 #3 — 按你的脸型", mapTag:"你的妆容落点图",
   lockTitle:"你的完整报告已经好了 🔓",
-  lockSub:"加入免费内测，解锁第 2、3 条调整、你的妆容落点图和完整发型方案。内测用户以后用完整版也免费。",
+  lockSub:"加入免费内测，解锁第 2、3 条调整、你的妆容落点图和完整发型工作室。内测用户以后用完整版也免费。",
   emailPh:"你的邮箱", nickPh:"昵称（可选）", langPh:"语言（可选）",
   joinBtn:"解锁我的完整报告", joining:"提交中…",
   formNote:"内测期免费。不发广告邮件——只发你的报告和内测邀请。",
@@ -627,12 +948,39 @@ zh:{
   codeNote:"发到任何地方。每个用你邀请码加入的朋友，都帮你往前挪一位。",
   copyBtn:"复制邀请文案", copied:"已复制！✓",
   inviteText:"我刚用 CutCue 在出门前测了穿搭、妆容和发型 😍 你也来免费试试，用我的邀请码 {code} 可以插队：{url}",
-  hairTag:"你的发型工作室", hairSub:"按你的脸型、头发长度和要去的场合挑的。",
-  hairFreeTag:"为你挑的 — 免费看", hairWhy:"为什么适合你", hairAvoid:"避开这款", hairKeys:"跟理发师这样说",
-  hairLockTitle:"其他长度在完整报告里 🔒", hairLockSub:"在上方加入免费内测，就能看到每个长度的完整方案。",
-  posterBtn:"生成我的分享海报", dlBtn:"保存海报",
+  planTag:"你的改造方案卡",
+  planSub:"原图就是原图，没动过——要变的是下面的方案，不是照片。",
+  planMakeupTag:"妆容先动这一步",
+  planHairTag:"发型首选",
+  hairTag:"你的发型工作室", hairSub:"为你的下一次剪发做的完整方案——脸型解读、为你挑的款式、避坑清单，还有一张给理发师看的话术卡。",
+  hairOpenBtn:"打开我的发型工作室",
+  hairH1:"你的下一款发型，按你的脸来规划。",
+  hairHeroSub:"上传一张清晰的照片。我们读你的脸型，结合你的发长、发量和发质——然后把款式、避坑清单、理发师话术和日常打理一次给你。",
+  volLbl:"你的发量？", texLbl:"你的发质", shapeFixLbl:"脸型——我们读错了你来纠正",
+  vol:{low:"细软 / 偏少",mid:"中等",high:"粗硬 / 偏多"},
+  tex:{straight:"直发",wavy:"微卷",curly:"卷发",fine:"细软",coarse:"粗硬"},
+  shapeAuto:"自动",
+  hairGo:"规划我的发型",
+  hsObsTag:"1 · 脸型与发况观察", hsRecTag:"2 · 为你推荐的发型",
+  hsAvoidTag:"3 · 避坑指南", hsTalkTag:"4 · 拿给理发师看的话术卡", hsCareTag:"5 · 日常打理小贴士",
+  hsObsShapeAuto:"你的脸型偏{shape}（按照片里的人脸轮廓估算）。",
+  hsObsShapeUser:"脸型：{shape}（你自己定的——你的镜子比我们的估算靠谱）。",
+  hsObsShapeNone:"这张照片里没能勾勒出人脸轮廓，方案先按{shape}做起点——镜子告诉你不对，就在上面改过来。",
+  hsObsHair:"你现在的头发：{len} · 发量{vol} · {tex}（后两项是你告诉我们的）。",
+  hsObsNote:"下面的款式就是按这个组合匹配的——上面任何一项改一改、重新规划，就是另一套方案。",
+  styleFreeTag:"首选 — 免费看", styleWhy:"为什么适合", styleDiff:"打理难度",
+  diffStars:["","★ 简单","★★ 中等","★★★ 需要勤打理"],
+  hairLockTitle:"完整方案在免费内测里 🔒",
+  hairLockSub:"加入免费内测，解锁全部款式、避坑指南、理发师话术卡和日常打理。内测用户以后用完整版也免费。",
+  talkLen:"长度", talkLayer:"层次", talkBang:"刘海", talkTrim:"修剪重点",
+  careBlow:"吹发", careStyle:"定型", careRoot:"发根蓬松",
+  talkCardBtn:"把话术卡存成图片",
+  talkCardTitle:"请照这张卡剪",
+  posterBtn:"生成我的方案海报", dlBtn:"保存海报",
   posterHint:"手机上：长按海报就能保存，然后发到任何地方。",
-  posterBefore:"改之前", posterAfter:"改之后", posterPreview:"调整效果预览",
+  posterPlan:"你的改造方案",
+  posterSteps:"今天的 3 步调整",
+  posterHair:"发型首选",
   posterCta:"来拿你的免费报告",
   againBtn:"再查一身",
   moreTag:"更多变美的方式",
@@ -697,47 +1045,144 @@ zh:{
            lip:"下唇可以稍微大胆一点——中央深、边缘浅的渐变，能给下半张脸加分量。",
            highlight:"高光轻带下颌两侧和太阳穴；修容轻扫额头两侧。下巴不要加尖锐高光——它本来就是你的焦点。"}
   },
-  hairOcc:{
-    Date:"约会场合：要能摸的质感——收尾柔软，别喷硬定型。",
-    Work:"上班场合：前面收拾利落、别挡脸，发尾整齐。",
-    Party:"聚会场合：加点光泽或一个亮眼发夹——灯光会找到它。",
-    Casual:"日常场合：松松扎起来、留两缕碎发在脸边，就够了。"
-  },
-  hair:{
+  hairStyles:{
     round:{
-      short:{name:"顶部蓬松的纹理精灵短发",why:"顶部有高度能拉长圆脸、打破圆感；两侧收紧，脸颊不会显更宽。",avoid:"齐下巴的 blunt 波波头和中分——都会把宽度推回脸颊。",keys:"“精灵短发，顶部留长、两侧渐变收紧，点剪出纹理，斜刘海。”"},
-      medium:{name:"过下巴的长层次 + 大偏分",why:"长度过下巴再加上偏分，能显瘦又给圆脸最需要的竖线条。",avoid:"长度正好停在脸颊的一刀切，和厚重的齐刘海。",keys:"“层次从下巴以下开始，大偏分，脸周斜切线条。”"},
-      long:{name:"长款 loose 波浪 + 脸周层次",why:"竖向长度和柔和波浪把视线往下拉、不往两边扩，脸看起来更长。",avoid:"脸颊高度的大卷蓬松，和横向的 blunt 线条。",keys:"“长层次，波浪往远离脸的方向卷，脸颊处不要蓬。”"}
+      short:[
+        {name:"顶部蓬松的纹理精灵短发",why:"顶部有高度能拉长圆脸、打破圆感；两侧收紧，脸颊不会显更宽。",diff:2},
+        {name:"不对称斜分短发",why:"一条斜线横过脸，打破圆形的走向，视线有了方向就不显得圆。",diff:2}
+      ],
+      medium:[
+        {name:"过下巴的长层次 + 大偏分",why:"长度过下巴再加上偏分，能显瘦又给圆脸最需要的竖线条。",diff:2},
+        {name:"齐肩 lob + 斜切脸周",why:"脸周两条斜线顺着脸颊往下收，而不是把脸横向框住。",diff:1}
+      ],
+      long:[
+        {name:"长款 loose 波浪 + 脸周层次",why:"竖向长度和柔和波浪把视线往下拉、不往两边扩，脸看起来更长。",diff:2},
+        {name:"顺滑长层次 + 大侧分",why:"大侧分打破对称——圆脸显宽，一半是因为太对称。",diff:1}
+      ]
     },
     oval:{
-      short:{name:"经典波波头或柔和精灵短发",why:"比例均衡，短发几乎随便挑——这是你的主场长度。",avoid:"顶部夸张的蓬松，会把脸拉得过长。",keys:"“齐下颌波波头，线条干净，发尾轻纹理。”"},
-      medium:{name:"锁骨 lob + 柔和层次",why:"鹅蛋脸最百搭的长度；柔和层次让它轻盈又时髦。",avoid:"完全没层次的一刀切，容易显得沉重。",keys:"“lob 到锁骨，柔和层次，自然垂落，不要硬线条。”"},
-      long:{name:"长层次 + 八字刘海",why:"八字刘海给均衡的脸加亮点；层次防止长度把脸往下拖。",avoid:"完全没层次的超长直发。",keys:"“长层次，八字刘海到颧骨，发尾羽毛剪。”"}
+      short:[
+        {name:"经典波波头，线条干净",why:"比例均衡，短发几乎随便挑——波波头是把你的好比例秀出来，不是藏起来。",diff:1},
+        {name:"柔和精灵短发，边缘轻盈",why:"你的对称感让精灵头显得利落不严厉；边缘轻盈保持女人味。",diff:2}
+      ],
+      medium:[
+        {name:"锁骨 lob + 柔和层次",why:"鹅蛋脸最百搭的长度；柔和层次让它轻盈又时髦。",diff:1},
+        {name:"层次中长发 + 八字刘海",why:"均衡的脸上加点动感就是加分，不需要靠发型修正什么。",diff:2}
+      ],
+      long:[
+        {name:"长层次 + 八字刘海",why:"八字刘海给均衡的脸加亮点；层次防止长度把脸往下拖。",diff:2},
+        {name:"复古大波浪 + 侧分",why:"华丽波浪最配鹅蛋脸的对称——脸型出力，波浪出光泽。",diff:3}
+      ]
     },
     square:{
-      short:{name:"柔和层次精灵头 / 微卷短发",why:"柔软和纹理能卸掉强下颌的锐气，而不是跟着它硬碰硬。",avoid:"齐下颌的 blunt 波波和一刀切齐刘海——给方脸再加角度。",keys:"“柔和层次，边缘轻盈，下颌处不要 blunt 线条。”"},
-      medium:{name:"波浪 lob + 斜刘海",why:"波浪和斜线条最能融化下颌线——动感就是你的柔焦。",avoid:"长度正好停在下颌的服帖直发。",keys:"“齐肩波浪，斜刘海，发尾纹理感。”"},
-      long:{name:"长款柔波浪，层次从颧骨开始",why:"下颌周围有动感就能化掉方感；长度保住优雅，不显严厉。",avoid:"拉直的、中分的、完全没层次的长发。",keys:"“层次从颧骨往下，大波浪，脸周柔和。”"}
+      short:[
+        {name:"柔和层次精灵头",why:"柔软和纹理能卸掉强下颌的锐气，而不是跟着它硬碰硬。",diff:2},
+        {name:"微卷短发，拒绝 blunt 线条",why:"碎一点、卷一点的边缘，不会给方脸再添一条直线。",diff:2}
+      ],
+      medium:[
+        {name:"波浪 lob + 斜刘海",why:"波浪和斜线条最能融化下颌线——动感就是你的柔焦。",diff:2},
+        {name:"层次中长发，波浪从颧骨开始",why:"量感从颧骨开始，能把视线从下颌的棱角上引开。",diff:2}
+      ],
+      long:[
+        {name:"长款柔波浪，层次从颧骨开始",why:"下颌周围有动感就能化掉方感；长度保住优雅，不显严厉。",diff:2},
+        {name:"侧分长层次",why:"侧分的斜线，是打断下颌横线最简单的一招。",diff:1}
+      ]
     },
     heart:{
-      short:{name:"齐下巴波波头 + 斜刘海",why:"下颌处有量感能平衡偏窄的下巴，斜刘海柔化偏宽的额头。",avoid:"顶部堆满量感的超短精灵头。",keys:"“齐下巴波波，斜刘海，下颌高度要有蓬松度。”"},
-      medium:{name:"齐肩长度，发尾有量感",why:"肩膀附近的重量正好平衡心形脸额头到下巴的收窄。",avoid:"顶部厚重层次配发尾稀薄——正好是你不需要的反面。",keys:"“齐肩长度，层次放低，发尾保持量感。”"},
-      long:{name:"长波浪 + 八字刘海，低位层次",why:"八字刘海柔化额头，波浪在下巴偏窄处补宽度。",avoid:"头顶服帖、量感全堆在头顶的款式。",keys:"“八字刘海，层次从肩膀以下开始，松散波浪。”"}
+      short:[
+        {name:"齐下巴波波头 + 斜刘海",why:"下颌处有量感能平衡偏窄的下巴，斜刘海柔化偏宽的额头。",diff:1},
+        {name:"纹理短发，下颌处留量感",why:"重量放在头部低处，正好补在心形脸最窄的地方。",diff:2}
+      ],
+      medium:[
+        {name:"齐肩长度，发尾有量感",why:"肩膀附近的重量正好平衡心形脸额头到下巴的收窄。",diff:1},
+        {name:"低位层次中长波浪",why:"波浪在下巴以下才打开，把宽度加在你需要的地方。",diff:2}
+      ],
+      long:[
+        {name:"长波浪 + 八字刘海，低位层次",why:"八字刘海柔化额头，波浪在下巴偏窄处补宽度。",diff:2},
+        {name:"长款侧分，层次从肩膀开始",why:"头顶保持安静、发尾有量，心形脸的比例就稳了。",diff:1}
+      ]
     }
+  },
+  hairTexStyle:{
+    straight:{name:"直发加选：顺滑中分",why:"直发最能秀出剪功——一条干净的中分线看着就贵，前提是发尾整齐健康。",diff:1},
+    wavy:{name:"微卷加选：空气感海滩层次",why:"你的自然卷度自带造型——层次只需要去掉三角形轮廓，让卷落得松、不往两边扩。",diff:1},
+    curly:{name:"卷发加选：干剪定型卷发",why:"卷发必须按自然状态剪；干发逐缕修形，轮廓该圆的地方圆。",diff:2},
+    fine:{name:"细软加选：羽毛感蓬松剪",why:"短的羽毛层次能造出蓬松假象；细软发留长一刀切只会越看越薄。",diff:2},
+    coarse:{name:"粗硬加选：有重量的长层次",why:"长度是你的朋友——重量能让粗硬发丝躺下来，而不是炸出去。",diff:1}
+  },
+  hairAvoid:{
+    round:{
+      short:{name:"齐下巴的 blunt 波波头",why:"它在圆脸最宽的位置画了一条横线。"},
+      medium:{name:"长度正好停在脸颊的一刀切",why:"发尾停在脸最满的位置，等于在那里加宽。"},
+      long:{name:"脸颊高度的大卷蓬松",why:"脸颊处的宽度，是圆脸永远不需要再加的东西。"}
+    },
+    oval:{
+      short:{name:"顶部夸张的蓬松",why:"会把本来均衡的脸拉得过长。"},
+      medium:{name:"完全没层次的一刀切",why:"在你脸上会显得沉闷平——你的脸型不需要戏剧，需要生气。"},
+      long:{name:"完全没层次的超长直发",why:"重量把五官往下拖，把你最大的优势——比例——藏起来了。"}
+    },
+    square:{
+      short:{name:"齐下颌的 blunt 波波",why:"一条直线正好停在下颌上，角度翻倍。"},
+      medium:{name:"长度正好停在下颌的服帖直发",why:"直 + 齐下颌，正好是你想柔化的那套几何。"},
+      long:{name:"拉直的、中分的、完全没层次的长发",why:"它每一根线条都在呼应下颌，而不是平衡下颌。"}
+    },
+    heart:{
+      short:{name:"顶部堆满量感的超短精灵头",why:"额头显更宽，下巴显更窄。"},
+      medium:{name:"顶部厚重层次配发尾稀薄",why:"正好是你需要的反面：上重下轻，下颌处空空的。"},
+      long:{name:"头顶服帖、量感全堆在头顶",why:"心形脸需要宽度在低处，不需要聚光灯打在额头上。"}
+    }
+  },
+  hairTexAvoid:{
+    straight:{name:"直发配厚重齐刘海",why:"长出来一毫米都看得见，两个星期就得修一次。"},
+    wavy:{name:"牙剪打薄的碎发尾",why:"微卷发用牙剪会把发尾打毛，一周内就开始炸。"},
+    curly:{name:"用打薄剪过卷发",why:"会把卷型剪碎，造出一圈任何产品都压不住的碎毛。"},
+    fine:{name:"过胸的长直一刀切",why:"细软发到这个长度会分成一缕一缕，看着比实际更薄。"},
+    coarse:{name:"下颌以上的短 blunt 剪",why:"粗硬发丝在短长度会弹出去，怎么都躺不平。"}
+  },
+  hairTalk:{
+    round:{
+      short:{len:"顶部 6–8 厘米，两侧收短",layer:"顶部点剪出纹理，不要 blunt 线条",bang:"斜刘海，长一点、斜着走",trim:"长度全留头顶，两侧贴头收干净"},
+      medium:{len:"过下巴，到锁骨上下",layer:"层次从下巴以下开始",bang:"大偏分，或长款斜刘海",trim:"脸周线条向下斜切，绝不向外翻"},
+      long:{len:"长度保留，胸上就可以",layer:"长层次，脸周从颧骨开始",bang:"八字刘海或不留；不要一刀切齐刘海",trim:"脸颊处不要蓬，波浪往远离脸的方向卷"}
+    },
+    oval:{
+      short:{len:"齐下颌，轮廓干净",layer:"只在发尾做轻纹理",bang:"可选——碎刘海或不留都行",trim:"线条保持利落，柔和靠造型不靠剪"},
+      medium:{len:"锁骨长度",layer:"柔和层次，不要碎剪",bang:"想要的话，八字刘海到颧骨",trim:"自然垂落，全头不要硬线条"},
+      long:{len:"长度保留，修 1 厘米发尾即可",layer:"长层次从中段往下",bang:"八字刘海到颧骨",trim:"发尾羽毛剪，让长度动起来"}
+    },
+    square:{
+      short:{len:"下颌以上，轮廓柔和",layer:"全头都要层次，不要 blunt",bang:"轻盈斜刘海，绝不要一刀切齐刘海",trim:"每条边都要柔化，下颌线上不要停任何线条"},
+      medium:{len:"齐肩长度",layer:"层次从颧骨往下",bang:"斜刘海，走斜线",trim:"发尾纹理感，不要横向直线"},
+      long:{len:"长度保留",layer:"层次从颧骨往下",bang:"侧分或柔和八字刘海",trim:"下颌周围留松散波浪，别拉直"}
+    },
+    heart:{
+      short:{len:"正好齐下巴",layer:"层次最少——下颌处保住量感",bang:"斜刘海柔化额头",trim:"下颌高度的蓬松度就是这款的全部重点"},
+      medium:{len:"齐肩长度",layer:"层次放低，从下巴以下开始",bang:"八字刘海或斜刘海",trim:"发尾保量感，头顶保持安静"},
+      long:{len:"长度保留，发尾要健康",layer:"层次只从肩膀以下开始",bang:"八字刘海",trim:"波浪放在头部低处，头顶不要量感"}
+    }
+  },
+  hairCare:{
+    straight:{blow:"风嘴顺着发丝往下吹——直发最显毛躁的方向感，往哪个方向吹干，它就往哪边躺。",style:"豌豆大小的顺滑精华只抹发尾；直发产品一碰到发根就显油。",root:"你不需要太多蓬松——换个分线（中分换侧分）就是你的蓬松术。"},
+    wavy:{blow:"用烘干罩低档热风抓着吹干，或者拧成两股松辫自然干。",style:"第二天用水雾喷一喷再抓一抓就能复活——千万别干梳，一梳就炸。",root:"吹干时把分线翻到另一边，微卷能把这个蓬松撑一整天。"},
+    curly:{blow:"只能用烘干罩、低档热风，完全干透之前手别碰——湿卷被摸就是炸毛的开始。",style:"啫喱或乳霜在头发湿透时抓进去，然后别碰。晚上把头发高高拢成'菠萝头'睡觉保形。",root:"吹干时用小夹子夹住发根提起来，或者干透后只在发根处轻轻抓松——绝不梳进卷里。"},
+    fine:{blow:"倒着吹，或者逆着生长方向吹；细软发干成什么样就是什么样。",style:"吹干前在发根抹慕斯，比任何定型喷雾都管用。护发油只许碰最后 1 厘米发尾。",root:"发根喷蓬松喷雾 + 低头倒吹，就是全部流程——两分钟，真蓬。"},
+    coarse:{blow:"分区块、用梳子拉着吹，风顺着发丝往下，把毛鳞片压平。",style:"任何加热之前先上免洗护发乳；粗硬发缺水就炸，有水才肯躺。",root:"你天生有量感——功夫花在把表层顺平，不用再追蓬松。"}
   }
 },
 pt:{
   h1:"Avalie Seu Look, Maquiagem e Cabelo Antes de Sair de Casa.",
-  heroSub:"Uma foto. Uma nota honesta com os motivos à mostra, 3 ajustes de dois minutos, um mapa de maquiagem para o seu formato de rosto — e um penteado escolhido para você.",
+  heroSub:"Uma foto. Uma nota honesta com os motivos medidos à mostra, 3 ajustes de dois minutos, um mapa de maquiagem para o seu formato de rosto — e um estúdio de cabelo que planeja seu próximo corte.",
   spotsLeft:"Restam apenas {n} de 50 vagas grátis do beta",
   spotsWait:"Beta cheio — entre na lista de espera",
   spotsDemo:"Restam {n} de 50 vagas grátis do beta (modo demo)",
-  btnOutfit:"Avaliar Meu Look", btnOutfitD:"Foto de corpo inteiro → nota, os motivos e os 3 ajustes mais rápidos",
+  btnOutfit:"Avaliar Meu Look", btnOutfitD:"Foto de corpo inteiro → nota, os motivos medidos e os 3 ajustes mais rápidos",
   btnMakeup:"Guia de Rosto, Maquiagem & Cabelo", btnMakeupD:"Selfie → seu formato de rosto, onde vai a maquiagem e o penteado ideal",
+  btnHair:"Estúdio de Cabelo", btnHairD:"Só o cabelo: leitura do rosto, 2–3 cortes escolhidos para você, o que evitar e um cartão para mostrar ao cabeleireiro",
   privacyHome:"<b>Privado por design:</b> sua foto nunca sai do seu celular. A análise roda aqui mesmo, no seu navegador — nada é enviado, nada é salvo.",
   privacySetup:"<b>Privado por design:</b> sua foto fica no seu celular. Nada é enviado.",
   back:"Voltar", uplTitle:"Adicione sua foto",
   uplHint:"Toque para tirar uma foto ou escolher da galeria.<br>Luz natural funciona melhor.",
+  hairUplHint:"Uma foto de frente, com o cabelo solto, funciona melhor.<br>Luz natural, cabelo longe da testa.",
   change:"Trocar foto",
   occLbl:"Para onde você vai?", skinLbl:"Seu tom de pele (opcional)", hairLbl:"O comprimento do seu cabelo", moodLbl:"Seu clima de hoje (opcional)",
   occ:{Date:"Encontro",Work:"Trabalho",Party:"Festa",Casual:"Casual"},
@@ -753,9 +1198,15 @@ pt:{
   errBlank:"Isto parece uma imagem lisa ou vazia — não há nada para ler. Use uma foto nítida sua vestindo o look.",
   errNoPerson:"Não encontramos uma pessoa nesta foto. Paisagens e objetos não recebem nota — use uma foto sua com o look.",
   errNoFace:"Para o guia de rosto, precisamos ver seu rosto com clareza. Tente uma selfie de frente, com boa luz e o cabelo longe do rosto.",
+  errOccluded:"Seu rosto parece quase todo coberto nesta foto (cabelo, mão, máscara ou sombra). Não lemos um rosto coberto com honestidade — tire outra com o rosto totalmente visível.",
   scoreOf:"de 100 · uma estimativa amigável para te ajudar a decidir",
   subProp:"Proporção", subColor:"Cor", subFit:"Caimento", subMakeup:"Make Ideal",
   weightsNote:"Como o total é calculado: Proporção 30% · Cor 30% · Caimento 20% · Make Ideal 20% — os mesmos pesos fixos para todo mundo.",
+  evProp:"Pessoa centrada em {center}% · a pessoa ocupa {subj}% do quadro",
+  evColor:"Brilho médio {mean} · diferença de luz esquerda–direita {lr}% · saturação média {sat}%",
+  evFit:"A pessoa ocupa {subj}% do quadro · nitidez das bordas {sharp}",
+  evMakeupFace:"Rosto detectado, ocupando {face}% do quadro · área de tom de pele {skin}%",
+  evMakeupSkin:"Sem contorno de rosto detectado — estimado por uma área de tom de pele de {skin}%",
   basisTag:"O que observamos",
   basisShape:"Seu rosto é {shape} — os ajustes e o penteado abaixo foram escolhidos para ele.",
   basisToneEst:"Seu subtom parece {tone} (estimado pelo calor dos tons da sua pele), então os conselhos de cor seguem essa linha.",
@@ -769,7 +1220,7 @@ pt:{
   ],
   freeTipTag:"Seu ajuste nº 1 — grátis", tip2Tag:"Ajuste nº 2 — para o seu subtom", tip3Tag:"Ajuste nº 3 — para o seu rosto", mapTag:"Seu mapa de maquiagem",
   lockTitle:"Seu relatório completo está pronto 🔓",
-  lockSub:"Entre no beta grátis para desbloquear os ajustes nº 2 e nº 3, o seu mapa de maquiagem e o plano completo de penteado. Membros do beta usam a versão completa de graça.",
+  lockSub:"Entre no beta grátis para desbloquear os ajustes nº 2 e nº 3, o seu mapa de maquiagem e o estúdio de cabelo completo. Membros do beta usam a versão completa de graça.",
   emailPh:"Seu e-mail", nickPh:"Apelido (opcional)", langPh:"Idioma (opcional)",
   joinBtn:"Desbloquear Meu Relatório", joining:"Entrando…",
   formNote:"Grátis durante o beta. Sem spam — só o seu relatório e o convite do beta.",
@@ -782,12 +1233,39 @@ pt:{
   codeNote:"Compartilhe onde quiser. Cada amiga que entrar com seu código te sobe uma posição.",
   copyBtn:"Copiar texto do convite", copied:"Copiado! ✓",
   inviteText:"Acabei de testar meu look, maquiagem e cabelo no CutCue antes de sair 😍 Testa grátis e usa meu código {code} para furar a fila: {url}",
-  hairTag:"Seu estúdio de penteados", hairSub:"Escolhido para o formato do seu rosto, o comprimento do seu cabelo e o seu destino.",
-  hairFreeTag:"Sua escolha — grátis", hairWhy:"Por que combina com você", hairAvoid:"Evite este", hairKeys:"Diga isto no salão",
-  hairLockTitle:"Outros comprimentos no relatório completo 🔒", hairLockSub:"Entre no beta grátis acima para ver o plano de cada comprimento.",
-  posterBtn:"Criar Meu Pôster", dlBtn:"Salvar Pôster",
+  planTag:"Seu plano de ação",
+  planSub:"Sua foto, sem retoque — o que muda é o plano abaixo, não a foto.",
+  planMakeupTag:"Primeiro passo da maquiagem",
+  planHairTag:"Primeira escolha de cabelo",
+  hairTag:"Seu estúdio de penteados", hairSub:"Um plano completo para o seu próximo corte — leitura do rosto, estilos escolhidos para você, o que evitar e um cartão para mostrar ao cabeleireiro.",
+  hairOpenBtn:"Abrir Meu Estúdio de Cabelo",
+  hairH1:"Seu próximo corte, planejado para o seu rosto.",
+  hairHeroSub:"Envie uma foto nítida. Lemos o formato do seu rosto, combinamos com comprimento, quantidade e textura do seu cabelo — e entregamos estilos, lista do que evitar, palavras para o salão e cuidados diários.",
+  volLbl:"Quanto cabelo você tem?", texLbl:"A textura do seu cabelo", shapeFixLbl:"Formato do rosto — corrija se lermos errado",
+  vol:{low:"Fino / pouco",mid:"Médio",high:"Grosso / muito"},
+  tex:{straight:"Liso",wavy:"Ondulado",curly:"Cacheado",fine:"Fino e macio",coarse:"Grosso e encorpado"},
+  shapeAuto:"Automático",
+  hairGo:"Planejar Meu Cabelo",
+  hsObsTag:"1 · Leitura do rosto e do cabelo", hsRecTag:"2 · Estilos escolhidos para você",
+  hsAvoidTag:"3 · Evite estes", hsTalkTag:"4 · Mostre isto ao seu cabeleireiro", hsCareTag:"5 · Cuidados diários",
+  hsObsShapeAuto:"Seu rosto é {shape} (estimado pelo contorno do rosto na foto).",
+  hsObsShapeUser:"Formato do rosto: {shape} (definido por você — confiamos no seu espelho mais do que na nossa estimativa).",
+  hsObsShapeNone:"Não conseguimos contornar um rosto nesta foto, então o plano usa {shape} como ponto de partida — corrija acima se o seu espelho discordar.",
+  hsObsHair:"Seu cabelo hoje: comprimento {len} · quantidade {vol} · textura {tex} (os dois últimos são o que você nos contou).",
+  hsObsNote:"Os estilos abaixo combinam com essa combinação — mude qualquer opção acima e rode de novo para ver outro plano.",
+  styleFreeTag:"Primeira escolha — grátis", styleWhy:"Por que funciona", styleDiff:"Manutenção",
+  diffStars:["","★ fácil","★★ moderada","★★★ alta manutenção"],
+  hairLockTitle:"O plano completo está no beta grátis 🔒",
+  hairLockSub:"Entre no beta grátis para desbloquear todos os estilos, a lista do que evitar, seu cartão do salão e os cuidados diários. Membros do beta usam a versão completa de graça.",
+  talkLen:"Comprimento", talkLayer:"Camadas", talkBang:"Franja", talkTrim:"Foco",
+  careBlow:"Secagem", careStyle:"Finalização", careRoot:"Volume na raiz",
+  talkCardBtn:"Salvar Meu Cartão do Cabeleireiro como Foto",
+  talkCardTitle:"Mostre isto ao seu cabeleireiro",
+  posterBtn:"Criar Meu Pôster do Plano", dlBtn:"Salvar Pôster",
   posterHint:"No celular: segure o pôster para salvar e depois compartilhe onde quiser.",
-  posterBefore:"ANTES", posterAfter:"DEPOIS", posterPreview:"Prévia dos seus ajustes",
+  posterPlan:"Seu plano de ação",
+  posterSteps:"3 ajustes para hoje",
+  posterHair:"Primeira escolha de cabelo",
   posterCta:"Pegue seu relatório grátis em",
   againBtn:"Avaliar Outro Look",
   moreTag:"Mais formas de brilhar",
@@ -852,33 +1330,128 @@ pt:{
            lip:"Um toque mais ousado no lábio inferior — um degradê mais profundo no centro adiciona equilíbrio.",
            highlight:"Iluminador suave nas laterais da mandíbula e nas têmporas; contorno leve nas laterais da testa. Nada afiado no queixo — ele já é seu ponto focal."}
   },
-  hairOcc:{
-    Date:"Para o encontro: deixe tocável — acabamento suave, nada de spray rígido.",
-    Work:"Para o trabalho: frente arrumada e longe do rosto, pontas em ordem.",
-    Party:"Para a festa: adicione brilho ou um prendedor de destaque — a luz vai encontrá-lo.",
-    Casual:"Para o dia a dia: um preso soltinho com duas mechas no rosto resolve."
-  },
-  hair:{
+  hairStyles:{
     round:{
-      short:{name:"Pixie texturizado, mais longo no topo",why:"Altura no topo alonga o rosto redondo e quebra o círculo; laterais ajustadas não deixam as bochechas parecerem mais largas.",avoid:"Um bob reto na altura do queixo ou repartição no meio — os dois devolvem largura às bochechas.",keys:"“Pixie com comprimento no topo, laterais ajustadas, textura em point-cut, franja lateral.”"},
-      medium:{name:"Camadas longas + repartição lateral profunda",why:"Comprimento abaixo do queixo e repartição lateral afinam o rosto e criam a linha vertical que o rosto redondo ama.",avoid:"Cortes retos que terminam na altura da bochecha e franjas retas e pesadas.",keys:"“Camadas a partir de abaixo do queixo, repartição lateral profunda, moldura facial em ângulo.”"},
-      long:{name:"Ondas longas e soltas, camadas emoldurando o rosto",why:"O comprimento vertical e as ondas suaves puxam o olhar para baixo, não para os lados — o rosto parece mais longo.",avoid:"Volume grande na altura das bochechas e linhas retas horizontais.",keys:"“Camadas longas, ondas suaves escovadas para longe do rosto, sem volume nas bochechas.”"}
+      short:[
+        {name:"Pixie texturizado, mais longo no topo",why:"Altura no topo alonga o rosto redondo e quebra o círculo; laterais ajustadas não deixam as bochechas parecerem mais largas.",diff:2},
+        {name:"Crop assimétrico com franja lateral",why:"A linha diagonal atravessa o redondo e dá ao olhar uma direção que não é circular.",diff:2}
+      ],
+      medium:[
+        {name:"Camadas longas + repartição lateral profunda",why:"Comprimento abaixo do queixo e repartição lateral afinam o rosto e criam a linha vertical que o rosto redondo ama.",diff:2},
+        {name:"Lob nos ombros com moldura facial em ângulo",why:"As mechas frontais em ângulo desenham duas linhas finas descendo pelas bochechas, em vez de emoldurá-las largas.",diff:1}
+      ],
+      long:[
+        {name:"Ondas longas e soltas, camadas emoldurando o rosto",why:"O comprimento vertical e as ondas suaves puxam o olhar para baixo, não para os lados — o rosto parece mais longo.",diff:2},
+        {name:"Camadas longas e lisas, repartição lateral profunda",why:"A repartição lateral profunda quebra a simetria que faz o rosto redondo parecer mais largo.",diff:1}
+      ]
     },
     oval:{
-      short:{name:"Bob clássico ou pixie suave",why:"Proporções equilibradas sustentam quase qualquer corte curto — este é o seu comprimento de brincar.",avoid:"Volume extremo no topo, que estica o rosto além do real.",keys:"“Bob na altura da mandíbula, linha limpa, textura leve nas pontas.”"},
-      medium:{name:"Lob na clavícula com camadas suaves",why:"O comprimento mais versátil para o rosto oval; camadas suaves mantêm tudo leve e atual.",avoid:"Um corte reto, sem camadas e sem movimento — pode pesar em você.",keys:"“Lob na clavícula, camadas suaves, caimento natural, sem linhas duras.”"},
-      long:{name:"Camadas longas + franja cortina",why:"A franja cortina adiciona interesse sem esconder traços equilibrados; as camadas impedem o comprimento de arrastar o rosto para baixo.",avoid:"Comprimento extremo sem nenhuma camada.",keys:"“Camadas longas, franja cortina até as maçãs, pontas desfiadas.”"}
+      short:[
+        {name:"Bob clássico, linha limpa",why:"Proporções equilibradas sustentam quase qualquer corte curto — o bob as exibe em vez de escondê-las.",diff:1},
+        {name:"Pixie suave com bordas leves",why:"Sua simetria deixa o pixie elegante, não severo; bordas leves mantêm a feminilidade.",diff:2}
+      ],
+      medium:[
+        {name:"Lob na clavícula com camadas suaves",why:"O comprimento mais versátil para o rosto oval; camadas suaves mantêm tudo leve e atual.",diff:1},
+        {name:"Midi em camadas com franja cortina",why:"Movimento ao redor de traços equilibrados adiciona personalidade sem precisar corrigir nada.",diff:2}
+      ],
+      long:[
+        {name:"Camadas longas + franja cortina",why:"A franja cortina adiciona interesse sem esconder traços equilibrados; as camadas impedem o comprimento de arrastar o rosto para baixo.",diff:2},
+        {name:"Ondas old-Hollywood, repartição lateral",why:"Ondas glamourosas combinam com a simetria oval — o formato faz o trabalho, as ondas fazem o brilho.",diff:3}
+      ]
     },
     square:{
-      short:{name:"Pixie suave em camadas / crop ondulado",why:"Suavidade e textura tiram a dureza de uma mandíbula forte, em vez de repeti-la.",avoid:"Bobs retos na mandíbula e franjas retas — adicionam mais ângulos a um rosto angular.",keys:"“Camadas suaves, bordas leves, nada reto parado na mandíbula.”"},
-      medium:{name:"Lob ondulado + franja lateral",why:"Ondas e uma franja diagonal derretem a linha da mandíbula — movimento é o seu melhor suavizante.",avoid:"Cortes lisos e retos que param exatamente na mandíbula.",keys:"“Ondas na altura dos ombros, franja lateral, pontas texturizadas.”"},
-      long:{name:"Ondas longas e suaves, camadas a partir das maçãs",why:"Movimento ao redor da mandíbula dissolve o quadrado; o comprimento mantém elegante, não severo.",avoid:"Cabelo chapado, repartido no meio e sem camadas.",keys:"“Camadas das maçãs para baixo, ondas soltas, moldura facial suave.”"}
+      short:[
+        {name:"Pixie suave em camadas",why:"Suavidade e textura tiram a dureza de uma mandíbula forte, em vez de repeti-la.",diff:2},
+        {name:"Crop ondulado, nada reto",why:"Bordas quebradas e onduladas se recusam a adicionar outra linha reta a um rosto angular.",diff:2}
+      ],
+      medium:[
+        {name:"Lob ondulado + franja lateral",why:"Ondas e uma franja diagonal derretem a linha da mandíbula — movimento é o seu melhor suavizante.",diff:2},
+        {name:"Midi em camadas, ondas a partir das maçãs",why:"Volume que começa nas maçãs desvia o olhar dos cantos da mandíbula.",diff:2}
+      ],
+      long:[
+        {name:"Ondas longas e suaves, camadas a partir das maçãs",why:"Movimento ao redor da mandíbula dissolve o quadrado; o comprimento mantém elegante, não severo.",diff:2},
+        {name:"Camadas longas com repartição lateral",why:"A diagonal da repartição lateral é o jeito mais simples de interromper uma mandíbula horizontal forte.",diff:1}
+      ]
     },
     heart:{
-      short:{name:"Bob na altura do queixo + franja lateral",why:"Volume na altura da mandíbula equilibra um queixo mais estreito, e a franja suaviza uma testa mais larga.",avoid:"Pixies curtíssimos com todo o volume empilhado no topo.",keys:"“Bob na altura do queixo, franja lateral, volume na altura da mandíbula.”"},
-      medium:{name:"Altura dos ombros, volume nas pontas",why:"Peso perto dos ombros equilibra o afunilamento testa-queixo do rosto coração.",avoid:"Camadas pesadas no topo com pontas finas e ralas — o oposto do que você precisa.",keys:"“Altura dos ombros, camadas mantidas embaixo, volume nas pontas.”"},
-      long:{name:"Ondas longas + franja cortina, camadas baixas",why:"A franja cortina suaviza a testa enquanto as ondas adicionam largura exatamente onde o queixo é estreito.",avoid:"Topo chapado com todo o volume na coroa.",keys:"“Franja cortina, camadas dos ombros para baixo, ondas soltas.”"}
+      short:[
+        {name:"Bob na altura do queixo + franja lateral",why:"Volume na altura da mandíbula equilibra um queixo mais estreito, e a franja suaviza uma testa mais larga.",diff:1},
+        {name:"Crop texturizado, cheio na altura da mandíbula",why:"Peso baixo na cabeça preenche exatamente onde o rosto coração é mais estreito.",diff:2}
+      ],
+      medium:[
+        {name:"Altura dos ombros, volume nas pontas",why:"Peso perto dos ombros equilibra o afunilamento testa-queixo do rosto coração.",diff:1},
+        {name:"Ondas midi com camadas baixas",why:"Ondas que abrem abaixo do queixo adicionam largura exatamente onde você precisa.",diff:2}
+      ],
+      long:[
+        {name:"Ondas longas + franja cortina, camadas baixas",why:"A franja cortina suaviza a testa enquanto as ondas adicionam largura onde o queixo é estreito.",diff:2},
+        {name:"Repartição lateral longa, camadas dos ombros para baixo",why:"Manter o topo calmo e as pontas cheias mantém o rosto coração em proporção.",diff:1}
+      ]
     }
+  },
+  hairTexStyle:{
+    straight:{name:"Bônus para cabelo liso: repartição central chapada",why:"Cabelo liso mostra um corte limpo como nenhum outro — uma linha central nítida lê caro, desde que as pontas estejam retas e saudáveis.",diff:1},
+    wavy:{name:"Bônus para cabelo ondulado: camadas praianas e leves",why:"Sua onda natural faz a finalização — as camadas só removem o formato de triângulo para a onda cair solta, não larga.",diff:1},
+    curly:{name:"Bônus para cabelo cacheado: corte de cachos a seco",why:"Cachos precisam ser cortados no estado natural; um corte seco, cacho a cacho, mantém a silhueta redonda onde você quer.",diff:2},
+    fine:{name:"Bônus para cabelo fino: corte desfiado com volume",why:"Camadas curtas e desfiadas fingem espessura; cabelo fino longo e reto só parece mais ralo.",diff:2},
+    coarse:{name:"Bônus para cabelo grosso: camadas longas com peso",why:"O comprimento é seu amigo — o peso mantém os fios grossos deitados em vez de armados.",diff:1}
+  },
+  hairAvoid:{
+    round:{
+      short:{name:"Bob reto na altura do queixo",why:"Ele desenha uma linha horizontal no ponto mais largo do rosto redondo."},
+      medium:{name:"Corte reto terminando na altura da bochecha",why:"As pontas param exatamente onde o rosto é mais cheio e adicionam largura ali."},
+      long:{name:"Volume grande na altura das bochechas",why:"Largura nas bochechas é a única coisa de que um rosto redondo nunca precisa mais."}
+    },
+    oval:{
+      short:{name:"Volume extremo no topo",why:"Estica um rosto já equilibrado além do real."},
+      medium:{name:"Corte reto, sem camadas e sem movimento",why:"Em você, lê pesado e sem vida — seu formato não precisa de drama, precisa de vida."},
+      long:{name:"Comprimento extremo sem nenhuma camada",why:"O peso arrasta seus traços para baixo e esconde seu maior trunfo: a proporção."}
+    },
+    square:{
+      short:{name:"Bob reto na mandíbula",why:"Estaciona uma linha reta bem na sua mandíbula e dobra o ângulo."},
+      medium:{name:"Corte liso e reto parando na mandíbula",why:"Liso + altura da mandíbula é exatamente a geometria que você quer suavizar."},
+      long:{name:"Cabelo chapado, repartido no meio e sem camadas",why:"Cada linha nele repete a mandíbula em vez de equilibrá-la."}
+    },
+    heart:{
+      short:{name:"Pixie curtíssimo com todo o volume no topo",why:"Faz a testa parecer mais larga e o queixo ainda mais estreito."},
+      medium:{name:"Camadas pesadas no topo com pontas finas e ralas",why:"O exato oposto do seu equilíbrio: pesado em cima, vazio na altura da mandíbula."},
+      long:{name:"Coroa chapada, todo o volume no topo",why:"Um rosto coração precisa de largura embaixo, não de um holofote na testa."}
+    }
+  },
+  hairTexAvoid:{
+    straight:{name:"Franja reta e pesada em cabelo liso",why:"Mostra cada milímetro de crescimento desigual e pede retoque a cada duas semanas."},
+    wavy:{name:"Pontas desfiadas com navalha",why:"Em cabelo ondulado, a navalha desfia as pontas e convida o frizz em uma semana."},
+    curly:{name:"Tesoura dentada nos cachos",why:"Ela destrói o padrão do cacho e cria um halo de frizz que nenhum produto conserta."},
+    fine:{name:"Cabelo reto e longo passando do peito",why:"Cabelo fino nesse comprimento se separa em mechas e parece mais ralo do que é."},
+    coarse:{name:"Cortes curtos e retos acima da mandíbula",why:"Fios grossos saltam em comprimentos curtos e se recusam a ficar deitados."}
+  },
+  hairTalk:{
+    round:{
+      short:{len:"Topo 6–8 cm, laterais ajustadas e curtas",layer:"Textura em point-cut no topo, sem linhas retas",bang:"Franja lateral, longa e diagonal",trim:"Todo o comprimento no topo; laterais limpas e rentes"},
+      medium:{len:"Abaixo do queixo, por volta da clavícula",layer:"Camadas a partir de abaixo do queixo",bang:"Repartição lateral profunda ou franja lateral longa",trim:"Moldura facial em ângulo para baixo, nunca para fora"},
+      long:{len:"Mantenha o comprimento — altura do peito está ótimo",layer:"Camadas longas, moldura facial a partir das maçãs",bang:"Franja cortina ou nenhuma; nada de franja reta",trim:"Sem volume na altura das bochechas; ondas escovadas para longe do rosto"}
+    },
+    oval:{
+      short:{len:"Altura da mandíbula, contorno limpo",layer:"Textura leve só nas pontas",bang:"Opcional — microfranja ou nenhuma, as duas funcionam",trim:"Mantenha a linha nítida; a suavidade vem da finalização"},
+      medium:{len:"Altura da clavícula",layer:"Camadas suaves, nada de repicado agressivo",bang:"Franja cortina até as maçãs, se quiser",trim:"Caimento natural, sem linhas duras em lugar nenhum"},
+      long:{len:"Mantenha o comprimento, tire 1 cm das pontas",layer:"Camadas longas do meio para baixo",bang:"Franja cortina até as maçãs",trim:"Pontas desfiadas para o comprimento se mover"}
+    },
+    square:{
+      short:{len:"Acima da mandíbula, contorno suave",layer:"Camadas em tudo — nada reto",bang:"Franja lateral leve, nunca reta",trim:"Suavize cada borda; nada deve parar na linha da mandíbula"},
+      medium:{len:"Altura dos ombros",layer:"Camadas das maçãs para baixo",bang:"Franja lateral, diagonal",trim:"Pontas texturizadas, sem linhas horizontais retas"},
+      long:{len:"Mantenha o comprimento",layer:"Camadas das maçãs para baixo",bang:"Repartição lateral ou franja cortina suave",trim:"Ondas soltas ao redor da mandíbula; evite finalização chapada"}
+    },
+    heart:{
+      short:{len:"Exatamente na altura do queixo",layer:"Camadas mínimas — mantenha o volume na mandíbula",bang:"Franja lateral para suavizar a testa",trim:"Volume na altura da mandíbula é o ponto inteiro deste corte"},
+      medium:{len:"Altura dos ombros",layer:"Camadas mantidas embaixo, do queixo para baixo",bang:"Franja cortina ou lateral",trim:"Volume nas pontas, calma no topo"},
+      long:{len:"Mantenha o comprimento, pontas saudáveis",layer:"Camadas só dos ombros para baixo",bang:"Franja cortina",trim:"Ondas baixas na cabeça; sem volume na coroa"}
+    }
+  },
+  hairCare:{
+    straight:{blow:"Seque para baixo com o bico acompanhando o fio — cabelo liso mostra cada dobra, então seque na direção em que quer que ele fique.",style:"Uma ervilha de sérum alisante só nas pontas; cabelo liso parece oleoso rápido se o produto chegar à raiz.",root:"Você não precisa de muito volume — trocar a repartição (central para lateral) é o seu truque de volume."},
+    wavy:{blow:"Amassa enquanto seca com difusor em calor baixo, ou deixe secar ao ar torcido em duas cordas soltas.",style:"No dia seguinte, revive com uma névoa de água e uma amassada — nunca escova seca, ela só faz frizz.",root:"Vire a repartição para o lado oposto ao secar; as ondas seguram o volume o dia todo."},
+    curly:{blow:"Só difusor, calor baixo, mãos longe até secar por completo — tocar em cacho molhado é como nasce o frizz.",style:"Gel ou creme amassado com o cabelo encharcado, e depois não toque. Prenda em 'abacaxi' à noite para manter o formato.",root:"Levante as raízes com clipes enquanto seca, ou solte suavemente só na raiz depois de seco — nunca pelo meio dos cachos."},
+    fine:{blow:"Seque de cabeça para baixo ou contra a direção do crescimento; cabelo fino assume o formato em que seca.",style:"Mousse na raiz antes de secar vale mais que qualquer spray finalizador. Óleos só no último centímetro das pontas.",root:"Spray de volume na raiz úmida + secar de cabeça virada é a rotina inteira — dois minutos, volume de verdade."},
+    coarse:{blow:"Seque em seções com escova, apontando o ar para baixo ao longo do fio para selar tudo no lugar.",style:"Um creme sem enxágue antes de qualquer calor; cabelo grosso bebe hidratação e arma sem ela.",root:"Você tem volume natural — gaste o esforço alisando a camada de cima, não levantando."}
   }
 }
 };
@@ -887,6 +1460,8 @@ pt:{
 /* ================================================================
    Main logic. Everything visual runs locally in the browser;
    the only network call is the beta signup (email + nickname).
+   Scoring is DETERMINISTIC: same photo + same choices = same
+   score, every time. No random numbers anywhere in this file.
    ================================================================ */
 const $ = s => document.querySelector(s);
 const DEMO = CONFIG.SUPABASE_URL.indexOf("YOUR-PROJECT") !== -1;
@@ -909,7 +1484,9 @@ const account = { is_beta_user: false, quota_used: 0, credits: 0 };
 
 const state = {
   lang: "en", mode: "outfit", occ: "Casual", skin: "", mood: "", hairLen: "medium",
-  img: null, imgURL: "", result: null, myCode: "", queueNo: 0, unlocked: false,
+  hairVol: "mid", hairTex: "straight", shapeOverride: "",
+  img: null, imgURL: "", px: null, result: null, hairResult: null,
+  myCode: "", queueNo: 0, unlocked: false, hairBack: "home",
   referredBy: new URLSearchParams(location.search).get("ref") || ""
 };
 const t = () => I18N[state.lang] || I18N.en;
@@ -939,13 +1516,20 @@ function applyLang(lang){
   document.querySelectorAll("#occChips .chip").forEach(c => c.textContent = d.occ[c.dataset.occ]);
   document.querySelectorAll("#skinChips .chip").forEach(c =>
     c.textContent = c.dataset.skin ? d.skin[c.dataset.skin] : d.skin.none);
-  document.querySelectorAll("#hairChips .chip").forEach(c => c.textContent = d.hairLen[c.dataset.hair]);
+  document.querySelectorAll("#hairChips .chip, #hsLenChips .chip").forEach(c =>
+    c.textContent = d.hairLen[c.dataset.hair || c.dataset.hlen]);
   document.querySelectorAll("#moodChips .chip").forEach(c => c.textContent = d.mood[c.dataset.mood]);
-  $("#fEmail").placeholder = d.emailPh;
-  $("#fNick").placeholder = d.nickPh;
+  document.querySelectorAll("#hsVolChips .chip").forEach(c => c.textContent = d.vol[c.dataset.vol]);
+  document.querySelectorAll("#hsTexChips .chip").forEach(c => c.textContent = d.tex[c.dataset.tex]);
+  document.querySelectorAll("#hsShapeChips .chip").forEach(c =>
+    c.textContent = c.dataset.shape ? d.shapeName[c.dataset.shape] : d.shapeAuto);
+  $("#fEmail").placeholder = d.emailPh; $("#hEmail").placeholder = d.emailPh;
+  $("#fNick").placeholder = d.nickPh;   $("#hNick").placeholder = d.nickPh;
   $("#fLang").options[0].textContent = d.langPh;
+  $("#hLang").options[0].textContent = d.langPh;
   updateSpotsText(window._spotsLeft);
   if (state.result) renderResultTexts();
+  if (state.hairResult) renderHair();
 }
 document.querySelectorAll(".langbar button").forEach(b =>
   b.addEventListener("click", () => applyLang(b.dataset.lang)));
@@ -981,8 +1565,11 @@ function show(id){
 }
 $("#btnOutfit").addEventListener("click", () => { state.mode = "outfit"; show("scr-setup"); });
 $("#btnMakeup").addEventListener("click", () => { state.mode = "makeup"; show("scr-setup"); });
+$("#btnHairHome").addEventListener("click", () => { state.hairBack = "home"; openHair(false); });
 $("#btnBack").addEventListener("click", () => show("scr-home"));
 $("#btnAgain").addEventListener("click", () => { show("scr-setup"); });
+$("#btnHairBack").addEventListener("click", () =>
+  show(state.hairBack === "result" && state.result ? "scr-result" : "scr-home"));
 
 /* ---------- Option chips ---------- */
 function wireChips(boxId, key){
@@ -995,34 +1582,59 @@ function wireChips(boxId, key){
 }
 wireChips("occChips", "occ"); wireChips("skinChips", "skin");
 wireChips("hairChips", "hairLen"); wireChips("moodChips", "mood");
+function wireHairChips(boxId, attr, key){
+  document.querySelectorAll("#" + boxId + " .chip").forEach(c =>
+    c.addEventListener("click", () => {
+      document.querySelectorAll("#" + boxId + " .chip").forEach(x => x.classList.remove("tsel"));
+      c.classList.add("tsel");
+      state[key] = c.dataset[attr] || "";
+      if (key === "hairLen") syncLenChips();
+    }));
+}
+wireHairChips("hsLenChips", "hlen", "hairLen");
+wireHairChips("hsVolChips", "vol", "hairVol");
+wireHairChips("hsTexChips", "tex", "hairTex");
+wireHairChips("hsShapeChips", "shape", "shapeOverride");
+function syncLenChips(){
+  document.querySelectorAll("#hairChips .chip").forEach(c =>
+    c.classList.toggle("sel", c.dataset.hair === state.hairLen));
+  document.querySelectorAll("#hsLenChips .chip").forEach(c =>
+    c.classList.toggle("tsel", c.dataset.hlen === state.hairLen));
+}
 
-/* ---------- Photo upload ---------- */
-const fileInput = $("#fileInput");
-$("#uplBox").addEventListener("click", () => fileInput.click());
-fileInput.addEventListener("change", () => {
-  const f = fileInput.files && fileInput.files[0];
+/* ---------- Photo upload (shared by setup + hair studio) ---------- */
+function setPhoto(img, url){
+  state.img = img; state.imgURL = url; state.px = null;
+  const p1 = $("#uplImg"); p1.src = url; p1.style.display = "block";
+  $("#btnChange").style.display = "block";
+  const p2 = $("#hairUplImg"); p2.src = url; p2.style.display = "block";
+  $("#btnHairChange").style.display = "block";
+  hideErr(); hideHairErr();
+}
+function loadPhotoFile(f, errFn){
   if (!f) return;
   const url = URL.createObjectURL(f);
   const img = new Image();
-  img.onload = () => {
-    state.img = img; state.imgURL = url;
-    _hashCache = null; // new photo: drop the cached pixel hash
-    const prev = $("#uplImg");
-    prev.src = url; prev.style.display = "block";
-    $("#btnChange").style.display = "block";
-    hideErr();
-  };
-  img.onerror = () => showErr(t().errFile);
+  img.onload = () => setPhoto(img, url);
+  img.onerror = () => errFn(t().errFile);
   img.src = url;
-});
-function showErr(msg){
-  const e = $("#setupErr"); e.textContent = msg; e.style.display = "block";
 }
+const fileInput = $("#fileInput");
+$("#uplBox").addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", () => loadPhotoFile(fileInput.files && fileInput.files[0], showErr));
+const hairFileInput = $("#hairFileInput");
+$("#hairUplBox").addEventListener("click", () => hairFileInput.click());
+hairFileInput.addEventListener("change", () => loadPhotoFile(hairFileInput.files && hairFileInput.files[0], showHairErr));
+function showErr(msg){ const e = $("#setupErr"); e.textContent = msg; e.style.display = "block"; }
 function hideErr(){ $("#setupErr").style.display = "none"; }
+function showHairErr(msg){ const e = $("#hairErr"); e.textContent = msg; e.style.display = "block"; }
+function hideHairErr(){ $("#hairErr").style.display = "none"; }
 
 /* ================================================================
    Image guardrail + local estimate.
    The photo is processed only on this device — never uploaded.
+   Every metric below is a real measurement of the pixels; the
+   scores are fixed formulas of those measurements (deterministic).
    ================================================================ */
 function samplePixels(img){
   const W = 96, H = Math.max(48, Math.round(96 * img.naturalHeight / img.naturalWidth)) || 96;
@@ -1030,27 +1642,43 @@ function samplePixels(img){
   const cx = cv.getContext("2d", { willReadFrequently: true });
   cx.drawImage(img, 0, 0, W, H);
   const data = cx.getImageData(0, 0, W, H).data;
-  let sum = 0, sumSq = 0, satSum = 0, skin = 0, n = W * H;
+  const n = W * H;
+  // background estimate: average colour of the four corner blocks
+  let bgR = 0, bgG = 0, bgB = 0, bgN = 0;
+  const corner = (x0, y0) => {
+    for (let y = y0; y < Math.min(y0 + 8, H); y++) for (let x = x0; x < Math.min(x0 + 8, W); x++) {
+      const i = (y * W + x) * 4; bgR += data[i]; bgG += data[i+1]; bgB += data[i+2]; bgN++;
+    }
+  };
+  corner(0, 0); corner(W - 8, 0); corner(0, H - 8); corner(W - 8, H - 8);
+  bgR /= bgN; bgG /= bgN; bgB /= bgN;
+
+  let sum = 0, sumSq = 0, satSum = 0, skin = 0;
   let skinR = 0, skinB = 0;
+  let leftSum = 0, leftN = 0, rightSum = 0, rightN = 0;
+  let subj = 0, subjX = 0, subjY = 0;
   let skinMinX = W, skinMaxX = 0, skinMinY = H, skinMaxY = 0;
   const lums = new Float32Array(n);
+  const skinMask = new Uint8Array(n);
   for (let i = 0, p = 0; i < data.length; i += 4, p++) {
     const r = data[i], g = data[i+1], b = data[i+2];
     const lum = 0.2126*r + 0.7152*g + 0.0722*b;
     lums[p] = lum; sum += lum; sumSq += lum*lum;
     const mx = Math.max(r,g,b), mn = Math.min(r,g,b);
     satSum += mx === 0 ? 0 : (mx - mn) / mx;
+    const x = p % W, y = (p / W) | 0;
+    if (x < W / 2) { leftSum += lum; leftN++; } else { rightSum += lum; rightN++; }
+    const dist = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+    if (dist > 66) { subj++; subjX += x; subjY += y; }
     // common skin-tone rule (RGB)
     if (r > 95 && g > 40 && b > 20 && r > g && r > b && (mx - mn) > 15 && Math.abs(r - g) > 12) {
-      skin++; skinR += r; skinB += b;
-      const x = p % W, y = (p / W) | 0;
+      skin++; skinMask[p] = 1; skinR += r; skinB += b;
       if (x < skinMinX) skinMinX = x; if (x > skinMaxX) skinMaxX = x;
       if (y < skinMinY) skinMinY = y; if (y > skinMaxY) skinMaxY = y;
     }
   }
   const mean = sum / n;
   const std = Math.sqrt(Math.max(0, sumSq / n - mean * mean));
-  // sharpness: mean absolute Laplacian over interior pixels
   let lapSum = 0, lapN = 0;
   for (let y = 1; y < H - 1; y++) {
     for (let x = 1; x < W - 1; x++) {
@@ -1059,15 +1687,29 @@ function samplePixels(img){
       lapN++;
     }
   }
-  let hash = 0;
-  for (let p = 0; p < n; p += 37) hash = (hash * 31 + (lums[p] | 0)) >>> 0;
+  const skinBox = skin > 30 ? { w: skinMaxX - skinMinX + 1, h: skinMaxY - skinMinY + 1,
+                                 cx: (skinMinX + skinMaxX) / 2 / W, cy: (skinMinY + skinMaxY) / 2 / H } : null;
   return {
-    mean, std, sat: satSum / n, skinRatio: skin / n, hash,
+    mean, std, sat: satSum / n, skinRatio: skin / n,
     lapMean: lapN ? lapSum / lapN : 0,
+    leftMean: leftN ? leftSum / leftN : mean, rightMean: rightN ? rightSum / rightN : mean,
+    subjRatio: subj / n,
+    subjCx: subj ? (subjX / subj) / W : 0.5, subjCy: subj ? (subjY / subj) / H : 0.5,
     toneDiff: skin > 30 ? (skinR - skinB) / skin : null,
-    skinBox: skin > 30 ? { w: skinMaxX - skinMinX + 1, h: skinMaxY - skinMinY + 1,
-                           cx: (skinMinX + skinMaxX) / 2 / W, cy: (skinMinY + skinMaxY) / 2 / H } : null
+    skinBox,
+    skinInBox: skinBox ? skin / (skinBox.w * skinBox.h) : null,
+    skinMask, maskW: W, maskH: H
   };
+}
+/* share of skin pixels inside a normalised box — the occlusion signal */
+function skinFracInBox(px, box){
+  if (!px.skinMask || !box) return null;
+  const W = px.maskW, H = px.maskH;
+  const x0 = Math.max(0, Math.floor((box.cx - box.w / 2) * W)), x1 = Math.min(W - 1, Math.ceil((box.cx + box.w / 2) * W));
+  const y0 = Math.max(0, Math.floor((box.cy - box.h / 2) * H)), y1 = Math.min(H - 1, Math.ceil((box.cy + box.h / 2) * H));
+  let s = 0, tot = 0;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { tot++; if (px.skinMask[y * W + x]) s++; }
+  return tot ? s / tot : null;
 }
 
 async function detectFace(img){
@@ -1078,6 +1720,7 @@ async function detectFace(img){
     if (faces && faces.length) {
       const b = faces[0].boundingBox;
       return { w: b.width, h: b.height,
+               wn: b.width / img.naturalWidth, hn: b.height / img.naturalHeight,
                cx: (b.x + b.width / 2) / img.naturalWidth,
                cy: (b.y + b.height / 2) / img.naturalHeight };
     }
@@ -1092,11 +1735,12 @@ function shapeFromRatio(r){
   return "square";
 }
 
-async function analyze(){
+/* Shared guardrail. mode: "outfit" | "makeup" | "hair".
+   Returns { error } or { px, faceBox, shape, shapeSrc }. */
+async function guardrail(mode){
   const img = state.img, d = t();
   const px = samplePixels(img);
-
-  /* ---- guardrail: refuse junk instead of inventing a score ---- */
+  state.px = px;
   if (px.mean < 42) return { error: d.errDark };            // too dark to read
   if (px.std < 9) return { error: d.errBlank };             // solid / empty frame
   if (px.lapMean < 1.6) return { error: d.errBlur };        // too blurry to read honestly
@@ -1105,16 +1749,32 @@ async function analyze(){
   const fd = await detectFace(img);
   if (fd && !fd.none) faceBox = fd;
 
-  let shape = "oval";
-  if (faceBox) shape = shapeFromRatio(faceBox.h / Math.max(1, faceBox.w));
-  else if (px.skinBox) shape = shapeFromRatio(px.skinBox.h / Math.max(1, px.skinBox.w));
-
-  if (state.mode === "makeup") {
+  const needsFace = mode !== "outfit";
+  if (needsFace) {
     if (fd && fd.none) return { error: d.errNoFace };
     if (!faceBox && px.skinRatio < 0.05) return { error: d.errNoFace };
+    /* occlusion: the face region must actually show skin — a face
+       buried under hair / hands / mask / shadow fails this share. */
+    let frac = null;
+    if (faceBox) frac = skinFracInBox(px, faceBox);
+    else if (px.skinBox) frac = px.skinInBox;
+    if (frac !== null && frac < 0.30) return { error: d.errOccluded };
   } else {
     if (px.skinRatio < 0.012) return { error: d.errNoPerson };
   }
+
+  let shape = null, shapeSrc = "none";
+  if (faceBox) { shape = shapeFromRatio(faceBox.h / Math.max(1, faceBox.w)); shapeSrc = "photo"; }
+  else if (px.skinBox) { shape = shapeFromRatio(px.skinBox.h / Math.max(1, px.skinBox.w)); shapeSrc = "photo"; }
+  return { px, faceBox, shape, shapeSrc };
+}
+
+async function analyze(){
+  const d = t();
+  const g = await guardrail(state.mode);
+  if (g.error) return { error: g.error };
+  const px = g.px, faceBox = g.faceBox;
+  const shape = g.shape || "oval";
 
   /* ---- undertone: user's pick wins, else estimate from skin pixels ---- */
   let tone, toneSelf = false;
@@ -1122,22 +1782,37 @@ async function analyze(){
   else if (px.toneDiff === null) tone = "neutral";
   else tone = px.toneDiff > 40 ? "warm" : px.toneDiff < 22 ? "cool" : "neutral";
 
-  /* ---- sub-scores from photo features; total = fixed published weights ---- */
-  const lightQ = 1 - Math.min(1, Math.abs(px.mean - 135) / 110);
-  const colorQ = 1 - Math.min(1, Math.abs(px.sat - 0.30) / 0.28);
-  const sharpQ = Math.min(1, px.lapMean / 9);
-  const stdQ = Math.min(1, px.std / 60);
-  const skinQ = Math.min(1, px.skinRatio / 0.22);
-  let centerQ = 0.62;
+  /* ---- deterministic sub-scores, each bound to measured evidence ---- */
+  const lightQ   = 1 - Math.min(1, Math.abs(px.mean - 135) / 110);
+  const colorQ   = 1 - Math.min(1, Math.abs(px.sat - 0.30) / 0.28);
+  const sharpQ   = Math.min(1, px.lapMean / 9);
+  const skinQ    = Math.min(1, px.skinRatio / 0.22);
+  const uniformQ = 1 - Math.min(1, (Math.abs(px.leftMean - px.rightMean) / Math.max(1, px.mean)) / 0.45);
+  const subjBand = 1 - Math.min(1, Math.abs(px.subjRatio - 0.45) / 0.5);
   const anchor = faceBox || px.skinBox;
-  if (anchor) centerQ = clamp(1 - (Math.abs(anchor.cx - 0.5) + Math.abs(anchor.cy - 0.42)) * 1.1, 0, 1);
-  const j = k => (px.hash >> k) % 6;
-  const prop   = Math.round(clamp(52 + 26 * centerQ + 12 * stdQ + j(0), 50, 97));
-  const color  = Math.round(clamp(52 + 30 * colorQ + 10 * lightQ + j(3), 50, 97));
-  const fit    = Math.round(clamp(52 + 26 * sharpQ + 14 * lightQ + j(5), 50, 97));
-  const makeup = Math.round(clamp(52 + 24 * skinQ + (faceBox ? 14 : 6) + j(7), 50, 97));
+  const centerQ = anchor
+    ? clamp(1 - (Math.abs(anchor.cx - 0.5) + Math.abs(anchor.cy - 0.42)) * 1.1, 0, 1)
+    : clamp(1 - (Math.abs(px.subjCx - 0.5) + Math.abs(px.subjCy - 0.45)) * 1.1, 0, 1);
+  const faceArea = faceBox ? faceBox.wn * faceBox.hn : 0;
+  const faceQ = faceBox ? clamp(faceArea / 0.16, 0, 1) : (px.skinBox ? 0.5 : 0.25);
+
+  const prop   = Math.round(clamp(46 + 34 * centerQ + 20 * subjBand, 42, 96));
+  const color  = Math.round(clamp(46 + 26 * colorQ + 16 * lightQ + 12 * uniformQ, 42, 96));
+  const fit    = Math.round(clamp(46 + 28 * subjBand + 26 * sharpQ, 42, 96));
+  const makeup = Math.round(clamp(46 + 30 * skinQ + 24 * faceQ, 42, 96));
   const total  = Math.round(prop * 0.30 + color * 0.30 + fit * 0.20 + makeup * 0.20);
-  return { subs: { prop, color, fit, makeup }, total, shape, tone, toneSelf };
+
+  const metrics = {
+    mean: Math.round(px.mean),
+    lr: Math.round(Math.abs(px.leftMean - px.rightMean) / Math.max(1, px.mean) * 100),
+    sat: Math.round(px.sat * 100),
+    sharp: Math.round(px.lapMean * 10) / 10,
+    subj: Math.round(px.subjRatio * 100),
+    center: Math.round(centerQ * 100),
+    skin: Math.round(px.skinRatio * 100),
+    face: faceBox ? Math.round(faceArea * 100) : null
+  };
+  return { subs: { prop, color, fit, makeup }, total, shape, tone, toneSelf, metrics };
 }
 
 /* ---------- Scan animation → result ---------- */
@@ -1161,14 +1836,10 @@ $("#btnAnalyze").addEventListener("click", async () => {
     clearInterval(iv);
     if (res.error) { show("scr-setup"); showErr(res.error); return; }
     state.result = res;
-    state.unlocked = false;
     renderResultTexts();
-    // every new report starts locked again
-    $("#lockedContent").classList.add("locked");
-    $("#lockVeil").style.display = "flex";
-    $("#hairLocked").classList.add("locked");
-    $("#hairVeil").style.display = "flex";
-    $("#codeBox").style.display = "none";
+    // every new report starts locked again (unless already a member)
+    applyLockState();
+    $("#codeBox").style.display = state.unlocked && state.myCode ? "block" : "none";
     $("#posterPrev").style.display = "none";
     $("#formMsg").textContent = "";
     show("scr-result");
@@ -1176,38 +1847,31 @@ $("#btnAnalyze").addEventListener("click", async () => {
 });
 
 function pickTips(){
-  const d = t(), r = state.result;
-  const idx = state.img ? (sampleHash() % 3) : 0;
+  const d = t(), r = state.result, px = state.px;
+  // deterministic pick: a fixed function of this photo's measurements
+  const idx = px ? (Math.round(px.mean) + Math.round(px.sat * 1000)) % 3 : 0;
   const first = state.mode === "makeup"
     ? d.tipsMakeup[idx]
     : (d.tipsOutfit[state.occ] || d.tipsOutfit.Casual)[idx];
   // assembled per user: occasion first, then undertone, then face shape
   return [first, d.tipTone[r.tone], d.tipShape[r.shape]];
 }
-let _hashCache = null;
-function sampleHash(){
-  if (_hashCache === null && state.img) _hashCache = samplePixels(state.img).hash;
-  return _hashCache || 0;
-}
-
-function hairCardHTML(h, free){
-  const d = t();
-  return "<div class='haircard'>" +
-    (free ? "<div class='hfree'>" + d.hairFreeTag + "</div>" : "") +
-    "<div class='hh'>💇‍♀️ " + h.name + "</div>" +
-    "<p><b>" + d.hairWhy + ":</b> " + h.why + "</p>" +
-    "<p><b>" + d.hairAvoid + ":</b> " + h.avoid + "</p>" +
-    "<p><b>" + d.hairKeys + ":</b> " + h.keys + "</p></div>";
-}
 
 function renderResultTexts(){
   const r = state.result; if (!r) return;
-  const d = t();
+  const d = t(), m = r.metrics;
   $("#scoreBig").textContent = r.total;
   $("#barProp").style.width = r.subs.prop + "%";     $("#svProp").textContent = r.subs.prop;
   $("#barColor").style.width = r.subs.color + "%";   $("#svColor").textContent = r.subs.color;
   $("#barFit").style.width = r.subs.fit + "%";       $("#svFit").textContent = r.subs.fit;
   $("#barMakeup").style.width = r.subs.makeup + "%"; $("#svMakeup").textContent = r.subs.makeup;
+  // measured evidence under each sub-score — the numbers the score came from
+  $("#evProp").textContent = d.evProp.replace("{center}", m.center).replace("{subj}", m.subj);
+  $("#evColor").textContent = d.evColor.replace("{mean}", m.mean).replace("{lr}", m.lr).replace("{sat}", m.sat);
+  $("#evFit").textContent = d.evFit.replace("{subj}", m.subj).replace("{sharp}", m.sharp);
+  $("#evMakeup").textContent = m.face !== null
+    ? d.evMakeupFace.replace("{face}", m.face).replace("{skin}", m.skin)
+    : d.evMakeupSkin.replace("{skin}", m.skin);
   const v = r.total >= 88 ? d.verdicts[3] : r.total >= 80 ? d.verdicts[0]
           : r.total >= 70 ? d.verdicts[1] : d.verdicts[2];
   $("#verdict").textContent = v;
@@ -1224,32 +1888,34 @@ function renderResultTexts(){
   $("#tip3Tag").textContent = d.tip3Tag;
   $("#tip3").textContent = tips[2];
   // makeup map
-  const m = d.makeupMap[r.shape] || d.makeupMap.oval;
+  const mm = d.makeupMap[r.shape] || d.makeupMap.oval;
   $("#makeupMap").innerHTML =
     "<p style='margin:0 0 8px'>" + d.shapeLine.replace("{shape}", d.shapeName[r.shape]) + "</p>" +
-    "<p style='margin:0 0 6px'><b>" + d.blush + ":</b> " + m.blush + "</p>" +
-    "<p style='margin:0 0 6px'><b>" + d.lip + ":</b> " + m.lip + "</p>" +
-    "<p style='margin:0'><b>" + d.highlight + ":</b> " + m.highlight + "</p>";
-  // hairstyle studio: chosen length free, the other two locked
-  const hd = (d.hair[r.shape] || d.hair.oval);
-  const mine = hd[state.hairLen] || hd.medium;
-  $("#hairFree").innerHTML = hairCardHTML(mine, true) +
-    "<p style='margin:2px 4px 10px;font-size:13.5px;color:var(--muted);line-height:1.55'>✂️ " +
-    (d.hairOcc[state.occ] || "") + "</p>";
-  const others = ["short", "medium", "long"].filter(k => k !== state.hairLen);
-  $("#hairLocked").innerHTML = others.map(k =>
-    "<div style='font-size:12px;font-weight:800;letter-spacing:.6px;color:var(--acc-deep);text-transform:uppercase;margin:4px 0 6px'>" +
-    d.hairLen[k] + "</div>" + hairCardHTML(hd[k], false)).join("");
+    "<p style='margin:0 0 6px'><b>" + d.blush + ":</b> " + mm.blush + "</p>" +
+    "<p style='margin:0 0 6px'><b>" + d.lip + ":</b> " + mm.lip + "</p>" +
+    "<p style='margin:0'><b>" + d.highlight + ":</b> " + mm.highlight + "</p>";
+  // action plan card: original photo + plan (the photo itself is never edited)
+  $("#planImg").src = state.imgURL;
+  $("#planScore").textContent = r.total;
+  $("#planSteps").innerHTML = tips.map(x => "<li>" + x + "</li>").join("");
+  $("#planMakeup").innerHTML = "<b>" + d.planMakeupTag + ":</b> " + mm.blush;
+  const top = ((d.hairStyles[r.shape] || d.hairStyles.oval)[state.hairLen] || [])[0];
+  $("#planHair").innerHTML = "<b>" + d.planHairTag + ":</b> " + (top ? top.name : "") +
+    " → <span style='text-decoration:underline'>" + d.hairOpenBtn + "</span>";
 }
 
 /* ================================================================
-   Beta signup → Supabase → unlock
+   Beta signup → Supabase → unlock (shared by both signup forms)
    ================================================================ */
-function genCode(){
+/* deterministic demo code: a fixed hash of the email — no randomness */
+function genCode(email){
   const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-  let s = "";
-  for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
-  return "CUT-" + s;
+  let h = 2166136261 >>> 0;
+  const s = "cutcue:" + email;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  let out = "";
+  for (let i = 0; i < 6; i++) { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; out += chars[h % chars.length]; }
+  return "CUT-" + out;
 }
 async function registerBeta(email, nickname, language){
   if (sb) {
@@ -1264,7 +1930,7 @@ async function registerBeta(email, nickname, language){
   const list = demoSignups();
   const found = list.find(x => x.email === email);
   if (found) return { status: "existing", referral_code: found.referral_code, queue_no: found.queue_no };
-  const code = genCode();
+  const code = genCode(email);
   if (state.referredBy) {
     const inviter = list.find(x => x.referral_code === state.referredBy);
     if (inviter) inviter.referral_count = (inviter.referral_count || 0) + 1;
@@ -1278,31 +1944,39 @@ async function registerBeta(email, nickname, language){
            referral_code: code, queue_no: row.queue_no };
 }
 
+function applyLockState(){
+  const un = state.unlocked;
+  $("#lockedContent").classList.toggle("locked", !un);
+  $("#lockVeil").style.display = un ? "none" : "flex";
+  $("#hsLockedStyles").classList.toggle("locked", !un);
+  $("#hsVeil1").style.display = un ? "none" : "flex";
+  $("#hsLockedRest").classList.toggle("locked", !un);
+  $("#hsVeil2").style.display = un ? "none" : "flex";
+  const showCode = un && !!state.myCode;
+  $("#codeBox").style.display = showCode ? "block" : "none";
+  $("#hairCodeBox").style.display = showCode ? "block" : "none";
+  if (showCode) { $("#myCode").textContent = state.myCode; $("#hairMyCode").textContent = state.myCode; }
+}
 function unlock(msgText){
   state.unlocked = true;
   account.is_beta_user = true; // phase-2 read-point: beta members stay free
-  $("#lockedContent").classList.remove("locked");
-  $("#lockVeil").style.display = "none";
-  $("#hairLocked").classList.remove("locked");
-  $("#hairVeil").style.display = "none";
-  $("#codeBox").style.display = "block";
-  $("#myCode").textContent = state.myCode;
-  $("#codeNote").textContent = msgText + " " + t().codeNote;
+  const note = msgText + " " + t().codeNote;
+  $("#codeNote").textContent = note;
+  $("#hairCodeNote").textContent = note;
+  applyLockState();
 }
-
-$("#signupForm").addEventListener("submit", async (ev) => {
-  ev.preventDefault();
+async function handleSignup(ids){
   const d = t();
-  const email = $("#fEmail").value.trim().toLowerCase();
-  const msg = $("#formMsg");
+  const email = $(ids.email).value.trim().toLowerCase();
+  const msg = $(ids.msg);
   msg.className = "formmsg";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
     msg.textContent = d.errEmail; msg.classList.add("bad"); return;
   }
-  const btn = $("#btnJoin");
+  const btn = $(ids.btn);
   btn.disabled = true; btn.textContent = d.joining;
   try {
-    const res = await registerBeta(email, $("#fNick").value.trim(), $("#fLang").value);
+    const res = await registerBeta(email, $(ids.nick).value.trim(), $(ids.lang).value);
     state.myCode = res.referral_code; state.queueNo = res.queue_no;
     const tpl = res.status === "existing" ? d.okOld : res.status === "waitlist" ? d.okWait : d.okNew;
     unlock(tpl.replace("{q}", res.queue_no));
@@ -1312,6 +1986,14 @@ $("#signupForm").addEventListener("submit", async (ev) => {
   } finally {
     btn.disabled = false; btn.textContent = d.joinBtn;
   }
+}
+$("#signupForm").addEventListener("submit", ev => {
+  ev.preventDefault();
+  handleSignup({ email: "#fEmail", nick: "#fNick", lang: "#fLang", msg: "#formMsg", btn: "#btnJoin" });
+});
+$("#hairSignupForm").addEventListener("submit", ev => {
+  ev.preventDefault();
+  handleSignup({ email: "#hEmail", nick: "#hNick", lang: "#hLang", msg: "#hairFormMsg", btn: "#btnHairJoin" });
 });
 
 $("#btnCopy").addEventListener("click", async () => {
@@ -1329,12 +2011,87 @@ $("#btnCopy").addEventListener("click", async () => {
 });
 
 /* ================================================================
-   Share poster (canvas, portrait 900×1600) — honest by design:
-   Before = your original photo. After = the SAME photo with the
-   report's light/color adjustments previewed (brighter, warmer,
-   lightly cropped) and clearly labelled as a preview.
-   The only score printed is the current diagnosis — no fake jump.
+   HAIR STUDIO — standalone module.
+   Entry points: home button (own upload) and the report screen
+   (reuses the analysed photo). Five structured sections:
+   1 reading · 2 styles · 3 avoid · 4 stylist card · 5 daily care.
+   Free: section 1 + first style. The rest unlocks with the same
+   beta signup as the main report.
    ================================================================ */
+function computeHair(shape, shapeSrc){
+  const d = t();
+  const lib = (d.hairStyles[shape] || d.hairStyles.oval)[state.hairLen] || d.hairStyles.oval.medium;
+  const styles = lib.concat([d.hairTexStyle[state.hairTex]]);
+  const avoids = [ (d.hairAvoid[shape] || d.hairAvoid.oval)[state.hairLen], d.hairTexAvoid[state.hairTex] ];
+  const talk = (d.hairTalk[shape] || d.hairTalk.oval)[state.hairLen];
+  const care = d.hairCare[state.hairTex];
+  return { shape, shapeSrc, styles, avoids, talk, care,
+           len: state.hairLen, vol: state.hairVol, tex: state.hairTex };
+}
+function styleCardHTML(s, free){
+  const d = t();
+  return "<div class='stylecard'>" +
+    (free ? "<div class='sf'>" + d.styleFreeTag + "</div>" : "") +
+    "<div class='sn'>💇‍♀️ " + s.name + "</div>" +
+    "<p><b>" + d.styleWhy + ":</b> " + s.why + "</p>" +
+    "<p><b>" + d.styleDiff + ":</b> <span class='stars'>" + "★★★".slice(0, s.diff) + "</span> " +
+    (d.diffStars[s.diff] || "") + "</p></div>";
+}
+function renderHair(){
+  const h = state.hairResult; if (!h) return;
+  const d = t();
+  $("#hsObsShape").textContent =
+    (h.shapeSrc === "user" ? d.hsObsShapeUser : h.shapeSrc === "none" ? d.hsObsShapeNone : d.hsObsShapeAuto)
+      .replace("{shape}", d.shapeName[h.shape]);
+  $("#hsObsHair").textContent = d.hsObsHair
+    .replace("{len}", d.hairLen[h.len]).replace("{vol}", d.vol[h.vol]).replace("{tex}", d.tex[h.tex]);
+  $("#hsObsNote").textContent = d.hsObsNote;
+  $("#hsStylesFree").innerHTML = styleCardHTML(h.styles[0], true);
+  $("#hsLockedStyles").innerHTML = h.styles.slice(1).map(s => styleCardHTML(s, false)).join("");
+  $("#hsAvoid").innerHTML = h.avoids.map(a =>
+    "<div class='avoiditem'><span class='an'>✗ " + a.name + "</span><p>" + a.why + "</p></div>").join("");
+  const tk = h.talk;
+  $("#hsTalk").innerHTML =
+    "<div class='trow'><span class='tk'>" + d.talkLen + "</span><span>" + tk.len + "</span></div>" +
+    "<div class='trow'><span class='tk'>" + d.talkLayer + "</span><span>" + tk.layer + "</span></div>" +
+    "<div class='trow'><span class='tk'>" + d.talkBang + "</span><span>" + tk.bang + "</span></div>" +
+    "<div class='trow'><span class='tk'>" + d.talkTrim + "</span><span>" + tk.trim + "</span></div>";
+  const c = h.care;
+  $("#hsCare").innerHTML =
+    "<p><b>" + d.careBlow + ":</b> " + c.blow + "</p>" +
+    "<p><b>" + d.careStyle + ":</b> " + c.style + "</p>" +
+    "<p><b>" + d.careRoot + ":</b> " + c.root + "</p>";
+  $("#hairOut").style.display = "block";
+  $("#talkPrev").style.display = "none";
+  applyLockState();
+}
+async function runHair(fromResult){
+  hideHairErr();
+  let shape, shapeSrc;
+  if (state.shapeOverride) { shape = state.shapeOverride; shapeSrc = "user"; }
+  else if (fromResult && state.result) { shape = state.result.shape; shapeSrc = "photo"; }
+  else {
+    const g = await guardrail("hair");
+    if (g.error) { showHairErr(g.error); $("#hairOut").style.display = "none"; return; }
+    shape = g.shape || "oval";
+    shapeSrc = g.shape ? "photo" : "none";
+  }
+  state.hairResult = computeHair(shape, shapeSrc);
+  renderHair();
+  $("#hairOut").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function openHair(fromResult){
+  show("scr-hair");
+  syncLenChips();
+  if (fromResult && state.result && state.img) runHair(true);
+}
+$("#btnOpenHair").addEventListener("click", () => { state.hairBack = "result"; openHair(true); });
+$("#btnHairGo").addEventListener("click", () => {
+  if (!state.img) { showHairErr(t().errNoPhoto); return; }
+  runHair(false);
+});
+
+/* ---------- canvas helpers ---------- */
 function drawCover(cx, img, x, y, w, h, zoom){
   const ir = img.naturalWidth / img.naturalHeight, r = w / h;
   let sw, sh, sx, sy;
@@ -1354,60 +2111,132 @@ function roundRect(cx, x, y, w, h, r){
   cx.arcTo(x, y, x + w, y, r);
   cx.closePath();
 }
+function wrapLines(cx, text, maxW){
+  const words = String(text).split(/\s+/);
+  const lines = []; let cur = "";
+  for (const w of words) {
+    const test = cur ? cur + " " + w : w;
+    if (cx.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; }
+    else cur = test;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+/* ---------- Stylist talk-card picture ---------- */
+$("#btnTalkCard").addEventListener("click", () => {
+  const h = state.hairResult; if (!h) return;
+  const d = t();
+  const W = 900, H = 1180;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const cx = cv.getContext("2d");
+  cx.fillStyle = "#F2F8F7"; cx.fillRect(0, 0, W, H);
+  cx.strokeStyle = "#2F6F6A"; cx.lineWidth = 6;
+  roundRect(cx, 24, 24, W - 48, H - 48, 30); cx.stroke();
+  cx.textAlign = "center";
+  cx.fillStyle = "#221C17";
+  cx.font = "700 58px Georgia, serif";
+  cx.fillText("CutCue", W/2, 118);
+  cx.fillStyle = "#1F4B47";
+  cx.font = "700 34px sans-serif";
+  cx.fillText(d.talkCardTitle, W/2, 172);
+  cx.fillStyle = "#8B7B6E";
+  cx.font = "600 26px sans-serif";
+  cx.fillText(d.shapeName[h.shape] + " · " + d.hairLen[h.len] + " · " + d.tex[h.tex], W/2, 216);
+  const rows = [
+    [d.talkLen, h.talk.len], [d.talkLayer, h.talk.layer],
+    [d.talkBang, h.talk.bang], [d.talkTrim, h.talk.trim]
+  ];
+  let y = 300;
+  cx.textAlign = "left";
+  for (const [k, v] of rows) {
+    cx.fillStyle = "#1F4B47";
+    cx.font = "800 28px sans-serif";
+    cx.fillText(k, 80, y);
+    cx.fillStyle = "#221C17";
+    cx.font = "400 30px sans-serif";
+    const lines = wrapLines(cx, v, W - 160);
+    lines.forEach((ln, i) => cx.fillText(ln, 80, y + 44 + i * 40));
+    y += 44 + lines.length * 40 + 52;
+  }
+  cx.textAlign = "center";
+  cx.fillStyle = "#8B7B6E";
+  cx.font = "600 24px sans-serif";
+  cx.fillText(d.posterCta, W/2, H - 110);
+  cx.fillStyle = "#1F4B47";
+  cx.font = "800 29px sans-serif";
+  cx.fillText(CONFIG.SITE_URL.replace(/^https?:\/\//, ""), W/2, H - 68);
+  const url = cv.toDataURL("image/png");
+  $("#talkImg").src = url;
+  $("#btnTalkDownload").href = url;
+  $("#talkPrev").style.display = "block";
+  $("#talkPrev").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+/* ================================================================
+   Plan poster (canvas, portrait 900×1600) — honest by design:
+   it shows YOUR ORIGINAL photo (never edited, never labelled as
+   a "result") next to the written plan: score, sub-scores, the
+   3 steps and the hair first pick. No comparison, no score jump.
+   ================================================================ */
 $("#btnPoster").addEventListener("click", () => {
   if (!state.img || !state.result) return;
   const d = t(), r = state.result;
   const W = 900, H = 1600;
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const cx = cv.getContext("2d");
-  // background
   const g = cx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, "#F8EADD"); g.addColorStop(0.55, "#FBF1E6"); g.addColorStop(1, "#F3E2D2");
   cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-  // brand
   cx.textAlign = "center";
   cx.fillStyle = "#221C17";
   cx.font = "700 66px Georgia, serif";
   cx.fillText("CutCue", W/2, 104);
   cx.fillStyle = "#8B7B6E";
-  cx.font = "600 26px sans-serif";
-  cx.fillText(d.posterPreview, W/2, 148);
-  // photo panels, stacked: original on top, adjusted preview below
-  const pw = 780, ph = 500, px0 = (W - pw) / 2;
-  const panel = (y, filter, zoom, label) => {
-    cx.save();
-    roundRect(cx, px0, y, pw, ph, 28); cx.clip();
-    try { cx.filter = filter; } catch(e){}
-    drawCover(cx, state.img, px0, y, pw, ph, zoom);
-    try { cx.filter = "none"; } catch(e){}
-    cx.restore();
-    cx.save();
-    roundRect(cx, px0, y, pw, ph, 28);
-    cx.lineWidth = 4; cx.strokeStyle = "rgba(255,255,255,.9)"; cx.stroke();
-    cx.restore();
-    cx.fillStyle = "rgba(34,28,23,.78)";
-    const tw = Math.max(170, cx.measureText(label).width + 190);
-    roundRect(cx, px0 + 18, y + 18, tw, 54, 27); cx.fill();
-    cx.fillStyle = "#fff"; cx.textAlign = "left";
-    cx.font = "700 27px sans-serif";
-    cx.fillText(label, px0 + 42, y + 55);
-    cx.textAlign = "center";
-  };
-  cx.font = "700 27px sans-serif";
-  panel(178, "none", 1, d.posterBefore);
-  panel(706, "brightness(1.09) saturate(1.26) sepia(0.16)", 1.07, d.posterAfter + " · " + d.posterPreview);
+  cx.font = "600 27px sans-serif";
+  cx.fillText(d.posterPlan, W/2, 150);
+  // your original photo — untouched, no label games
+  const pw = 780, ph = 520, px0 = (W - pw) / 2;
+  cx.save();
+  roundRect(cx, px0, 182, pw, ph, 28); cx.clip();
+  drawCover(cx, state.img, px0, 182, pw, ph, 1);
+  cx.restore();
+  cx.save();
+  roundRect(cx, px0, 182, pw, ph, 28);
+  cx.lineWidth = 4; cx.strokeStyle = "rgba(255,255,255,.9)"; cx.stroke();
+  cx.restore();
   // the one honest score: current diagnosis + its four parts
   cx.fillStyle = "#8F3E1D";
-  cx.font = "700 108px Georgia, serif";
-  cx.fillText(String(r.total), W/2, 1338);
+  cx.font = "700 104px Georgia, serif";
+  cx.fillText(String(r.total), W/2, 822);
   cx.fillStyle = "#8B7B6E";
   cx.font = "600 24px sans-serif";
-  cx.fillText(d.scoreOf, W/2, 1378);
+  cx.fillText(d.scoreOf, W/2, 860);
   cx.fillStyle = "#221C17";
   cx.font = "600 27px sans-serif";
-  cx.fillText(d.subProp + " " + r.subs.prop + "   ·   " + d.subColor + " " + r.subs.color, W/2, 1432);
-  cx.fillText(d.subFit + " " + r.subs.fit + "   ·   " + d.subMakeup + " " + r.subs.makeup, W/2, 1474);
-  // CTA + code
+  cx.fillText(d.subProp + " " + r.subs.prop + "   ·   " + d.subColor + " " + r.subs.color, W/2, 912);
+  cx.fillText(d.subFit + " " + r.subs.fit + "   ·   " + d.subMakeup + " " + r.subs.makeup, W/2, 954);
+  // the plan: today's 3 steps
+  cx.fillStyle = "#8F3E1D";
+  cx.font = "800 30px sans-serif";
+  cx.fillText(d.posterSteps, W/2, 1032);
+  cx.fillStyle = "#221C17";
+  cx.font = "400 27px sans-serif";
+  cx.textAlign = "left";
+  let y = 1082;
+  pickTips().forEach((tip, i) => {
+    const lines = wrapLines(cx, (i + 1) + ". " + tip, W - 150).slice(0, 3);
+    lines.forEach(ln => { cx.fillText(ln, 75, y); y += 38; });
+    y += 12;
+  });
+  cx.textAlign = "center";
+  const top = ((d.hairStyles[r.shape] || d.hairStyles.oval)[state.hairLen] || [])[0];
+  if (top) {
+    cx.fillStyle = "#1F4B47";
+    cx.font = "700 28px sans-serif";
+    const hl = wrapLines(cx, d.posterHair + ": " + top.name, W - 150).slice(0, 2);
+    hl.forEach(ln => { cx.fillText(ln, W/2, y + 16); y += 40; });
+  }
   cx.fillStyle = "#8B7B6E";
   cx.font = "600 25px sans-serif";
   cx.fillText(d.posterCta, W/2, 1524);
@@ -1419,7 +2248,6 @@ $("#btnPoster").addEventListener("click", () => {
     cx.font = "600 24px sans-serif";
     cx.fillText("Code: " + state.myCode, W/2, 1592);
   }
-
   const url = cv.toDataURL("image/png");
   $("#posterImg").src = url;
   const dl = $("#btnDownload"); dl.href = url;
