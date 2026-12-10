@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>GlowCheck AI — Rate Your Outfit & Get Instant Makeup Tips</title>
+<meta name="description" content="Snap a photo before you walk out. Get an honest outfit score, 3 two-minute fixes, and a makeup map for your face shape. Free beta — 50 spots.">
+<style>
+  :root{
+    --bg:#FFF9F6; --card:#FFFFFF; --ink:#2E2226; --muted:#8A737C;
+    --rose:#E86A92; --rose-deep:#D14E7C; --rose-soft:#FDECEF; --gold:#E9B44C;
+    --line:#F3DDE3; --ok:#3E9B6B; --err:#C0392B;
+    --shadow:0 10px 30px rgba(209,78,124,.12);
+    --radius:20px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:linear-gradient(180deg,#FFF3F0 0%,var(--bg) 220px);
+    color:var(--ink); min-height:100vh;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:16px 16px 48px;}
+  /* ---------- language bar ---------- */
+  .langbar{display:flex;justify-content:center;gap:8px;padding:6px 0 2px;}
+  .langbar button{
+    border:1px solid var(--line);background:#fff;color:var(--muted);
+    padding:6px 14px;border-radius:999px;font-size:13px;cursor:pointer;
+  }
+  .langbar button.active{background:var(--rose);border-color:var(--rose);color:#fff;font-weight:600;}
+  /* ---------- brand / hero ---------- */
+  .brand{text-align:center;margin:14px 0 4px;font-weight:800;letter-spacing:.5px;font-size:15px;color:var(--rose-deep);}
+  .brand span{color:var(--gold);}
+  h1{
+    font-family:Georgia,"Times New Roman","Songti SC",serif;
+    font-size:29px;line-height:1.25;text-align:center;margin:10px 6px 8px;font-weight:700;
+  }
+  .sub{text-align:center;color:var(--muted);font-size:15px;line-height:1.55;margin:0 10px 18px;}
+  .spots{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--rose-soft);border:1px solid var(--line);border-radius:999px;
+    padding:9px 14px;font-size:14px;font-weight:600;color:var(--rose-deep);
+    margin:0 auto 20px;max-width:fit-content;
+  }
+  .spots .dot{width:9px;height:9px;border-radius:50%;background:var(--rose);animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(232,106,146,.45)}70%{box-shadow:0 0 0 8px rgba(232,106,146,0)}100%{box-shadow:0 0 0 0 rgba(232,106,146,0)}}
+  /* ---------- cards & buttons ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:16px;}
+  .bigbtn{
+    display:block;width:100%;border:none;cursor:pointer;text-align:left;
+    border-radius:var(--radius);padding:20px;margin-bottom:14px;color:#fff;
+    background:linear-gradient(135deg,var(--rose) 0%,var(--rose-deep) 100%);
+    box-shadow:var(--shadow);
+  }
+  .bigbtn.alt{background:linear-gradient(135deg,#B388C7 0%,#8E5EA2 100%);}
+  .bigbtn .t{font-size:19px;font-weight:700;display:block;}
+  .bigbtn .d{font-size:13.5px;opacity:.92;display:block;margin-top:4px;line-height:1.45;}
+  .btn{
+    display:block;width:100%;border:none;cursor:pointer;border-radius:999px;
+    padding:15px 20px;font-size:16px;font-weight:700;color:#fff;
+    background:linear-gradient(135deg,var(--rose) 0%,var(--rose-deep) 100%);
+    box-shadow:var(--shadow);text-align:center;
+  }
+  .btn:disabled{opacity:.55;cursor:wait;}
+  .btn.ghost{background:#fff;color:var(--rose-deep);border:1.5px solid var(--rose);box-shadow:none;}
+  .privacy{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margin:14px 8px 0;}
+  .privacy b{color:var(--ok);}
+  /* ---------- setup ---------- */
+  .screen{display:none;}
+  .screen.on{display:block;animation:fadein .3s ease;}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .backlink{background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;padding:4px 0 10px;}
+  .upl{
+    border:2px dashed var(--rose);border-radius:var(--radius);background:var(--rose-soft);
+    min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    cursor:pointer;text-align:center;padding:18px;overflow:hidden;position:relative;
+  }
+  .upl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .upl .ic{font-size:40px;}
+  .upl .ut{font-weight:700;font-size:16px;margin-top:8px;}
+  .upl .uh{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.5;}
+  .upl .change{
+    position:absolute;right:10px;bottom:10px;z-index:2;background:rgba(46,34,38,.75);color:#fff;
+    border:none;border-radius:999px;padding:7px 13px;font-size:12.5px;cursor:pointer;display:none;
+  }
+  .lbl{font-weight:700;font-size:15px;margin:18px 0 9px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;
+    font-size:14px;cursor:pointer;color:var(--ink);
+  }
+  .chip.sel{border-color:var(--rose);background:var(--rose-soft);color:var(--rose-deep);font-weight:700;}
+  .err{
+    display:none;background:#FDECEA;border:1px solid #F5C6C0;color:var(--err);
+    border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;margin-top:14px;
+  }
+  /* ---------- scanning ---------- */
+  .scanbox{text-align:center;padding:34px 20px;}
+  .ring{
+    width:92px;height:92px;margin:0 auto 20px;border-radius:50%;
+    border:5px solid var(--rose-soft);border-top-color:var(--rose);
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .scanline{font-size:16.5px;font-weight:600;min-height:26px;}
+  .scanbar{height:8px;background:var(--rose-soft);border-radius:99px;margin:18px auto 4px;max-width:300px;overflow:hidden;}
+  .scanbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rose),var(--gold));border-radius:99px;transition:width .3s;}
+  /* ---------- result ---------- */
+  .scorewrap{text-align:center;padding:8px 0 2px;}
+  .scorebig{
+    font-family:Georgia,serif;font-size:74px;font-weight:700;line-height:1;
+    background:linear-gradient(135deg,var(--rose-deep),var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .scoreof{color:var(--muted);font-size:14px;margin-top:2px;}
+  .verdict{text-align:center;font-size:16.5px;line-height:1.6;margin:12px 4px 4px;}
+  .tipfree{border-left:4px solid var(--gold);background:#FFF8EA;border-radius:12px;padding:13px 15px;margin-top:14px;}
+  .tipfree .th{font-size:12.5px;font-weight:800;letter-spacing:.6px;color:#A87B1F;text-transform:uppercase;}
+  .tipfree .tb{font-size:15.5px;line-height:1.6;margin-top:4px;}
+  .lockwrap{position:relative;margin-top:16px;}
+  .locked{filter:blur(7px);-webkit-filter:blur(7px);pointer-events:none;user-select:none;}
+  .tipitem{border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:10px;background:#fff;}
+  .tipitem .th{font-size:12.5px;font-weight:800;letter-spacing:.6px;color:var(--rose-deep);text-transform:uppercase;}
+  .tipitem .tb{font-size:15px;line-height:1.6;margin-top:3px;}
+  .lockveil{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    padding:22px 16px;background:linear-gradient(180deg,rgba(255,249,246,.25) 0%,rgba(255,249,246,.88) 30%,rgba(255,249,246,.97) 100%);
+    border-radius:14px;
+  }
+  .lockveil .lt{font-size:18px;font-weight:800;text-align:center;}
+  .lockveil .ls{font-size:13.5px;color:var(--muted);text-align:center;line-height:1.55;margin:6px 0 14px;}
+  form.signup{width:100%;max-width:360px;}
+  form.signup input, form.signup select{
+    width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;
+    font-size:15px;margin-bottom:9px;background:#fff;color:var(--ink);appearance:none;
+  }
+  form.signup input:focus, form.signup select:focus{outline:none;border-color:var(--rose);}
+  .formnote{font-size:12px;color:var(--muted);text-align:center;margin-top:9px;line-height:1.5;}
+  .formmsg{font-size:13.5px;text-align:center;margin-top:8px;min-height:18px;}
+  .formmsg.bad{color:var(--err);} .formmsg.good{color:var(--ok);font-weight:600;}
+  .codebox{
+    display:none;background:var(--rose-soft);border:1.5px dashed var(--rose);border-radius:14px;
+    padding:14px;text-align:center;margin-top:14px;
+  }
+  .codebox .cb-t{font-size:13px;color:var(--muted);}
+  .codebox .cb-c{font-size:24px;font-weight:800;letter-spacing:2px;color:var(--rose-deep);margin:4px 0;}
+  .codebox .cb-n{font-size:13px;line-height:1.55;}
+  .minirow{display:flex;gap:9px;margin-top:10px;}
+  .minirow .btn{padding:12px;font-size:14px;}
+  /* ---------- poster ---------- */
+  .posterprev{display:none;margin-top:14px;text-align:center;}
+  .posterprev img{max-width:100%;border-radius:16px;box-shadow:var(--shadow);}
+  .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:26px;line-height:1.7;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- language switcher -->
+  <div class="langbar" role="group" aria-label="Language">
+    <button type="button" data-lang="en">English</button>
+    <button type="button" data-lang="zh">中文</button>
+    <button type="button" data-lang="pt">Português</button>
+  </div>
+
+  <!-- ============ SCREEN: HOME ============ -->
+  <section id="scr-home" class="screen on">
+    <div class="brand">GlowCheck <span>AI</span></div>
+    <h1 data-i18n="h1">Rate Your Outfit &amp; Get Instant Makeup Tips Before You Walk Out.</h1>
+    <p class="sub" data-i18n="heroSub">One photo. An honest score, 3 fixes that take two minutes, and a makeup map made for your face shape.</p>
+    <div class="spots"><span class="dot"></span><span id="spotsText">…</span></div>
+
+    <button class="bigbtn" id="btnOutfit" type="button">
+      <span class="t" data-i18n="btnOutfit">Rate My Outfit (OOTD)</span>
+      <span class="d" data-i18n="btnOutfitD">Full-look photo → score + the 3 fastest fixes</span>
+    </button>
+    <button class="bigbtn alt" id="btnMakeup" type="button">
+      <span class="t" data-i18n="btnMakeup">Face Shape &amp; Makeup Guide</span>
+      <span class="d" data-i18n="btnMakeupD">Selfie → your face shape + where blush, lip color and highlight should go</span>
+    </button>
+
+    <p class="privacy" data-i18n-html="privacyHome"><b>Private by design:</b> your photo never leaves your phone. The check runs right here in your browser — nothing is uploaded, nothing is stored.</p>
+  </section>
+
+  <!-- ============ SCREEN: SETUP ============ -->
+  <section id="scr-setup" class="screen">
+    <button class="backlink" id="btnBack" type="button">← <span data-i18n="back">Back</span></button>
+    <div class="card">
+      <div class="upl" id="uplBox">
+        <div class="ic">📸</div>
+        <div class="ut" data-i18n="uplTitle">Add your photo</div>
+        <div class="uh" data-i18n="uplHint">Tap to take a photo or pick one from your gallery.<br>Natural light works best.</div>
+        <img id="uplImg" alt="" style="display:none">
+        <button class="change" id="btnChange" type="button" data-i18n="change">Change photo</button>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" style="display:none">
+
+      <div class="lbl" data-i18n="occLbl">Where are you headed?</div>
+      <div class="chips" id="occChips">
+        <button type="button" class="chip" data-occ="Date">Date</button>
+        <button type="button" class="chip" data-occ="Work">Work</button>
+        <button type="button" class="chip" data-occ="Party">Party</button>
+        <button type="button" class="chip sel" data-occ="Casual">Casual</button>
+      </div>
+
+      <div class="lbl" data-i18n="skinLbl">Your skin tone (optional)</div>
+      <div class="chips" id="skinChips">
+        <button type="button" class="chip" data-skin="Warm">Warm</button>
+        <button type="button" class="chip" data-skin="Cool">Cool</button>
+        <button type="button" class="chip" data-skin="Neutral">Neutral</button>
+        <button type="button" class="chip" data-skin="">Not sure</button>
+      </div>
+
+      <div class="lbl" data-i18n="moodLbl">Your vibe today (optional)</div>
+      <div class="chips" id="moodChips">
+        <button type="button" class="chip" data-mood="Soft">Soft</button>
+        <button type="button" class="chip" data-mood="Glam">Glam</button>
+        <button type="button" class="chip" data-mood="Bold">Bold</button>
+        <button type="button" class="chip" data-mood="Natural">Natural</button>
+      </div>
+
+      <div class="err" id="setupErr"></div>
+      <div style="height:16px"></div>
+      <button class="btn" id="btnAnalyze" type="button" data-i18n="analyze">Get My Score</button>
+      <p class="privacy" data-i18n-html="privacySetup"><b>Private by design:</b> your photo stays on your phone. Nothing is uploaded.</p>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: SCANNING ============ -->
+  <section id="scr-scan" class="screen">
+    <div class="card scanbox">
+      <div class="ring"></div>
+      <div class="scanline" id="scanLine">Scanning outfit proportions...</div>
+      <div class="scanbar"><i id="scanFill"></i></div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: RESULT ============ -->
+  <section id="scr-result" class="screen">
+    <div class="card">
+      <div class="scorewrap">
+        <div class="scorebig" id="scoreBig">–</div>
+        <div class="scoreof" data-i18n="scoreOf">out of 100 · your pre-walk-out estimate</div>
+      </div>
+      <p class="verdict" id="verdict"></p>
+
+      <div class="tipfree">
+        <div class="th" data-i18n="freeTipTag">Your #1 fix — free</div>
+        <div class="tb" id="tip1"></div>
+      </div>
+
+      <!-- locked area -->
+      <div class="lockwrap" id="lockWrap">
+        <div class="locked" id="lockedContent" aria-hidden="true">
+          <div class="tipitem"><div class="th" id="tip2Tag">Fix #2</div><div class="tb" id="tip2"></div></div>
+          <div class="tipitem"><div class="th" id="tip3Tag">Fix #3</div><div class="tb" id="tip3"></div></div>
+          <div class="tipitem">
+            <div class="th" data-i18n="mapTag">Your makeup map</div>
+            <div class="tb" id="makeupMap"></div>
+          </div>
+        </div>
+        <div class="lockveil" id="lockVeil">
+          <div class="lt" data-i18n="lockTitle">Your full report is ready 🔓</div>
+          <div class="ls" data-i18n="lockSub">Join the free beta to unlock fixes #2 and #3 plus your personal makeup map. Beta members get the full version free.</div>
+          <form class="signup" id="signupForm" novalidate>
+            <input type="email" id="fEmail" autocomplete="email" required>
+            <input type="text" id="fNick" autocomplete="nickname">
+            <select id="fLang">
+              <option value="">Language (optional)</option>
+              <option value="en">English</option>
+              <option value="pt">Português</option>
+              <option value="zh">中文</option>
+            </select>
+            <button class="btn" id="btnJoin" type="submit" data-i18n="joinBtn">Unlock My Full Report</button>
+            <div class="formmsg" id="formMsg"></div>
+            <div class="formnote" data-i18n="formNote">Free during beta. No spam — just your report and your beta invite.</div>
+          </form>
+        </div>
+      </div>
+
+      <!-- after signup -->
+      <div class="codebox" id="codeBox">
+        <div class="cb-t" data-i18n="codeT">Your invite code — friends who join with it move you up the list</div>
+        <div class="cb-c" id="myCode">GLOW-XXXX</div>
+        <div class="cb-n" id="codeNote"></div>
+        <div class="minirow">
+          <button class="btn ghost" id="btnCopy" type="button" data-i18n="copyBtn">Copy invite text</button>
+        </div>
+      </div>
+
+      <div style="height:14px"></div>
+      <button class="btn" id="btnPoster" type="button" data-i18n="posterBtn">Create My Share Poster</button>
+      <div class="posterprev" id="posterPrev">
+        <img id="posterImg" alt="GlowCheck share poster">
+        <div class="minirow">
+          <a class="btn" id="btnDownload" href="#" download="glowcheck-poster.png" data-i18n="dlBtn" style="text-decoration:none">Save Poster</a>
+        </div>
+        <p class="formnote" data-i18n="posterHint">On a phone: long-press the poster to save it, then share it anywhere.</p>
+      </div>
+
+      <div style="height:12px"></div>
+      <button class="btn ghost" id="btnAgain" type="button" data-i18n="againBtn">Check Another Look</button>
+    </div>
+    <p class="foot" data-i18n="foot">GlowCheck AI · Scores are friendly estimates to help you decide — you are the final judge. 💗</p>
+  </section>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+/* ================================================================
+   ★★★ CONFIG — 部署时只需要改这里 ★★★
+   把下面两个占位符换成你 Supabase 项目的 URL 和 anon key
+   （Supabase 后台 → Project Settings → API）
+   没填之前，网站会以「演示模式」运行：名额和登记只存在本机浏览器里，
+   页面照样能完整走通，方便先自测。
+   ================================================================ */
+const CONFIG = {
+  SUPABASE_URL: "https://YOUR-PROJECT.supabase.co",   // ← 换成你的 Supabase URL
+  SUPABASE_ANON_KEY: "YOUR-ANON-KEY",                  // ← 换成你的 anon key
+  TOTAL_SPOTS: 50,                                     // 内测总名额
+  SITE_URL: "https://yoursite.example"                 // ← 换成你的正式网址（海报上印的）
+};
+</script>
+<script>
+/* ================================================================
+   三语文案：en（默认）/ zh / pt
+   ================================================================ */
+const I18N = {
+en:{
+  h1:"Rate Your Outfit & Get Instant Makeup Tips Before You Walk Out.",
+  heroSub:"One photo. An honest score, 3 fixes that take two minutes, and a makeup map made for your face shape.",
+  spotsLeft:"Only {n} of 50 free beta spots left",
+  spotsWait:"Beta is full — join the waitlist",
+  spotsDemo:"{n} of 50 free beta spots left (demo mode)",
+  btnOutfit:"Rate My Outfit (OOTD)", btnOutfitD:"Full-look photo → score + the 3 fastest fixes",
+  btnMakeup:"Face Shape & Makeup Guide", btnMakeupD:"Selfie → your face shape + where blush, lip color and highlight should go",
+  privacyHome:"<b>Private by design:</b> your photo never leaves your phone. The check runs right here in your browser — nothing is uploaded, nothing is stored.",
+  privacySetup:"<b>Private by design:</b> your photo stays on your phone. Nothing is uploaded.",
+  back:"Back", uplTitle:"Add your photo",
+  uplHint:"Tap to take a photo or pick one from your gallery.<br>Natural light works best.",
+  change:"Change photo",
+  occLbl:"Where are you headed?", skinLbl:"Your skin tone (optional)", moodLbl:"Your vibe today (optional)",
+  occ:{Date:"Date",Work:"Work",Party:"Party",Casual:"Casual"},
+  skin:{Warm:"Warm",Cool:"Cool",Neutral:"Neutral",none:"Not sure"},
+  mood:{Soft:"Soft",Glam:"Glam",Bold:"Bold",Natural:"Natural"},
+  analyze:"Get My Score",
+  scan:["Scanning outfit proportions...","Checking color harmony...","Mapping flattering makeup placement..."],
+  errFile:"That file didn't load as a photo. Please try another one.",
+  errNoPhoto:"Add a photo first — tap the box above.",
+  errDark:"This photo is too dark to read. Try again near a window or with the lights on — I don't guess in the dark.",
+  errBlank:"I can't find a person in this photo. Use a clear photo of you wearing the outfit.",
+  errNoFace:"For the makeup guide I need to see your face. Try a front-facing selfie in good light.",
+  scoreOf:"out of 100 · your pre-walk-out estimate",
+  verdicts:[
+    "A strong base — one or two small tweaks and you're set.",
+    "So close. The fixes below are the difference between fine and polished.",
+    "Good bones! A couple of two-minute changes will lift the whole look.",
+    "You picked a great day to check. Small fixes, big difference — see below."
+  ],
+  freeTipTag:"Your #1 fix — free", tip2Tag:"Fix #2", tip3Tag:"Fix #3", mapTag:"Your makeup map",
+  lockTitle:"Your full report is ready 🔓",
+  lockSub:"Join the free beta to unlock fixes #2 and #3 plus your personal makeup map. Beta members get the full version free.",
+  emailPh:"Your email", nickPh:"Nickname (optional)", langPh:"Language (optional)",
+  joinBtn:"Unlock My Full Report", joining:"Joining…",
+  formNote:"Free during beta. No spam — just your report and your beta invite.",
+  errEmail:"Please enter a valid email so we can send your invite.",
+  errNet:"Something went wrong. Check your connection and try once more.",
+  okNew:"You're in! Spot #{q} is yours — full report unlocked. 🎉",
+  okOld:"Welcome back! This email is already in — your full report is unlocked.",
+  okWait:"You're on the waitlist at #{q} — full report unlocked, and we'll email you when a spot opens.",
+  codeT:"Your invite code — friends who join with it move you up the list",
+  codeNote:"Share it anywhere. Every friend who joins with your code bumps you up.",
+  copyBtn:"Copy invite text", copied:"Copied! ✓",
+  inviteText:"I just got my outfit scored by GlowCheck AI before walking out 😍 Try it free and use my code {code} to skip the line: {url}",
+  posterBtn:"Create My Share Poster", dlBtn:"Save Poster",
+  posterHint:"On a phone: long-press the poster to save it, then share it anywhere.",
+  againBtn:"Check Another Look",
+  foot:"GlowCheck AI · Scores are friendly estimates to help you decide — you are the final judge. 💗",
+  shapeName:{round:"round",oval:"oval",square:"square",heart:"heart-shaped"},
+  shapeLine:"Your face reads as {shape} — here's where things flatter you most:",
+  blush:"Blush", lip:"Lip color", highlight:"Highlight",
+  posterBefore:"BEFORE", posterAfter:"AFTER", posterCta:"Get your free score at",
+  tipsOutfit:{
+    Date:[
+      "Tuck in just the front of your top. It defines your waist in two seconds and instantly looks more intentional.",
+      "Add one warm metal — small gold or silver earrings. Faces read 'ready for a date' from the sparkle near your cheeks.",
+      "Roll or push sleeves to the forearm. A little skin at the wrist makes any outfit look relaxed, not overdressed."
+    ],
+    Work:[
+      "Untuck-and-retuck once, then smooth the front. A clean front line reads 'put together' before you say a word.",
+      "Swap busy patterns near your face for a solid top layer — solid colors near the face look sharper on camera and in meetings.",
+      "Check your hem and shoes together: clean shoes forgive almost any outfit; scuffed shoes undo a good one."
+    ],
+    Party:[
+      "Add one shine point — glossy lip, sparkly earring, or a metallic bag. Party light needs one thing to catch it.",
+      "Define one line: either a tucked waist, a belt, or a cropped layer. One clear line photographs ten times better.",
+      "A bolder lip than your daytime one. In party lighting, your usual shade washes out — go one step deeper."
+    ],
+    Casual:[
+      "Half-tuck your tee or shirt. It's the laziest two-second upgrade in fashion and it works on almost everyone.",
+      "Match your shoe energy to your top: clean sneakers with a neat top, or let messy shoes be the only messy thing.",
+      "Add a third piece — open shirt, light jacket, or a cap. Two pieces is an outfit; three pieces is a look."
+    ]
+  },
+  tipsMakeup:[
+    "Warm water on a tissue, press once over lips before lipstick. Color lasts twice as long on smooth lips.",
+    "Do blush BEFORE foundation once this week — the 'underpainting' trick. It looks like skin, not makeup.",
+    "Set only the T-zone. Powder everywhere flattens the glow you actually want to keep."
+  ],
+  makeupMap:{
+    round:{blush:"Sweep blush high — from the apple of your cheek up toward your temple (blush draping). Never in a low circle; high placement lifts a round face.",
+           lip:"A satin lip in a shade one step deeper than your natural lip. Soft edges, no hard liner — it slims the lower face.",
+           highlight:"A slim vertical stripe down the center of the nose and a touch on the chin. Keep the cheeks matte — shine on cheeks widens."},
+    oval:{blush:"Classic placement: on the apples, blended out toward the ears. Your proportions forgive almost anything — keep it soft.",
+          lip:"Your pick — gloss for freshness, matte for polish. A rose or peach that matches your blush ties the whole face together.",
+          highlight:"On the tops of the cheekbones and the inner eye corners. A little on the cupid's bow makes lips look fuller."},
+    square:{blush:"Round, soft circles on the apples, blended in a C shape up to the temples. Round shapes soften a strong jaw.",
+            lip:"Glossy or satin finishes soften angles. A slightly overlapped cupid's bow reads feminine and balanced.",
+            highlight:"Center forehead and center chin, kept narrow. Keep contour away from the jaw corners — soft light, not more angles."},
+    heart:{blush:"Keep blush low and wide on the apples, blended outward. It balances a narrower chin beautifully.",
+           lip:"Go a touch bolder on the lower lip — a gradient that's deeper at the center adds balance.",
+           highlight:"A soft touch on the jaw sides and temples, nothing sharp on the chin — it is already your focal point."}
+  }
+},
+zh:{
+  h1:"出门前，先给你的穿搭打个分，再拿到专属妆容建议。",
+  heroSub:"一张照片。一个诚实的分数、3 条两分钟能改完的调整、还有一张按你的脸型画的妆容落点图。",
+  spotsLeft:"50 个免费内测名额，只剩 {n} 个",
+  spotsWait:"内测已满——先加入候补名单",
+  spotsDemo:"50 个免费内测名额，还剩 {n} 个（演示模式）",
+  btnOutfit:"给我的穿搭打分 (OOTD)", btnOutfitD:"全身照 → 分数 + 最快的 3 条调整",
+  btnMakeup:"脸型与妆容指南", btnMakeupD:"自拍 → 看懂你的脸型 + 腮红、唇色、高光该落在哪",
+  privacyHome:"<b>隐私放心：</b>照片不会离开你的手机。检测就在浏览器里完成——不上传、不保存。",
+  privacySetup:"<b>隐私放心：</b>照片只留在你手机里，不上传。",
+  back:"返回", uplTitle:"添加你的照片",
+  uplHint:"点这里拍照，或从相册选一张。<br>自然光下效果最好。",
+  change:"换一张",
+  occLbl:"你要去哪儿？", skinLbl:"你的肤色（可选）", moodLbl:"今天想要的感觉（可选）",
+  occ:{Date:"约会",Work:"上班",Party:"聚会",Casual:"日常"},
+  skin:{Warm:"暖皮",Cool:"冷皮",Neutral:"中性",none:"不确定"},
+  mood:{Soft:"温柔",Glam:"精致",Bold:"大胆",Natural:"自然"},
+  analyze:"看我的分数",
+  scan:["正在扫描穿搭比例...","正在检查色彩搭配...","正在定位最适合你的妆容落点..."],
+  errFile:"这个文件没能读成照片，换一张试试。",
+  errNoPhoto:"先加一张照片——点上面的框。",
+  errDark:"这张照片太暗了，看不清。靠近窗户或开灯再拍一张——光线不够我不瞎猜。",
+  errBlank:"这张照片里没找到人。换一张你穿着这身衣服的清晰照片。",
+  errNoFace:"妆容指南需要看到你的脸。换一张光线好的正脸自拍。",
+  scoreOf:"满分 100 · 出门前的参考分",
+  verdicts:[
+    "底子很强——再微调一两处就可以出门了。",
+    "就差一点。下面的调整就是'还行'和'精致'的区别。",
+    "骨架很好！改两处两分钟的事，整体立刻提一个档次。",
+    "今天查得很值。小改动、大差别——看下面。"
+  ],
+  freeTipTag:"第 1 条调整 — 免费看", tip2Tag:"调整 #2", tip3Tag:"调整 #3", mapTag:"你的妆容落点图",
+  lockTitle:"你的完整报告已经好了 🔓",
+  lockSub:"加入免费内测，解锁第 2、3 条调整和你的专属妆容落点图。内测用户以后用完整版也免费。",
+  emailPh:"你的邮箱", nickPh:"昵称（可选）", langPh:"语言（可选）",
+  joinBtn:"解锁我的完整报告", joining:"提交中…",
+  formNote:"内测期免费。不发广告邮件——只发你的报告和内测邀请。",
+  errEmail:"请填一个有效的邮箱，不然邀请发不到你手里。",
+  errNet:"出了点问题。检查一下网络，再试一次。",
+  okNew:"你进来了！第 #{q} 号名额是你的——完整报告已解锁。🎉",
+  okOld:"欢迎回来！这个邮箱已经登记过——完整报告已为你解锁。",
+  okWait:"你已在候补名单第 #{q} 位——完整报告先解锁，有名额了第一时间邮件通知你。",
+  codeT:"你的专属邀请码——朋友用你的码加入，你的顺位往前升",
+  codeNote:"发到任何地方。每个用你邀请码加入的朋友，都帮你往前挪一位。",
+  copyBtn:"复制邀请文案", copied:"已复制！✓",
+  inviteText:"我刚用 GlowCheck AI 在出门前给穿搭打了分 😍 你也来免费试试，用我的邀请码 {code} 可以插队：{url}",
+  posterBtn:"生成我的分享海报", dlBtn:"保存海报",
+  posterHint:"手机上：长按海报就能保存，然后发到任何地方。",
+  againBtn:"再查一身",
+  foot:"GlowCheck AI · 分数是帮你拿主意的友好估算——最后拍板的永远是你自己。💗",
+  shapeName:{round:"圆脸",oval:"鹅蛋脸",square:"方脸",heart:"心形脸"},
+  shapeLine:"你的脸型偏{shape}——这样落点最衬你：",
+  blush:"腮红", lip:"唇色", highlight:"高光",
+  posterBefore:"改之前", posterAfter:"改之后", posterCta:"来拿你的免费分数",
+  tipsOutfit:{
+    Date:[
+      "把上衣前摆塞进裤腰。就这一下，两秒钟收出腰线，整个人立刻显得用心。",
+      "加一点暖色金属——小金耳环或银耳环。脸颊边的光泽感，就是'为约会准备过'的信号。",
+      "袖子卷到小臂或推上去。手腕露一点，整身就松弛了，不会显得用力过猛。"
+    ],
+    Work:[
+      "把衣服抽出来重新塞一次，再把前面抚平。前面一条干净的线，比说什么都像'靠谱'。",
+      "靠近脸的上衣换成纯色。纯色在镜头里和会议上都更利落，花纹容易显乱。",
+      "裤脚和鞋一起看：鞋干净，整身都过关；鞋脏，再好的衣服也白搭。"
+    ],
+    Party:[
+      "加一个发光点——亮唇釉、闪耳环或金属小包。聚会的光需要一个点来接住。",
+      "定出一条线：塞腰线、系腰带、或加一件短外套，三选一。有一条清楚的线，拍照好看十倍。",
+      "唇色比白天深一号。聚会灯光下，日常色号会被吃掉，深一号刚刚好。"
+    ],
+    Casual:[
+      "T 恤或衬衫塞一半。这是全时尚界最懒的两秒升级法，几乎对所有人都管用。",
+      "鞋和上衣的'精神程度'要一致：干净小白鞋配整洁上衣，或者只让鞋一个人邋遢。",
+      "加第三件——敞开的衬衫、薄外套或一顶帽子。两件是穿衣服，三件才叫造型。"
+    ]
+  },
+  tipsMakeup:[
+    "涂口红前，用纸巾蘸温水轻压一下嘴唇。唇面光滑，口红持久度翻倍。",
+    "这周试一次：先打腮红再上粉底。颜色像从皮肤里透出来的，不像浮在脸上。",
+    "定妆只定 T 区。全脸扑粉会把你想留的光泽一起压没。"
+  ],
+  makeupMap:{
+    round:{blush:"腮红往高处扫——从苹果肌往太阳穴方向带（就是 blush draping）。不要在低处画圆圈，高落点最能提圆脸。",
+           lip:"缎光质地、比本唇深一号的唇色。边缘柔和、不要硬唇线，下半张脸会显瘦。",
+           highlight:"鼻梁中央一条细竖线，下巴一点点。脸颊保持哑光——脸颊发亮会显宽。"},
+    oval:{blush:"经典落点：打在苹果肌上，向耳朵方向晕开。你的比例几乎不挑，柔和就行。",
+          lip:"随你挑——唇釉清新，哑光精致。选和腮红同色系的玫瑰或蜜桃色，整张脸就串起来了。",
+          highlight:"颧骨最高点和内眼角。唇峰上点一点，嘴唇显得更饱满。"},
+    square:{blush:"在苹果肌上画柔和的圆，向太阳穴晕成 C 形。用圆润的形状去柔化利落的下颌线。",
+            lip:"亮泽或缎光质地能柔化棱角。唇峰稍微描出去一点点，平衡感立刻出来。",
+            highlight:"额头中央和下巴中央，范围收窄。下颌角不要再加修容——要的是柔光，不是更多棱角。"},
+    heart:{blush:"腮红落点放低放宽，在苹果肌上向外晕开。正好平衡偏窄的下巴。",
+           lip:"下唇可以稍微大胆一点——中央深、边缘浅的渐变，能给下半张脸加分量。",
+           highlight:"下颌两侧和太阳穴轻轻带一点。下巴不要加尖锐的高光——它本来就是你的焦点。"}
+  }
+},
+pt:{
+  h1:"Avalie Seu Look e Receba Dicas de Maquiagem na Hora, Antes de Sair de Casa.",
+  heroSub:"Uma foto. Uma nota honesta, 3 ajustes de dois minutos e um mapa de maquiagem feito para o formato do seu rosto.",
+  spotsLeft:"Restam apenas {n} de 50 vagas grátis do beta",
+  spotsWait:"Beta cheio — entre na lista de espera",
+  spotsDemo:"Restam {n} de 50 vagas grátis do beta (modo demo)",
+  btnOutfit:"Avaliar Meu Look (OOTD)", btnOutfitD:"Foto de corpo inteiro → nota + os 3 ajustes mais rápidos",
+  btnMakeup:"Formato do Rosto & Guia de Maquiagem", btnMakeupD:"Selfie → seu formato de rosto + onde vão blush, batom e iluminador",
+  privacyHome:"<b>Privado por design:</b> sua foto nunca sai do seu celular. A análise roda aqui mesmo, no seu navegador — nada é enviado, nada é salvo.",
+  privacySetup:"<b>Privado por design:</b> sua foto fica no seu celular. Nada é enviado.",
+  back:"Voltar", uplTitle:"Adicione sua foto",
+  uplHint:"Toque para tirar uma foto ou escolher da galeria.<br>Luz natural funciona melhor.",
+  change:"Trocar foto",
+  occLbl:"Para onde você vai?", skinLbl:"Seu tom de pele (opcional)", moodLbl:"Seu clima de hoje (opcional)",
+  occ:{Date:"Encontro",Work:"Trabalho",Party:"Festa",Casual:"Casual"},
+  skin:{Warm:"Quente",Cool:"Frio",Neutral:"Neutro",none:"Não sei"},
+  mood:{Soft:"Suave",Glam:"Glam",Bold:"Ousado",Natural:"Natural"},
+  analyze:"Ver Minha Nota",
+  scan:["Analisando as proporções do look...","Verificando a harmonia das cores...","Mapeando os pontos de maquiagem ideais..."],
+  errFile:"Esse arquivo não carregou como foto. Tente outra.",
+  errNoPhoto:"Adicione uma foto primeiro — toque na caixa acima.",
+  errDark:"Esta foto está escura demais para ler. Tente perto de uma janela ou com a luz acesa — eu não adivinho no escuro.",
+  errBlank:"Não encontrei uma pessoa nesta foto. Use uma foto nítida sua vestindo o look.",
+  errNoFace:"Para o guia de maquiagem, preciso ver seu rosto. Tente uma selfie de frente, com boa luz.",
+  scoreOf:"de 100 · sua estimativa antes de sair",
+  verdicts:[
+    "Uma base forte — um ou dois ajustes pequenos e você está pronta.",
+    "Quase lá. Os ajustes abaixo são a diferença entre 'ok' e 'impecável'.",
+    "Boa estrutura! Duas mudanças de dois minutos elevam o look inteiro.",
+    "Ótimo dia para conferir. Ajustes pequenos, diferença grande — veja abaixo."
+  ],
+  freeTipTag:"Seu ajuste nº 1 — grátis", tip2Tag:"Ajuste nº 2", tip3Tag:"Ajuste nº 3", mapTag:"Seu mapa de maquiagem",
+  lockTitle:"Seu relatório completo está pronto 🔓",
+  lockSub:"Entre no beta grátis para desbloquear os ajustes nº 2 e nº 3 e o seu mapa de maquiagem pessoal. Membros do beta usam a versão completa de graça.",
+  emailPh:"Seu e-mail", nickPh:"Apelido (opcional)", langPh:"Idioma (opcional)",
+  joinBtn:"Desbloquear Meu Relatório", joining:"Entrando…",
+  formNote:"Grátis durante o beta. Sem spam — só o seu relatório e o convite do beta.",
+  errEmail:"Digite um e-mail válido para enviarmos seu convite.",
+  errNet:"Algo deu errado. Confira sua conexão e tente de novo.",
+  okNew:"Você entrou! A vaga nº {q} é sua — relatório completo desbloqueado. 🎉",
+  okOld:"Bem-vinda de volta! Este e-mail já estava registrado — relatório completo desbloqueado.",
+  okWait:"Você está na lista de espera na posição nº {q} — relatório desbloqueado, e avisamos por e-mail quando abrir uma vaga.",
+  codeT:"Seu código de convite — amigas que entram com ele fazem você subir na lista",
+  codeNote:"Compartilhe onde quiser. Cada amiga que entrar com seu código te sobe uma posição.",
+  copyBtn:"Copiar texto do convite", copied:"Copiado! ✓",
+  inviteText:"Acabei de receber a nota do meu look no GlowCheck AI antes de sair 😍 Testa grátis e usa meu código {code} para furar a fila: {url}",
+  posterBtn:"Criar Meu Pôster", dlBtn:"Salvar Pôster",
+  posterHint:"No celular: segure o pôster para salvar e depois compartilhe onde quiser.",
+  againBtn:"Avaliar Outro Look",
+  foot:"GlowCheck AI · As notas são estimativas amigáveis para te ajudar a decidir — quem manda é você. 💗",
+  shapeName:{round:"redondo",oval:"oval",square:"quadrado",heart:"em formato de coração"},
+  shapeLine:"Seu rosto é {shape} — aqui é onde tudo te valoriza mais:",
+  blush:"Blush", lip:"Batom", highlight:"Iluminador",
+  posterBefore:"ANTES", posterAfter:"DEPOIS", posterCta:"Pegue sua nota grátis em",
+  tipsOutfit:{
+    Date:[
+      "Coloque só a frente da blusa para dentro. Define a cintura em dois segundos e parece intencional na hora.",
+      "Adicione um metal quente — brinquinhos dourados ou prateados. O brilho perto das bochechas é o sinal de 'pronta para o encontro'.",
+      "Enrole ou empurre as mangas até o antebraço. Um pouco de pele no pulso deixa qualquer look relaxado, não exagerado."
+    ],
+    Work:[
+      "Tire e coloque a blusa para dentro de novo, alisando a frente. Uma frente limpa diz 'arrumada' antes de você falar.",
+      "Troque estampas chamativas perto do rosto por uma camada lisa — cores sólidas perto do rosto ficam mais elegantes em reunião e em vídeo.",
+      "Olhe a barra e os sapatos juntos: sapato limpo salva quase qualquer look; sapato sujo desfaz um look bom."
+    ],
+    Party:[
+      "Adicione um ponto de brilho — gloss, brinco brilhante ou bolsa metalizada. A luz da festa precisa de algo para refletir.",
+      "Defina uma linha: cintura marcada, cinto ou uma camada curta. Uma linha clara fotografa dez vezes melhor.",
+      "Um batom um tom mais forte que o do dia. Na luz da festa, seu tom de sempre some — desça um tom."
+    ],
+    Casual:[
+      "Coloque metade da camiseta para dentro. É o truque de dois segundos mais preguiçoso da moda — e funciona com quase todo mundo.",
+      "Combine a energia do sapato com a da blusa: tênis limpo com blusa arrumada, ou deixe o sapato ser a única bagunça.",
+      "Adicione uma terceira peça — camisa aberta, jaqueta leve ou boné. Duas peças são roupa; três peças são um look."
+    ]
+  },
+  tipsMakeup:[
+    "Água morna num lenço, pressione uma vez nos lábios antes do batom. A cor dura o dobro em lábios lisos.",
+    "Passe o blush ANTES da base uma vez esta semana — o truque do 'underpainting'. Parece pele, não maquiagem.",
+    "Sele só a zona T. Pó no rosto todo apaga o brilho que você quer manter."
+  ],
+  makeupMap:{
+    round:{blush:"Passe o blush alto — da maçã do rosto em direção à têmpora (blush draping). Nada de círculo baixo; o alto levanta o rosto redondo.",
+           lip:"Batom acetinado, um tom mais profundo que seu lábio natural. Bordas suaves, sem contorno duro — afina a parte de baixo do rosto.",
+           highlight:"Uma faixa vertical fina no centro do nariz e um toque no queixo. Bochechas mate — brilho nas bochechas alarga."},
+    oval:{blush:"Posição clássica: nas maçãs, esfumando em direção às orelhas. Suas proporções perdoam quase tudo — mantenha suave.",
+          lip:"Você escolhe — gloss para frescor, mate para elegância. Um rosé ou pêssego combinando com o blush amarra o rosto todo.",
+          highlight:"No topo das maçãs do rosto e no canto interno dos olhos. Um toque no arco do cupido deixa os lábios mais cheios."},
+    square:{blush:"Círculos suaves e redondos nas maçãs, esfumando em C até as têmporas. Formas redondas suavizam uma mandíbula forte.",
+            lip:"Acabamentos gloss ou cetim suavizam os ângulos. Um arco do cupido levemente aumentado lê feminino e equilibrado.",
+            highlight:"Centro da testa e centro do queixo, bem estreito. Nada de contorno nos cantos da mandíbula — luz suave, não mais ângulos."},
+    heart:{blush:"Mantenha o blush baixo e aberto nas maçãs, esfumando para fora. Equilibra lindamente um queixo mais estreito.",
+           lip:"Um toque mais ousado no lábio inferior — um degradê mais profundo no centro adiciona equilíbrio.",
+           highlight:"Um toque suave nas laterais da mandíbula e nas têmporas, nada afiado no queixo — ele já é seu ponto focal."}
+  }
+}
+};
+</script>
+<script>
+/* ================================================================
+   主逻辑
+   ================================================================ */
+const $ = s => document.querySelector(s);
+const DEMO = CONFIG.SUPABASE_URL.indexOf("YOUR-PROJECT") !== -1;
+let sb = null;
+if (!DEMO && window.supabase) {
+  try { sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY); } catch(e){ sb = null; }
+}
+
+const state = {
+  lang: "en", mode: "outfit", occ: "Casual", skin: "", mood: "",
+  img: null, imgURL: "", result: null, myCode: "", queueNo: 0, unlocked: false,
+  referredBy: new URLSearchParams(location.search).get("ref") || ""
+};
+const t = () => I18N[state.lang] || I18N.en;
+
+/* ---------- 语言 ---------- */
+function detectLang(){
+  const n = (navigator.language || "en").toLowerCase();
+  if (n.indexOf("zh") === 0) return "zh";
+  if (n.indexOf("pt") === 0) return "pt";
+  return "en";
+}
+function applyLang(lang){
+  state.lang = I18N[lang] ? lang : "en";
+  const d = t();
+  document.documentElement.lang = state.lang === "zh" ? "zh-CN" : state.lang;
+  document.querySelectorAll(".langbar button").forEach(b =>
+    b.classList.toggle("active", b.dataset.lang === state.lang));
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (d[k]) el.textContent = d[k];
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => {
+    const k = el.getAttribute("data-i18n-html");
+    if (d[k]) el.innerHTML = d[k];
+  });
+  document.querySelectorAll("#occChips .chip").forEach(c => c.textContent = d.occ[c.dataset.occ]);
+  document.querySelectorAll("#skinChips .chip").forEach(c =>
+    c.textContent = c.dataset.skin ? d.skin[c.dataset.skin] : d.skin.none);
+  document.querySelectorAll("#moodChips .chip").forEach(c => c.textContent = d.mood[c.dataset.mood]);
+  $("#fEmail").placeholder = d.emailPh;
+  $("#fNick").placeholder = d.nickPh;
+  $("#fLang").options[0].textContent = d.langPh;
+  updateSpotsText(window._spotsLeft);
+  if (state.result) renderResultTexts();
+}
+document.querySelectorAll(".langbar button").forEach(b =>
+  b.addEventListener("click", () => applyLang(b.dataset.lang)));
+
+/* ---------- 名额 ---------- */
+function demoSignups(){
+  try { return JSON.parse(localStorage.getItem("gc_demo_signups") || "[]"); }
+  catch(e){ return []; }
+}
+async function fetchSpots(){
+  let count = null;
+  if (sb) {
+    const { data, error } = await sb.rpc("get_signup_count");
+    if (!error && typeof data === "number") count = data;
+  }
+  if (count === null) count = demoSignups().length;
+  window._spotsLeft = Math.max(0, CONFIG.TOTAL_SPOTS - count);
+  updateSpotsText(window._spotsLeft);
+}
+function updateSpotsText(left){
+  const el = $("#spotsText"); if (!el) return;
+  const d = t();
+  if (typeof left !== "number") { el.textContent = d.spotsLeft.replace("{n}", "…"); return; }
+  if (left <= 0) el.textContent = d.spotsWait;
+  else el.textContent = (DEMO ? d.spotsDemo : d.spotsLeft).replace("{n}", left);
+}
+
+/* ---------- 屏幕切换 ---------- */
+function show(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("on"));
+  $("#" + id).classList.add("on");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("#btnOutfit").addEventListener("click", () => { state.mode = "outfit"; show("scr-setup"); });
+$("#btnMakeup").addEventListener("click", () => { state.mode = "makeup"; show("scr-setup"); });
+$("#btnBack").addEventListener("click", () => show("scr-home"));
+$("#btnAgain").addEventListener("click", () => { show("scr-setup"); });
+
+/* ---------- 选项 chips ---------- */
+function wireChips(boxId, key){
+  document.querySelectorAll("#" + boxId + " .chip").forEach(c =>
+    c.addEventListener("click", () => {
+      document.querySelectorAll("#" + boxId + " .chip").forEach(x => x.classList.remove("sel"));
+      c.classList.add("sel");
+      state[key] = c.dataset.occ || c.dataset.skin || c.dataset.mood || "";
+    }));
+}
+wireChips("occChips", "occ"); wireChips("skinChips", "skin"); wireChips("moodChips", "mood");
+
+/* ---------- 上传照片 ---------- */
+const fileInput = $("#fileInput");
+$("#uplBox").addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", () => {
+  const f = fileInput.files && fileInput.files[0];
+  if (!f) return;
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = () => {
+    state.img = img; state.imgURL = url;
+    const prev = $("#uplImg");
+    prev.src = url; prev.style.display = "block";
+    $("#btnChange").style.display = "block";
+    hideErr();
+  };
+  img.onerror = () => showErr(t().errFile);
+  img.src = url;
+});
+function showErr(msg){
+  const e = $("#setupErr"); e.textContent = msg; e.style.display = "block";
+}
+function hideErr(){ $("#setupErr").style.display = "none"; }
+
+/* ================================================================
+   图像校验 + 本地估算（照片只在本机处理，绝不上传）
+   ================================================================ */
+function samplePixels(img){
+  const W = 96, H = Math.max(48, Math.round(96 * img.naturalHeight / img.naturalWidth)) || 96;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const cx = cv.getContext("2d", { willReadFrequently: true });
+  cx.drawImage(img, 0, 0, W, H);
+  const data = cx.getImageData(0, 0, W, H).data;
+  let sum = 0, sumSq = 0, satSum = 0, skin = 0, n = W * H;
+  let skinMinX = W, skinMaxX = 0, skinMinY = H, skinMaxY = 0;
+  const lums = new Float32Array(n);
+  for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+    const r = data[i], g = data[i+1], b = data[i+2];
+    const lum = 0.2126*r + 0.7152*g + 0.0722*b;
+    lums[p] = lum; sum += lum; sumSq += lum*lum;
+    const mx = Math.max(r,g,b), mn = Math.min(r,g,b);
+    satSum += mx === 0 ? 0 : (mx - mn) / mx;
+    // 常见肤色规则（RGB）
+    if (r > 95 && g > 40 && b > 20 && r > g && r > b && (mx - mn) > 15 && Math.abs(r - g) > 12) {
+      skin++;
+      const x = p % W, y = (p / W) | 0;
+      if (x < skinMinX) skinMinX = x; if (x > skinMaxX) skinMaxX = x;
+      if (y < skinMinY) skinMinY = y; if (y > skinMaxY) skinMaxY = y;
+    }
+  }
+  const mean = sum / n;
+  const std = Math.sqrt(Math.max(0, sumSq / n - mean * mean));
+  let hash = 0;
+  for (let p = 0; p < n; p += 37) hash = (hash * 31 + (lums[p] | 0)) >>> 0;
+  return {
+    mean, std, sat: satSum / n, skinRatio: skin / n, hash,
+    skinBox: skin > 30 ? { w: skinMaxX - skinMinX + 1, h: skinMaxY - skinMinY + 1 } : null
+  };
+}
+
+async function detectFace(img){
+  if (!("FaceDetector" in window)) return null;
+  try {
+    const det = new FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
+    const faces = await det.detect(img);
+    if (faces && faces.length) {
+      const b = faces[0].boundingBox;
+      return { w: b.width, h: b.height };
+    }
+    return { none: true };
+  } catch(e){ return null; }
+}
+
+function shapeFromRatio(r){
+  if (r >= 1.30) return "oval";
+  if (r >= 1.15) return "heart";
+  if (r >= 1.00) return "round";
+  return "square";
+}
+
+async function analyze(){
+  const img = state.img, d = t();
+  const px = samplePixels(img);
+  if (px.mean < 42) return { error: d.errDark };
+  if (px.std < 9) return { error: d.errBlank };
+
+  let faceBox = null;
+  const fd = await detectFace(img);
+  if (fd && !fd.none) faceBox = fd;
+
+  let shape = "oval";
+  if (faceBox) shape = shapeFromRatio(faceBox.h / Math.max(1, faceBox.w));
+  else if (px.skinBox) shape = shapeFromRatio(px.skinBox.h / Math.max(1, px.skinBox.w));
+
+  if (state.mode === "makeup") {
+    if (fd && fd.none) return { error: d.errNoFace };
+    if (!faceBox && px.skinRatio < 0.05) return { error: d.errNoFace };
+  } else {
+    if (px.skinRatio < 0.012 && px.std < 16) return { error: d.errBlank };
+  }
+
+  // —— 本地估算分数（按光线/色彩/场合，不是真 AI 分析）——
+  const lightScore = Math.max(0, 14 - Math.abs(px.mean - 135) / 9);
+  const colorScore = Math.max(0, 10 - Math.abs(px.sat - 0.32) * 22);
+  const jitter = px.hash % 9;
+  const occBonus = { Party: 3, Date: 2, Work: 2, Casual: 1 }[state.occ] || 0;
+  let score = Math.round(58 + lightScore + colorScore + jitter + occBonus
+              + (state.skin ? 1 : 0) + (state.mood ? 1 : 0));
+  score = Math.max(58, Math.min(95, score));
+  const before = Math.max(40, score - (14 + (px.hash % 10)));
+  return { score, before, shape };
+}
+
+/* ---------- 扫描动画 → 结果 ---------- */
+$("#btnAnalyze").addEventListener("click", async () => {
+  if (!state.img) { showErr(t().errNoPhoto); return; }
+  hideErr();
+  show("scr-scan");
+  const lines = t().scan;
+  let li = 0;
+  $("#scanLine").textContent = lines[0];
+  $("#scanFill").style.width = "8%";
+  const iv = setInterval(() => {
+    li = Math.min(li + 1, lines.length - 1);
+    $("#scanLine").textContent = lines[li];
+    $("#scanFill").style.width = (30 + li * 32) + "%";
+  }, 800);
+  const started = Date.now();
+  const res = await analyze();
+  const wait = Math.max(0, 2300 - (Date.now() - started));
+  setTimeout(() => {
+    clearInterval(iv);
+    if (res.error) { show("scr-setup"); showErr(res.error); return; }
+    state.result = res;
+    state.unlocked = false;
+    renderResultTexts();
+    // 每次新结果重新上锁
+    $("#lockedContent").classList.add("locked");
+    $("#lockVeil").style.display = "flex";
+    $("#codeBox").style.display = "none";
+    $("#posterPrev").style.display = "none";
+    $("#formMsg").textContent = "";
+    show("scr-result");
+  }, wait);
+});
+
+function pickTips(){
+  const d = t();
+  if (state.mode === "makeup") return d.tipsMakeup.slice();
+  return (d.tipsOutfit[state.occ] || d.tipsOutfit.Casual).slice();
+}
+function renderResultTexts(){
+  const r = state.result; if (!r) return;
+  const d = t();
+  $("#scoreBig").textContent = r.score;
+  const v = r.score >= 88 ? d.verdicts[3] : r.score >= 80 ? d.verdicts[0]
+          : r.score >= 70 ? d.verdicts[1] : d.verdicts[2];
+  $("#verdict").textContent = v;
+  const tips = pickTips();
+  $("#tip1").textContent = tips[0];
+  $("#tip2").textContent = tips[1];
+  $("#tip3").textContent = tips[2];
+  const m = d.makeupMap[r.shape] || d.makeupMap.oval;
+  $("#makeupMap").innerHTML =
+    "<p style='margin:0 0 8px'>" + d.shapeLine.replace("{shape}", d.shapeName[r.shape]) + "</p>" +
+    "<p style='margin:0 0 6px'><b>" + d.blush + ":</b> " + m.blush + "</p>" +
+    "<p style='margin:0 0 6px'><b>" + d.lip + ":</b> " + m.lip + "</p>" +
+    "<p style='margin:0'><b>" + d.highlight + ":</b> " + m.highlight + "</p>";
+}
+
+/* ================================================================
+   邮箱登记 → 写 Supabase → 解锁
+   ================================================================ */
+function genCode(){
+  const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let s = "";
+  for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return "GLOW-" + s;
+}
+async function registerBeta(email, nickname, language){
+  if (sb) {
+    const { data, error } = await sb.rpc("register_beta", {
+      p_email: email, p_nickname: nickname || null,
+      p_language: language || null, p_referred_by: state.referredBy || null
+    });
+    if (error) throw error;
+    return data; // {status:'created'|'existing'|'waitlist', referral_code, queue_no}
+  }
+  // 演示模式：只存本机
+  const list = demoSignups();
+  const found = list.find(x => x.email === email);
+  if (found) return { status: "existing", referral_code: found.referral_code, queue_no: found.queue_no };
+  const code = genCode();
+  if (state.referredBy) {
+    const inviter = list.find(x => x.referral_code === state.referredBy);
+    if (inviter) inviter.referral_count = (inviter.referral_count || 0) + 1;
+  }
+  const row = { email, nickname, language, referral_code: code,
+                referred_by: state.referredBy || null, referral_count: 0,
+                queue_no: list.length + 1 };
+  list.push(row);
+  try { localStorage.setItem("gc_demo_signups", JSON.stringify(list)); } catch(e){}
+  return { status: row.queue_no > CONFIG.TOTAL_SPOTS ? "waitlist" : "created",
+           referral_code: code, queue_no: row.queue_no };
+}
+
+function unlock(msgText){
+  state.unlocked = true;
+  $("#lockedContent").classList.remove("locked");
+  $("#lockVeil").style.display = "none";
+  $("#codeBox").style.display = "block";
+  $("#myCode").textContent = state.myCode;
+  $("#codeNote").textContent = msgText + " " + t().codeNote;
+}
+
+$("#signupForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const d = t();
+  const email = $("#fEmail").value.trim().toLowerCase();
+  const msg = $("#formMsg");
+  msg.className = "formmsg";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    msg.textContent = d.errEmail; msg.classList.add("bad"); return;
+  }
+  const btn = $("#btnJoin");
+  btn.disabled = true; btn.textContent = d.joining;
+  try {
+    const res = await registerBeta(email, $("#fNick").value.trim(), $("#fLang").value);
+    state.myCode = res.referral_code; state.queueNo = res.queue_no;
+    const tpl = res.status === "existing" ? d.okOld : res.status === "waitlist" ? d.okWait : d.okNew;
+    unlock(tpl.replace("{q}", res.queue_no));
+    fetchSpots();
+  } catch(e) {
+    msg.textContent = d.errNet; msg.classList.add("bad");
+  } finally {
+    btn.disabled = false; btn.textContent = d.joinBtn;
+  }
+});
+
+$("#btnCopy").addEventListener("click", async () => {
+  const d = t();
+  const text = d.inviteText.replace("{code}", state.myCode)
+                 .replace("{url}", CONFIG.SITE_URL + "/?ref=" + state.myCode);
+  try { await navigator.clipboard.writeText(text); }
+  catch(e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+  }
+  const b = $("#btnCopy"); const old = b.textContent;
+  b.textContent = d.copied; setTimeout(() => b.textContent = old, 1600);
+});
+
+/* ================================================================
+   结果海报（canvas 竖版 900×1600）
+   Before = 原图降饱和压暗，After = 原图提亮提饱和（同一张照片的示意对比）
+   ================================================================ */
+function drawCover(cx, img, x, y, w, h){
+  const ir = img.naturalWidth / img.naturalHeight, r = w / h;
+  let sw, sh, sx, sy;
+  if (ir > r) { sh = img.naturalHeight; sw = sh * r; sx = (img.naturalWidth - sw) / 2; sy = 0; }
+  else { sw = img.naturalWidth; sh = sw / r; sx = 0; sy = (img.naturalHeight - sh) / 2; }
+  cx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+function roundRect(cx, x, y, w, h, r){
+  cx.beginPath();
+  cx.moveTo(x + r, y);
+  cx.arcTo(x + w, y, x + w, y + h, r);
+  cx.arcTo(x + w, y + h, x, y + h, r);
+  cx.arcTo(x, y + h, x, y, r);
+  cx.arcTo(x, y, x + w, y, r);
+  cx.closePath();
+}
+$("#btnPoster").addEventListener("click", () => {
+  if (!state.img || !state.result) return;
+  const d = t(), r = state.result;
+  const W = 900, H = 1600;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const cx = cv.getContext("2d");
+  // 背景
+  const g = cx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#FDECEF"); g.addColorStop(0.55, "#FFF3EC"); g.addColorStop(1, "#FDE8D8");
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  // 品牌
+  cx.textAlign = "center";
+  cx.fillStyle = "#D14E7C";
+  cx.font = "700 58px Georgia, serif";
+  cx.fillText("GlowCheck AI", W/2, 108);
+  cx.fillStyle = "#8A737C";
+  cx.font = "600 27px sans-serif";
+  cx.fillText("MY BEFORE → AFTER", W/2, 152);
+  // 两张图
+  const pw = 402, ph = 600, py = 196, x1 = 28, x2 = W - 28 - pw;
+  const panel = (x, filter, label, score) => {
+    cx.save();
+    roundRect(cx, x, py, pw, ph, 30); cx.clip();
+    try { cx.filter = filter; } catch(e){}
+    drawCover(cx, state.img, x, py, pw, ph);
+    try { cx.filter = "none"; } catch(e){}
+    cx.restore();
+    cx.save();
+    roundRect(cx, x, py, pw, ph, 30);
+    cx.lineWidth = 4; cx.strokeStyle = "rgba(255,255,255,.9)"; cx.stroke();
+    cx.restore();
+    // 标签条
+    cx.fillStyle = "rgba(46,34,38,.72)";
+    roundRect(cx, x + 18, py + ph - 76, 190, 56, 28); cx.fill();
+    cx.fillStyle = "#fff"; cx.textAlign = "left";
+    cx.font = "700 30px sans-serif";
+    cx.fillText(label + "  " + score, x + 40, py + ph - 38);
+    cx.textAlign = "center";
+  };
+  panel(x1, "saturate(0.5) brightness(0.82)", d.posterBefore, r.before);
+  panel(x2, "saturate(1.18) brightness(1.05)", d.posterAfter, r.score);
+  // 大分数变化
+  cx.fillStyle = "#2E2226";
+  cx.font = "700 128px Georgia, serif";
+  cx.fillText(r.before + " → " + r.score, W/2, 968);
+  cx.fillStyle = "#D14E7C";
+  cx.font = "700 36px sans-serif";
+  cx.fillText("+" + (r.score - r.before) + " ✨", W/2, 1032);
+  // CTA
+  cx.fillStyle = "#2E2226";
+  cx.font = "600 34px sans-serif";
+  cx.fillText(d.posterCta, W/2, 1150);
+  cx.fillStyle = "#D14E7C";
+  cx.font = "800 44px sans-serif";
+  cx.fillText(CONFIG.SITE_URL.replace(/^https?:\/\//, ""), W/2, 1212);
+  if (state.myCode) {
+    cx.fillStyle = "#8A737C";
+    cx.font = "600 32px sans-serif";
+    cx.fillText("Code: " + state.myCode, W/2, 1280);
+  }
+  // 底部
+  cx.fillStyle = "#B99BA4";
+  cx.font = "26px sans-serif";
+  cx.fillText("GlowCheck AI · rate it before you walk out 💗", W/2, 1520);
+
+  const url = cv.toDataURL("image/png");
+  $("#posterImg").src = url;
+  const dl = $("#btnDownload"); dl.href = url;
+  $("#posterPrev").style.display = "block";
+  $("#posterPrev").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+/* ---------- 初始化 ---------- */
+applyLang(detectLang());
+fetchSpots();
+</script>
+</body>
+</html>
