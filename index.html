@@ -231,6 +231,22 @@
   .balab{position:absolute;left:8px;bottom:8px;background:rgba(34,28,23,.8);color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 10px;}
   .balab.alt{background:var(--teal-deep);}
   .banote{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px;}
+  /* ---------- v7: hair style switcher, single disclaimer, unlock bar ---------- */
+  .btn.small{padding:11px 16px;font-size:14px;}
+  .htabs{display:flex;gap:8px;margin:2px 0 12px;}
+  .htab{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 6px;cursor:pointer;text-align:center;line-height:1.35;font:inherit;color:var(--ink);}
+  .htab .htn{display:block;font-size:11px;font-weight:800;letter-spacing:.5px;color:var(--muted);text-transform:uppercase;}
+  .htab .hts{display:block;font-size:14px;font-weight:800;margin-top:2px;}
+  .htab .htr{display:block;font-size:11.5px;color:var(--teal-deep);margin-top:1px;}
+  .htab.on{border-color:var(--teal);background:#F2F8F7;box-shadow:0 0 0 1px var(--teal) inset;}
+  .stylecard .seg{margin-top:13px;}
+  .stylecard .segh{font-size:12px;font-weight:800;letter-spacing:.6px;color:var(--teal-deep);text-transform:uppercase;margin-bottom:6px;}
+  .hsdisc{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px;}
+  .unlockbar{margin-top:12px;border:1.5px dashed var(--gold);background:#FFFCF4;border-radius:14px;padding:13px 15px;text-align:center;}
+  .unlockbar p{font-size:14px;line-height:1.55;margin:0 0 10px;}
+  .joinsect .lt{font-size:18px;font-weight:800;text-align:center;}
+  .joinsect .ls{font-size:13.5px;color:var(--muted);text-align:center;line-height:1.55;margin:6px 0 14px;}
+  .joinsect form.signup{margin:0 auto;}
   /* ---------- v6: hero demo, portrait guide, collapsibles ---------- */
   .heroba{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px;}
   .herotag{text-align:center;font-size:12px;color:var(--muted);margin:4px 0 2px;letter-spacing:.3px;}
@@ -590,48 +606,38 @@
 
       <div class="hsect">
         <div class="hh" data-i18n="hsRecTag">2 · Styles picked for you</div>
-        <div id="hsStylesFree"></div>
-        <div class="lockwrap" id="hsLockWrap">
-          <div class="locked" id="hsLockedStyles" aria-hidden="true"></div>
-          <div class="lockveil mini" id="hsVeil1">
+        <div class="htabs" id="hsTabs" role="tablist"></div>
+        <div class="lockwrap" id="hsCardWrap" style="margin-top:0">
+          <div id="hsStyleCard"></div>
+          <div class="lockveil mini" id="hsVeil1" style="display:none">
             <div class="lt" data-i18n="hairLockTitle">The full plan is in the free beta 🔒</div>
             <div class="ls" data-i18n="hairLockSub">Join the free beta to unlock every style, the avoid-list, salon card and daily care.</div>
+            <button type="button" class="btn teal small btnHsJoin" data-i18n="unlockBtn">Save my spot</button>
           </div>
+        </div>
+        <p class="hsdisc" data-i18n="baNote">AI preview drawn from your own photo — a guide to show your stylist, not a promise. The real result in the mirror may vary.</p>
+        <div class="unlockbar" id="hsUnlockBar" hidden>
+          <p id="hsUnlockText"></p>
+          <button type="button" class="btn teal small btnHsJoin" data-i18n="unlockBtn">Save my spot</button>
         </div>
       </div>
 
-      <div class="lockwrap" id="hsLockWrap2" style="margin-top:0">
-        <div class="locked" id="hsLockedRest" aria-hidden="true">
-          <div class="hsect">
-            <div class="hh" data-i18n="hsAvoidTag">3 · Avoid these</div>
-            <div id="hsAvoid"></div>
-          </div>
-          <div class="hsect">
-            <div class="hh" data-i18n="hsTalkTag">4 · Show this to your stylist</div>
-            <div class="talkcard" id="hsTalk"></div>
-          </div>
-          <div class="hsect">
-            <div class="hh" data-i18n="hsCareTag">5 · Daily care</div>
-            <div id="hsCare"></div>
-          </div>
-        </div>
-        <div class="lockveil" id="hsVeil2">
-          <div class="lt" data-i18n="hairLockTitle">The full plan is in the free beta 🔒</div>
-          <div class="ls" data-i18n="hairLockSub">Join the free beta to unlock every style, the avoid-list, salon card and daily care.</div>
-          <form class="signup" id="hairSignupForm" novalidate>
-            <input type="email" id="hEmail" autocomplete="email" required>
-            <input type="text" id="hNick" autocomplete="nickname">
-            <select id="hLang">
-              <option value="">Language (optional)</option>
-              <option value="en">English</option>
-              <option value="pt">Português</option>
-              <option value="zh">中文</option>
-            </select>
-            <button class="btn teal" id="btnHairJoin" type="submit" data-i18n="joinBtn">Unlock My Full Report</button>
-            <div class="formmsg" id="hairFormMsg"></div>
-            <div class="formnote" data-i18n="formNote">Free during beta. No spam — just your report and your beta invite.</div>
-          </form>
-        </div>
+      <div class="hsect joinsect" id="hsJoin">
+        <div class="lt" data-i18n="hairLockTitle">The full plan is in the free beta 🔒</div>
+        <div class="ls" data-i18n="hairLockSub">Join the free beta to unlock every style, the avoid-list, salon card and daily care.</div>
+        <form class="signup" id="hairSignupForm" novalidate>
+          <input type="email" id="hEmail" autocomplete="email" required>
+          <input type="text" id="hNick" autocomplete="nickname">
+          <select id="hLang">
+            <option value="">Language (optional)</option>
+            <option value="en">English</option>
+            <option value="pt">Português</option>
+            <option value="zh">中文</option>
+          </select>
+          <button class="btn teal" id="btnHairJoin" type="submit" data-i18n="joinBtn">Unlock My Full Report</button>
+          <div class="formmsg" id="hairFormMsg"></div>
+          <div class="formnote" data-i18n="formNote">Free during beta. No spam — just your report and your beta invite.</div>
+        </form>
       </div>
 
       <div class="codebox" id="hairCodeBox">
@@ -777,7 +783,11 @@ en:{
   shapeAuto:"Auto",
   hairGo:"Plan My Hair",
   hsObsTag:"1 · Face & hair reading", hsRecTag:"2 · Styles picked for you",
-  hsAvoidTag:"3 · Avoid these", hsTalkTag:"4 · Show this to your stylist", hsCareTag:"5 · Daily care",
+  segAvoid:"Avoid these", segTalk:"Show this to your stylist", segCare:"Daily care",
+  hairTabN:"Option {n}",
+  hairRoles:{classic:"Safe classic", bold:"Biggest change", easy:"Easy everyday"},
+  unlockText:"The other 2 styles, plus the full outfit & makeup breakdown, are in the full version — save your free beta spot ({n} spots left).",
+  unlockBtn:"Save my spot",
   hsObsShapeAuto:"Face shape reads as {shape} (estimated from your photo's face outline).",
   hsObsShapeUser:"Face shape: {shape} (set by you — we trust your mirror over our estimate).",
   hsObsShapeNone:"We couldn't outline a face in this photo, so the plan uses {shape} as a starting point — correct it above if your mirror disagrees.",
@@ -807,16 +817,16 @@ en:{
   consentBody:"The check above runs on your phone and sends nothing. Visual previews are different: to draw a new hairstyle, outfit fix or makeup look on your photo, the photo is sent to {provider}, which processes it once to create the preview. CutCue does not store your photo, and the preview exists only on this screen. Don't tick the box and nothing is ever sent — the full written plan still works.",
   consentCheck:"I agree — send my photo to create my previews.",
   consentLocal:"No tick, nothing is sent. The written plan always works.",
-  consentNoProvider:"no AI provider is connected yet",
-  consentProviderEdge:"the CutCue preview service",
-  consentProviderHF:"Hugging Face ({model})",
+  consentNoProvider:"CutCue's preview studio (not switched on yet)",
+  consentProviderEdge:"CutCue's preview studio",
+  consentProviderHF:"CutCue's preview studio",
   genTag:"See it on your photo",
   genSub:"AI previews drawn on your own photo — needs the consent tick above.",
   genOutfitBtn:"Preview fix #1 on my photo",
   genMakeupBtn:"Preview the makeup map on my photo",
   previewBtn:"Preview on my photo",
   genWorking:"Creating your preview… this can take a little while.",
-  genOff:"Visual preview isn't connected yet — no image was generated. Your full plan is right here on this page; previews switch on when an AI provider is connected in the settings.",
+  genOff:"Previews aren't switched on yet, so no image was made. Your full written plan is right here — and once previews go live, this button will draw the look on your own photo.",
   genNeedConsent:"First tick the consent box above — your photo only leaves this phone with your permission.",
   genError:"The preview service didn't come back with an image. Nothing was charged or stored — your written plan still stands; try again later.",
   genUsed:"Previews created this session: {n}",
@@ -828,7 +838,7 @@ en:{
   weightsTag:"How the score is built",
   baBefore:"Before — your photo",
   baAfter:"After — AI preview",
-  baNote:"AI preview, drawn from your photo by the connected provider — guidance only. Your stylist's or mirror's real result may vary.",
+  baNote:"AI preview drawn from your own photo — a guide to show your stylist, not a promise. The real result in the mirror may vary.",
   foot:"CutCue · Scores are friendly estimates read from your photo's light, color and proportions — you are the final judge. 💗",
   shapeName:{round:"round",oval:"oval",square:"square",heart:"heart-shaped"},
   toneName:{warm:"warm",cool:"cool",neutral:"neutral"},
@@ -892,67 +902,67 @@ en:{
   hairStyles:{
     round:{
       short:[
-        {name:"Textured pixie, longer on top",why:"Height on top lengthens a round face and breaks the circle; tapered sides keep cheeks from looking wider.",diff:2},
-        {name:"Asymmetric side-swept crop",why:"The diagonal line cuts across the roundness and gives the eye a direction that isn't circular.",diff:2}
+        {name:"Textured pixie, longer on top",short:"Pixie with height",why:"Height on top lengthens a round face and breaks the circle; tapered sides keep cheeks from looking wider.",diff:2},
+        {name:"Asymmetric side-swept crop",short:"Side-swept crop",why:"The diagonal line cuts across the roundness and gives the eye a direction that isn't circular.",diff:2}
       ],
       medium:[
-        {name:"Long layers + deep side part",why:"Length past the chin plus a side part slims the face and adds the vertical line a round face loves.",diff:2},
-        {name:"Shoulder lob with angled face frame",why:"The angled front pieces draw two slim lines down the cheeks instead of framing them wide.",diff:1}
+        {name:"Long layers + deep side part",short:"Layered side part",why:"Length past the chin plus a side part slims the face and adds the vertical line a round face loves.",diff:2},
+        {name:"Shoulder lob with angled face frame",short:"Angled lob",why:"The angled front pieces draw two slim lines down the cheeks instead of framing them wide.",diff:1}
       ],
       long:[
-        {name:"Long loose waves, face-framing layers",why:"Vertical length and soft waves pull the eye down instead of out, so the face reads longer.",diff:2},
-        {name:"Sleek long layers, deep side sweep",why:"A deep side sweep breaks the symmetry that makes round faces read wider.",diff:1}
+        {name:"Long loose waves, face-framing layers",short:"Loose long waves",why:"Vertical length and soft waves pull the eye down instead of out, so the face reads longer.",diff:2},
+        {name:"Sleek long layers, deep side sweep",short:"Sleek side sweep",why:"A deep side sweep breaks the symmetry that makes round faces read wider.",diff:1}
       ]
     },
     oval:{
       short:[
-        {name:"Classic bob, clean line",why:"Balanced proportions carry almost any short cut — a bob shows them off instead of hiding them.",diff:1},
-        {name:"Soft pixie with wispy edges",why:"Your symmetry lets a pixie read chic, not severe; wispy edges keep it feminine.",diff:2}
+        {name:"Classic bob, clean line",short:"Classic bob",why:"Balanced proportions carry almost any short cut — a bob shows them off instead of hiding them.",diff:1},
+        {name:"Soft pixie with wispy edges",short:"Soft pixie",why:"Your symmetry lets a pixie read chic, not severe; wispy edges keep it feminine.",diff:2}
       ],
       medium:[
-        {name:"Collarbone lob with soft layers",why:"The most versatile length for an oval face; soft layers keep it light and modern.",diff:1},
-        {name:"Layered midi shag, curtain fringe",why:"Movement around balanced features adds personality without needing correction.",diff:2}
+        {name:"Collarbone lob with soft layers",short:"Collarbone lob",why:"The most versatile length for an oval face; soft layers keep it light and modern.",diff:1},
+        {name:"Layered midi shag, curtain fringe",short:"Midi shag",why:"Movement around balanced features adds personality without needing correction.",diff:2}
       ],
       long:[
-        {name:"Long layers + curtain bangs",why:"Curtain bangs add interest without hiding balanced features; layers stop the length dragging the face down.",diff:2},
-        {name:"Old-Hollywood waves, side part",why:"Glamour waves suit oval symmetry — the shape does the work, the waves do the shine.",diff:3}
+        {name:"Long layers + curtain bangs",short:"Curtain-bang layers",why:"Curtain bangs add interest without hiding balanced features; layers stop the length dragging the face down.",diff:2},
+        {name:"Old-Hollywood waves, side part",short:"Hollywood waves",why:"Glamour waves suit oval symmetry — the shape does the work, the waves do the shine.",diff:3}
       ]
     },
     square:{
       short:[
-        {name:"Soft layered pixie",why:"Softness and texture take the edge off a strong jaw instead of echoing it.",diff:2},
-        {name:"Wavy crop, nothing blunt",why:"Broken, wavy edges refuse to add another straight line to an angular face.",diff:2}
+        {name:"Soft layered pixie",short:"Layered pixie",why:"Softness and texture take the edge off a strong jaw instead of echoing it.",diff:2},
+        {name:"Wavy crop, nothing blunt",short:"Wavy crop",why:"Broken, wavy edges refuse to add another straight line to an angular face.",diff:2}
       ],
       medium:[
-        {name:"Wavy lob + side-swept fringe",why:"Waves and a diagonal fringe melt the jawline — movement is your best softener.",diff:2},
-        {name:"Layered midi, waves from the cheekbones",why:"Volume that starts at the cheekbones bends the eye away from the jaw's corners.",diff:2}
+        {name:"Wavy lob + side-swept fringe",short:"Wavy lob",why:"Waves and a diagonal fringe melt the jawline — movement is your best softener.",diff:2},
+        {name:"Layered midi, waves from the cheekbones",short:"Cheekbone waves",why:"Volume that starts at the cheekbones bends the eye away from the jaw's corners.",diff:2}
       ],
       long:[
-        {name:"Long soft waves, layers from the cheekbones",why:"Movement around the jaw dissolves squareness; length keeps it elegant, not severe.",diff:2},
-        {name:"Side-parted long layers",why:"The side part's diagonal is the simplest way to interrupt a strong horizontal jawline.",diff:1}
+        {name:"Long soft waves, layers from the cheekbones",short:"Soft long waves",why:"Movement around the jaw dissolves squareness; length keeps it elegant, not severe.",diff:2},
+        {name:"Side-parted long layers",short:"Side-part layers",why:"The side part's diagonal is the simplest way to interrupt a strong horizontal jawline.",diff:1}
       ]
     },
     heart:{
       short:[
-        {name:"Chin-length bob + side-swept bangs",why:"Fullness at the jaw balances a narrower chin, and the fringe softens a wider forehead.",diff:1},
-        {name:"Textured crop, full at jaw level",why:"Weight low on the head fills in where a heart face is narrowest.",diff:2}
+        {name:"Chin-length bob + side-swept bangs",short:"Chin-length bob",why:"Fullness at the jaw balances a narrower chin, and the fringe softens a wider forehead.",diff:1},
+        {name:"Textured crop, full at jaw level",short:"Jaw-full crop",why:"Weight low on the head fills in where a heart face is narrowest.",diff:2}
       ],
       medium:[
-        {name:"Shoulder length, fullness through the ends",why:"Weight near the shoulders balances the forehead-to-chin taper of a heart face.",diff:1},
-        {name:"Low-layer midi waves",why:"Waves that bloom below the chin add width exactly where you need it.",diff:2}
+        {name:"Shoulder length, fullness through the ends",short:"Full-end midi",why:"Weight near the shoulders balances the forehead-to-chin taper of a heart face.",diff:1},
+        {name:"Low-layer midi waves",short:"Low-layer waves",why:"Waves that bloom below the chin add width exactly where you need it.",diff:2}
       ],
       long:[
-        {name:"Long waves + curtain bangs, low layers",why:"Curtain bangs soften the forehead while waves add width where the chin is narrow.",diff:2},
-        {name:"Long side sweep, layers from the shoulders",why:"Keeping the top calm and the ends full keeps a heart face in proportion.",diff:1}
+        {name:"Long waves + curtain bangs, low layers",short:"Curtain waves",why:"Curtain bangs soften the forehead while waves add width where the chin is narrow.",diff:2},
+        {name:"Long side sweep, layers from the shoulders",short:"Long side sweep",why:"Keeping the top calm and the ends full keeps a heart face in proportion.",diff:1}
       ]
     }
   },
   hairTexStyle:{
-    straight:{name:"Bonus for straight hair: glass-straight centre part",why:"Pin-straight hair shows a clean cut best — a sharp centre line reads expensive, as long as the ends are blunt and healthy.",diff:1},
-    wavy:{name:"Bonus for wavy hair: airy beach layers",why:"Your natural wave does the styling — layers just remove the triangle shape so the wave falls loose, not wide.",diff:1},
-    curly:{name:"Bonus for curly hair: shaped curl cut, cut dry",why:"Curls must be cut in their natural state; a dry curl-by-curl shape keeps the silhouette round where you want it.",diff:2},
-    fine:{name:"Bonus for fine hair: feathered volume cut",why:"Short feathered layers fake thickness; long one-length fine hair just hangs thinner.",diff:2},
-    coarse:{name:"Bonus for coarse hair: weighted long layers",why:"Length is your friend — weight keeps coarse strands lying down instead of puffing out.",diff:1}
+    straight:{name:"Bonus for straight hair: glass-straight centre part",short:"Glass centre part",why:"Pin-straight hair shows a clean cut best — a sharp centre line reads expensive, as long as the ends are blunt and healthy.",diff:1},
+    wavy:{name:"Bonus for wavy hair: airy beach layers",short:"Beach layers",why:"Your natural wave does the styling — layers just remove the triangle shape so the wave falls loose, not wide.",diff:1},
+    curly:{name:"Bonus for curly hair: shaped curl cut, cut dry",short:"Shaped curls",why:"Curls must be cut in their natural state; a dry curl-by-curl shape keeps the silhouette round where you want it.",diff:2},
+    fine:{name:"Bonus for fine hair: feathered volume cut",short:"Feathered volume",why:"Short feathered layers fake thickness; long one-length fine hair just hangs thinner.",diff:2},
+    coarse:{name:"Bonus for coarse hair: weighted long layers",short:"Weighted layers",why:"Length is your friend — weight keeps coarse strands lying down instead of puffing out.",diff:1}
   },
   hairAvoid:{
     round:{
@@ -1091,7 +1101,11 @@ zh:{
   shapeAuto:"自动",
   hairGo:"规划我的发型",
   hsObsTag:"1 · 脸型与发况观察", hsRecTag:"2 · 为你推荐的发型",
-  hsAvoidTag:"3 · 避坑指南", hsTalkTag:"4 · 拿给理发师看的话术卡", hsCareTag:"5 · 日常打理小贴士",
+  segAvoid:"避坑指南", segTalk:"拿给理发师看的话术卡", segCare:"日常打理小贴士",
+  hairTabN:"款式 {n}",
+  hairRoles:{classic:"稳妥经典", bold:"变化最大", easy:"省心好打理"},
+  unlockText:"另外 2 款发型，加上穿搭、妆容全套拆解，都在完整版里——留个邮箱抢免费内测名额（还剩 {n} 个）。",
+  unlockBtn:"抢我的名额",
   hsObsShapeAuto:"你的脸型偏{shape}（按照片里的人脸轮廓估算）。",
   hsObsShapeUser:"脸型：{shape}（你自己定的——你的镜子比我们的估算靠谱）。",
   hsObsShapeNone:"这张照片里没能勾勒出人脸轮廓，方案先按{shape}做起点——镜子告诉你不对，就在上面改过来。",
@@ -1121,16 +1135,16 @@ zh:{
   consentBody:"上面的检测在你手机本地完成，什么都不发。效果预览不一样：要把新发型、新调整、新妆容画到你的照片上，照片需要发给 {provider} 处理一次来生成预览。CutCue 不保存你的照片，预览只出现在这个屏幕上。不勾选，照片永远不发——完整的文字方案照样能用。",
   consentCheck:"我同意——发送我的照片，生成效果预览。",
   consentLocal:"不勾选，什么都不发。文字方案照样能用。",
-  consentNoProvider:"目前还没有接入 AI 服务商",
-  consentProviderEdge:"CutCue 预览服务",
-  consentProviderHF:"Hugging Face（{model}）",
+  consentNoProvider:"CutCue 的预览工作室（还没开通）",
+  consentProviderEdge:"CutCue 的预览工作室",
+  consentProviderHF:"CutCue 的预览工作室",
   genTag:"在你的照片上看效果",
   genSub:"把方案画到你的照片上（可选）——需要先勾选上面的同意框。",
   genOutfitBtn:"在我的照片上预览第 1 条调整",
   genMakeupBtn:"在我的照片上预览妆容落点",
   previewBtn:"在我的照片上预览",
   genWorking:"正在生成预览…可能要等一小会儿。",
-  genOff:"效果预览还没接通——没有生成任何图片。你的完整方案就在这一页里；等设置里接上 AI 服务商，预览就会打开。",
+  genOff:"预览还没开通，所以没有生成图片。你的完整文字方案就在这一页；等预览开通，这个按钮就能把效果直接画到你自己的照片上。",
   genNeedConsent:"先勾选上面的同意框——没有你的允许，照片不会离开这部手机。",
   genError:"预览服务没有返回图片。没有扣费、没有存图——你的文字方案照样成立，晚点再试。",
   genUsed:"本次已生成预览：{n} 次",
@@ -1142,7 +1156,7 @@ zh:{
   weightsTag:"分数怎么算的",
   baBefore:"之前——你的照片",
   baAfter:"之后——AI 预览",
-  baNote:"AI 预览：由接入的服务商按你的照片生成，仅供参考。理发师手里和镜子里的真实效果可能不同。",
+  baNote:"AI 预览，按你自己的照片生成——拿给理发师参考正好，不是效果保证；镜子里的真实效果可能略有不同。",
   foot:"CutCue · 分数是按照片的光线、色彩和比例读出来的友好估算——最后拍板的永远是你自己。💗",
   shapeName:{round:"圆脸",oval:"鹅蛋脸",square:"方脸",heart:"心形脸"},
   toneName:{warm:"暖调",cool:"冷调",neutral:"中性调"},
@@ -1203,67 +1217,67 @@ zh:{
   hairStyles:{
     round:{
       short:[
-        {name:"顶部蓬松的纹理精灵短发",why:"顶部有高度能拉长圆脸、打破圆感；两侧收紧，脸颊不会显更宽。",diff:2},
-        {name:"不对称斜分短发",why:"一条斜线横过脸，打破圆形的走向，视线有了方向就不显得圆。",diff:2}
+        {name:"顶部蓬松的纹理精灵短发",short:"高顶精灵短发",why:"顶部有高度能拉长圆脸、打破圆感；两侧收紧，脸颊不会显更宽。",diff:2},
+        {name:"不对称斜分短发",short:"斜分不对称短发",why:"一条斜线横过脸，打破圆形的走向，视线有了方向就不显得圆。",diff:2}
       ],
       medium:[
-        {name:"过下巴的长层次 + 大偏分",why:"长度过下巴再加上偏分，能显瘦又给圆脸最需要的竖线条。",diff:2},
-        {name:"齐肩 lob + 斜切脸周",why:"脸周两条斜线顺着脸颊往下收，而不是把脸横向框住。",diff:1}
+        {name:"过下巴的长层次 + 大偏分",short:"过下巴长层次",why:"长度过下巴再加上偏分，能显瘦又给圆脸最需要的竖线条。",diff:2},
+        {name:"齐肩 lob + 斜切脸周",short:"斜切脸周 lob",why:"脸周两条斜线顺着脸颊往下收，而不是把脸横向框住。",diff:1}
       ],
       long:[
-        {name:"长款 loose 波浪 + 脸周层次",why:"竖向长度和柔和波浪把视线往下拉、不往两边扩，脸看起来更长。",diff:2},
-        {name:"顺滑长层次 + 大侧分",why:"大侧分打破对称——圆脸显宽，一半是因为太对称。",diff:1}
+        {name:"长款 loose 波浪 + 脸周层次",short:"长波浪层次",why:"竖向长度和柔和波浪把视线往下拉、不往两边扩，脸看起来更长。",diff:2},
+        {name:"顺滑长层次 + 大侧分",short:"顺滑大侧分",why:"大侧分打破对称——圆脸显宽，一半是因为太对称。",diff:1}
       ]
     },
     oval:{
       short:[
-        {name:"经典波波头，线条干净",why:"比例均衡，短发几乎随便挑——波波头是把你的好比例秀出来，不是藏起来。",diff:1},
-        {name:"柔和精灵短发，边缘轻盈",why:"你的对称感让精灵头显得利落不严厉；边缘轻盈保持女人味。",diff:2}
+        {name:"经典波波头，线条干净",short:"经典波波头",why:"比例均衡，短发几乎随便挑——波波头是把你的好比例秀出来，不是藏起来。",diff:1},
+        {name:"柔和精灵短发，边缘轻盈",short:"柔和精灵短发",why:"你的对称感让精灵头显得利落不严厉；边缘轻盈保持女人味。",diff:2}
       ],
       medium:[
-        {name:"锁骨 lob + 柔和层次",why:"鹅蛋脸最百搭的长度；柔和层次让它轻盈又时髦。",diff:1},
-        {name:"层次中长发 + 八字刘海",why:"均衡的脸上加点动感就是加分，不需要靠发型修正什么。",diff:2}
+        {name:"锁骨 lob + 柔和层次",short:"利落锁骨发",why:"鹅蛋脸最百搭的长度；柔和层次让它轻盈又时髦。",diff:1},
+        {name:"层次中长发 + 八字刘海",short:"八字刘海中长发",why:"均衡的脸上加点动感就是加分，不需要靠发型修正什么。",diff:2}
       ],
       long:[
-        {name:"长层次 + 八字刘海",why:"八字刘海给均衡的脸加亮点；层次防止长度把脸往下拖。",diff:2},
-        {name:"复古大波浪 + 侧分",why:"华丽波浪最配鹅蛋脸的对称——脸型出力，波浪出光泽。",diff:3}
+        {name:"长层次 + 八字刘海",short:"八字刘海长层次",why:"八字刘海给均衡的脸加亮点；层次防止长度把脸往下拖。",diff:2},
+        {name:"复古大波浪 + 侧分",short:"复古大波浪",why:"华丽波浪最配鹅蛋脸的对称——脸型出力，波浪出光泽。",diff:3}
       ]
     },
     square:{
       short:[
-        {name:"柔和层次精灵头",why:"柔软和纹理能卸掉强下颌的锐气，而不是跟着它硬碰硬。",diff:2},
-        {name:"微卷短发，拒绝 blunt 线条",why:"碎一点、卷一点的边缘，不会给方脸再添一条直线。",diff:2}
+        {name:"柔和层次精灵头",short:"柔和层次精灵头",why:"柔软和纹理能卸掉强下颌的锐气，而不是跟着它硬碰硬。",diff:2},
+        {name:"微卷短发，拒绝 blunt 线条",short:"微卷短发",why:"碎一点、卷一点的边缘，不会给方脸再添一条直线。",diff:2}
       ],
       medium:[
-        {name:"波浪 lob + 斜刘海",why:"波浪和斜线条最能融化下颌线——动感就是你的柔焦。",diff:2},
-        {name:"层次中长发，波浪从颧骨开始",why:"量感从颧骨开始，能把视线从下颌的棱角上引开。",diff:2}
+        {name:"波浪 lob + 斜刘海",short:"波浪 lob",why:"波浪和斜线条最能融化下颌线——动感就是你的柔焦。",diff:2},
+        {name:"层次中长发，波浪从颧骨开始",short:"颧骨起波浪",why:"量感从颧骨开始，能把视线从下颌的棱角上引开。",diff:2}
       ],
       long:[
-        {name:"长款柔波浪，层次从颧骨开始",why:"下颌周围有动感就能化掉方感；长度保住优雅，不显严厉。",diff:2},
-        {name:"侧分长层次",why:"侧分的斜线，是打断下颌横线最简单的一招。",diff:1}
+        {name:"长款柔波浪，层次从颧骨开始",short:"长款柔波浪",why:"下颌周围有动感就能化掉方感；长度保住优雅，不显严厉。",diff:2},
+        {name:"侧分长层次",short:"侧分长层次",why:"侧分的斜线，是打断下颌横线最简单的一招。",diff:1}
       ]
     },
     heart:{
       short:[
-        {name:"齐下巴波波头 + 斜刘海",why:"下颌处有量感能平衡偏窄的下巴，斜刘海柔化偏宽的额头。",diff:1},
-        {name:"纹理短发，下颌处留量感",why:"重量放在头部低处，正好补在心形脸最窄的地方。",diff:2}
+        {name:"齐下巴波波头 + 斜刘海",short:"齐下巴波波头",why:"下颌处有量感能平衡偏窄的下巴，斜刘海柔化偏宽的额头。",diff:1},
+        {name:"纹理短发，下颌处留量感",short:"下颌量感短发",why:"重量放在头部低处，正好补在心形脸最窄的地方。",diff:2}
       ],
       medium:[
-        {name:"齐肩长度，发尾有量感",why:"肩膀附近的重量正好平衡心形脸额头到下巴的收窄。",diff:1},
-        {name:"低位层次中长波浪",why:"波浪在下巴以下才打开，把宽度加在你需要的地方。",diff:2}
+        {name:"齐肩长度，发尾有量感",short:"齐肩量感发",why:"肩膀附近的重量正好平衡心形脸额头到下巴的收窄。",diff:1},
+        {name:"低位层次中长波浪",short:"低位层次波浪",why:"波浪在下巴以下才打开，把宽度加在你需要的地方。",diff:2}
       ],
       long:[
-        {name:"长波浪 + 八字刘海，低位层次",why:"八字刘海柔化额头，波浪在下巴偏窄处补宽度。",diff:2},
-        {name:"长款侧分，层次从肩膀开始",why:"头顶保持安静、发尾有量，心形脸的比例就稳了。",diff:1}
+        {name:"长波浪 + 八字刘海，低位层次",short:"八字刘海长波浪",why:"八字刘海柔化额头，波浪在下巴偏窄处补宽度。",diff:2},
+        {name:"长款侧分，层次从肩膀开始",short:"长款侧分",why:"头顶保持安静、发尾有量，心形脸的比例就稳了。",diff:1}
       ]
     }
   },
   hairTexStyle:{
-    straight:{name:"直发加选：顺滑中分",why:"直发最能秀出剪功——一条干净的中分线看着就贵，前提是发尾整齐健康。",diff:1},
-    wavy:{name:"微卷加选：空气感海滩层次",why:"你的自然卷度自带造型——层次只需要去掉三角形轮廓，让卷落得松、不往两边扩。",diff:1},
-    curly:{name:"卷发加选：干剪定型卷发",why:"卷发必须按自然状态剪；干发逐缕修形，轮廓该圆的地方圆。",diff:2},
-    fine:{name:"细软加选：羽毛感蓬松剪",why:"短的羽毛层次能造出蓬松假象；细软发留长一刀切只会越看越薄。",diff:2},
-    coarse:{name:"粗硬加选：有重量的长层次",why:"长度是你的朋友——重量能让粗硬发丝躺下来，而不是炸出去。",diff:1}
+    straight:{name:"直发加选：顺滑中分",short:"顺滑中分",why:"直发最能秀出剪功——一条干净的中分线看着就贵，前提是发尾整齐健康。",diff:1},
+    wavy:{name:"微卷加选：空气感海滩层次",short:"海滩层次",why:"你的自然卷度自带造型——层次只需要去掉三角形轮廓，让卷落得松、不往两边扩。",diff:1},
+    curly:{name:"卷发加选：干剪定型卷发",short:"干剪定型卷",why:"卷发必须按自然状态剪；干发逐缕修形，轮廓该圆的地方圆。",diff:2},
+    fine:{name:"细软加选：羽毛感蓬松剪",short:"羽毛蓬松剪",why:"短的羽毛层次能造出蓬松假象；细软发留长一刀切只会越看越薄。",diff:2},
+    coarse:{name:"粗硬加选：有重量的长层次",short:"重量感长层次",why:"长度是你的朋友——重量能让粗硬发丝躺下来，而不是炸出去。",diff:1}
   },
   hairAvoid:{
     round:{
@@ -1402,7 +1416,11 @@ pt:{
   shapeAuto:"Automático",
   hairGo:"Planejar Meu Cabelo",
   hsObsTag:"1 · Leitura do rosto e do cabelo", hsRecTag:"2 · Estilos escolhidos para você",
-  hsAvoidTag:"3 · Evite estes", hsTalkTag:"4 · Mostre isto ao seu cabeleireiro", hsCareTag:"5 · Cuidados diários",
+  segAvoid:"Evite estes", segTalk:"Mostre isto ao seu cabeleireiro", segCare:"Cuidados diários",
+  hairTabN:"Opção {n}",
+  hairRoles:{classic:"Clássico seguro", bold:"Maior mudança", easy:"Fácil no dia a dia"},
+  unlockText:"Os outros 2 estilos, mais o plano completo de roupa e maquiagem, estão na versão completa — garanta sua vaga grátis no beta (restam {n}).",
+  unlockBtn:"Garantir minha vaga",
   hsObsShapeAuto:"Seu rosto é {shape} (estimado pelo contorno do rosto na foto).",
   hsObsShapeUser:"Formato do rosto: {shape} (definido por você — confiamos no seu espelho mais do que na nossa estimativa).",
   hsObsShapeNone:"Não conseguimos contornar um rosto nesta foto, então o plano usa {shape} como ponto de partida — corrija acima se o seu espelho discordar.",
@@ -1432,16 +1450,16 @@ pt:{
   consentBody:"A análise acima roda no seu celular e não envia nada. As prévias visuais são diferentes: para desenhar um novo penteado, ajuste ou maquiagem na sua foto, a foto é enviada para {provider}, que a processa uma vez para criar a prévia. A CutCue não salva a sua foto, e a prévia só existe nesta tela. Sem marcar a caixa, nada é enviado — o plano completo em texto continua funcionando.",
   consentCheck:"Concordo — enviar minha foto para criar minhas prévias.",
   consentLocal:"Sem marcar, nada é enviado. O plano em texto sempre funciona.",
-  consentNoProvider:"nenhum provedor de IA conectado ainda",
-  consentProviderEdge:"o serviço de prévia da CutCue",
-  consentProviderHF:"Hugging Face ({model})",
+  consentNoProvider:"o estúdio de prévias da CutCue (ainda não ativado)",
+  consentProviderEdge:"o estúdio de prévias da CutCue",
+  consentProviderHF:"o estúdio de prévias da CutCue",
   genTag:"Veja na sua foto",
   genSub:"Prévias com IA desenhadas na sua foto — precisa marcar o consentimento acima.",
   genOutfitBtn:"Pré-visualizar o ajuste nº 1 na minha foto",
   genMakeupBtn:"Pré-visualizar o mapa de maquiagem na minha foto",
   previewBtn:"Pré-visualizar na minha foto",
   genWorking:"Criando sua prévia… pode demorar um pouquinho.",
-  genOff:"A prévia visual ainda não está conectada — nenhuma imagem foi gerada. Seu plano completo está nesta página; as prévias ligam quando um provedor de IA for conectado nas configurações.",
+  genOff:"As prévias ainda não foram ativadas, então nenhuma imagem foi criada. Seu plano completo em texto está nesta página — quando elas entrarem no ar, este botão desenha o visual na sua própria foto.",
   genNeedConsent:"Primeiro marque a caixa de consentimento acima — sua foto só sai deste celular com a sua permissão.",
   genError:"O serviço de prévia não devolveu uma imagem. Nada foi cobrado nem salvo — seu plano em texto continua valendo; tente mais tarde.",
   genUsed:"Prévias criadas nesta sessão: {n}",
@@ -1453,7 +1471,7 @@ pt:{
   weightsTag:"Como a nota é calculada",
   baBefore:"Antes — sua foto",
   baAfter:"Depois — prévia com IA",
-  baNote:"Prévia com IA, desenhada da sua foto pelo provedor conectado — só como referência. O resultado real do seu cabeleireiro ou do espelho pode variar.",
+  baNote:"Prévia com IA desenhada da sua própria foto — uma referência para mostrar ao seu cabeleireiro, não uma promessa. O resultado real no espelho pode variar.",
   foot:"CutCue · As notas são estimativas amigáveis lidas da luz, da cor e das proporções da sua foto — quem manda é você. 💗",
   shapeName:{round:"redondo",oval:"oval",square:"quadrado",heart:"em formato de coração"},
   toneName:{warm:"quente",cool:"frio",neutral:"neutro"},
@@ -1514,67 +1532,67 @@ pt:{
   hairStyles:{
     round:{
       short:[
-        {name:"Pixie texturizado, mais longo no topo",why:"Altura no topo alonga o rosto redondo e quebra o círculo; laterais ajustadas não deixam as bochechas parecerem mais largas.",diff:2},
-        {name:"Crop assimétrico com franja lateral",why:"A linha diagonal atravessa o redondo e dá ao olhar uma direção que não é circular.",diff:2}
+        {name:"Pixie texturizado, mais longo no topo",short:"Pixie com altura",why:"Altura no topo alonga o rosto redondo e quebra o círculo; laterais ajustadas não deixam as bochechas parecerem mais largas.",diff:2},
+        {name:"Crop assimétrico com franja lateral",short:"Crop lateral",why:"A linha diagonal atravessa o redondo e dá ao olhar uma direção que não é circular.",diff:2}
       ],
       medium:[
-        {name:"Camadas longas + repartição lateral profunda",why:"Comprimento abaixo do queixo e repartição lateral afinam o rosto e criam a linha vertical que o rosto redondo ama.",diff:2},
-        {name:"Lob nos ombros com moldura facial em ângulo",why:"As mechas frontais em ângulo desenham duas linhas finas descendo pelas bochechas, em vez de emoldurá-las largas.",diff:1}
+        {name:"Camadas longas + repartição lateral profunda",short:"Camadas laterais",why:"Comprimento abaixo do queixo e repartição lateral afinam o rosto e criam a linha vertical que o rosto redondo ama.",diff:2},
+        {name:"Lob nos ombros com moldura facial em ângulo",short:"Lob em ângulo",why:"As mechas frontais em ângulo desenham duas linhas finas descendo pelas bochechas, em vez de emoldurá-las largas.",diff:1}
       ],
       long:[
-        {name:"Ondas longas e soltas, camadas emoldurando o rosto",why:"O comprimento vertical e as ondas suaves puxam o olhar para baixo, não para os lados — o rosto parece mais longo.",diff:2},
-        {name:"Camadas longas e lisas, repartição lateral profunda",why:"A repartição lateral profunda quebra a simetria que faz o rosto redondo parecer mais largo.",diff:1}
+        {name:"Ondas longas e soltas, camadas emoldurando o rosto",short:"Ondas longas soltas",why:"O comprimento vertical e as ondas suaves puxam o olhar para baixo, não para os lados — o rosto parece mais longo.",diff:2},
+        {name:"Camadas longas e lisas, repartição lateral profunda",short:"Liso com risca lateral",why:"A repartição lateral profunda quebra a simetria que faz o rosto redondo parecer mais largo.",diff:1}
       ]
     },
     oval:{
       short:[
-        {name:"Bob clássico, linha limpa",why:"Proporções equilibradas sustentam quase qualquer corte curto — o bob as exibe em vez de escondê-las.",diff:1},
-        {name:"Pixie suave com bordas leves",why:"Sua simetria deixa o pixie elegante, não severo; bordas leves mantêm a feminilidade.",diff:2}
+        {name:"Bob clássico, linha limpa",short:"Bob clássico",why:"Proporções equilibradas sustentam quase qualquer corte curto — o bob as exibe em vez de escondê-las.",diff:1},
+        {name:"Pixie suave com bordas leves",short:"Pixie suave",why:"Sua simetria deixa o pixie elegante, não severo; bordas leves mantêm a feminilidade.",diff:2}
       ],
       medium:[
-        {name:"Lob na clavícula com camadas suaves",why:"O comprimento mais versátil para o rosto oval; camadas suaves mantêm tudo leve e atual.",diff:1},
-        {name:"Midi em camadas com franja cortina",why:"Movimento ao redor de traços equilibrados adiciona personalidade sem precisar corrigir nada.",diff:2}
+        {name:"Lob na clavícula com camadas suaves",short:"Lob na clavícula",why:"O comprimento mais versátil para o rosto oval; camadas suaves mantêm tudo leve e atual.",diff:1},
+        {name:"Midi em camadas com franja cortina",short:"Midi com franja cortina",why:"Movimento ao redor de traços equilibrados adiciona personalidade sem precisar corrigir nada.",diff:2}
       ],
       long:[
-        {name:"Camadas longas + franja cortina",why:"A franja cortina adiciona interesse sem esconder traços equilibrados; as camadas impedem o comprimento de arrastar o rosto para baixo.",diff:2},
-        {name:"Ondas old-Hollywood, repartição lateral",why:"Ondas glamourosas combinam com a simetria oval — o formato faz o trabalho, as ondas fazem o brilho.",diff:3}
+        {name:"Camadas longas + franja cortina",short:"Camadas com cortina",why:"A franja cortina adiciona interesse sem esconder traços equilibrados; as camadas impedem o comprimento de arrastar o rosto para baixo.",diff:2},
+        {name:"Ondas old-Hollywood, repartição lateral",short:"Ondas Hollywood",why:"Ondas glamourosas combinam com a simetria oval — o formato faz o trabalho, as ondas fazem o brilho.",diff:3}
       ]
     },
     square:{
       short:[
-        {name:"Pixie suave em camadas",why:"Suavidade e textura tiram a dureza de uma mandíbula forte, em vez de repeti-la.",diff:2},
-        {name:"Crop ondulado, nada reto",why:"Bordas quebradas e onduladas se recusam a adicionar outra linha reta a um rosto angular.",diff:2}
+        {name:"Pixie suave em camadas",short:"Pixie em camadas",why:"Suavidade e textura tiram a dureza de uma mandíbula forte, em vez de repeti-la.",diff:2},
+        {name:"Crop ondulado, nada reto",short:"Crop ondulado",why:"Bordas quebradas e onduladas se recusam a adicionar outra linha reta a um rosto angular.",diff:2}
       ],
       medium:[
-        {name:"Lob ondulado + franja lateral",why:"Ondas e uma franja diagonal derretem a linha da mandíbula — movimento é o seu melhor suavizante.",diff:2},
-        {name:"Midi em camadas, ondas a partir das maçãs",why:"Volume que começa nas maçãs desvia o olhar dos cantos da mandíbula.",diff:2}
+        {name:"Lob ondulado + franja lateral",short:"Lob ondulado",why:"Ondas e uma franja diagonal derretem a linha da mandíbula — movimento é o seu melhor suavizante.",diff:2},
+        {name:"Midi em camadas, ondas a partir das maçãs",short:"Ondas das maçãs",why:"Volume que começa nas maçãs desvia o olhar dos cantos da mandíbula.",diff:2}
       ],
       long:[
-        {name:"Ondas longas e suaves, camadas a partir das maçãs",why:"Movimento ao redor da mandíbula dissolve o quadrado; o comprimento mantém elegante, não severo.",diff:2},
-        {name:"Camadas longas com repartição lateral",why:"A diagonal da repartição lateral é o jeito mais simples de interromper uma mandíbula horizontal forte.",diff:1}
+        {name:"Ondas longas e suaves, camadas a partir das maçãs",short:"Ondas longas suaves",why:"Movimento ao redor da mandíbula dissolve o quadrado; o comprimento mantém elegante, não severo.",diff:2},
+        {name:"Camadas longas com repartição lateral",short:"Camadas laterais",why:"A diagonal da repartição lateral é o jeito mais simples de interromper uma mandíbula horizontal forte.",diff:1}
       ]
     },
     heart:{
       short:[
-        {name:"Bob na altura do queixo + franja lateral",why:"Volume na altura da mandíbula equilibra um queixo mais estreito, e a franja suaviza uma testa mais larga.",diff:1},
-        {name:"Crop texturizado, cheio na altura da mandíbula",why:"Peso baixo na cabeça preenche exatamente onde o rosto coração é mais estreito.",diff:2}
+        {name:"Bob na altura do queixo + franja lateral",short:"Bob no queixo",why:"Volume na altura da mandíbula equilibra um queixo mais estreito, e a franja suaviza uma testa mais larga.",diff:1},
+        {name:"Crop texturizado, cheio na altura da mandíbula",short:"Crop cheio no maxilar",why:"Peso baixo na cabeça preenche exatamente onde o rosto coração é mais estreito.",diff:2}
       ],
       medium:[
-        {name:"Altura dos ombros, volume nas pontas",why:"Peso perto dos ombros equilibra o afunilamento testa-queixo do rosto coração.",diff:1},
-        {name:"Ondas midi com camadas baixas",why:"Ondas que abrem abaixo do queixo adicionam largura exatamente onde você precisa.",diff:2}
+        {name:"Altura dos ombros, volume nas pontas",short:"Midi com pontas cheias",why:"Peso perto dos ombros equilibra o afunilamento testa-queixo do rosto coração.",diff:1},
+        {name:"Ondas midi com camadas baixas",short:"Ondas com camadas baixas",why:"Ondas que abrem abaixo do queixo adicionam largura exatamente onde você precisa.",diff:2}
       ],
       long:[
-        {name:"Ondas longas + franja cortina, camadas baixas",why:"A franja cortina suaviza a testa enquanto as ondas adicionam largura onde o queixo é estreito.",diff:2},
-        {name:"Repartição lateral longa, camadas dos ombros para baixo",why:"Manter o topo calmo e as pontas cheias mantém o rosto coração em proporção.",diff:1}
+        {name:"Ondas longas + franja cortina, camadas baixas",short:"Ondas com cortina",why:"A franja cortina suaviza a testa enquanto as ondas adicionam largura onde o queixo é estreito.",diff:2},
+        {name:"Repartição lateral longa, camadas dos ombros para baixo",short:"Risca lateral longa",why:"Manter o topo calmo e as pontas cheias mantém o rosto coração em proporção.",diff:1}
       ]
     }
   },
   hairTexStyle:{
-    straight:{name:"Bônus para cabelo liso: repartição central chapada",why:"Cabelo liso mostra um corte limpo como nenhum outro — uma linha central nítida lê caro, desde que as pontas estejam retas e saudáveis.",diff:1},
-    wavy:{name:"Bônus para cabelo ondulado: camadas praianas e leves",why:"Sua onda natural faz a finalização — as camadas só removem o formato de triângulo para a onda cair solta, não larga.",diff:1},
-    curly:{name:"Bônus para cabelo cacheado: corte de cachos a seco",why:"Cachos precisam ser cortados no estado natural; um corte seco, cacho a cacho, mantém a silhueta redonda onde você quer.",diff:2},
-    fine:{name:"Bônus para cabelo fino: corte desfiado com volume",why:"Camadas curtas e desfiadas fingem espessura; cabelo fino longo e reto só parece mais ralo.",diff:2},
-    coarse:{name:"Bônus para cabelo grosso: camadas longas com peso",why:"O comprimento é seu amigo — o peso mantém os fios grossos deitados em vez de armados.",diff:1}
+    straight:{name:"Bônus para cabelo liso: repartição central chapada",short:"Risca central chapada",why:"Cabelo liso mostra um corte limpo como nenhum outro — uma linha central nítida lê caro, desde que as pontas estejam retas e saudáveis.",diff:1},
+    wavy:{name:"Bônus para cabelo ondulado: camadas praianas e leves",short:"Camadas praianas",why:"Sua onda natural faz a finalização — as camadas só removem o formato de triângulo para a onda cair solta, não larga.",diff:1},
+    curly:{name:"Bônus para cabelo cacheado: corte de cachos a seco",short:"Cachos a seco",why:"Cachos precisam ser cortados no estado natural; um corte seco, cacho a cacho, mantém a silhueta redonda onde você quer.",diff:2},
+    fine:{name:"Bônus para cabelo fino: corte desfiado com volume",short:"Volume desfiado",why:"Camadas curtas e desfiadas fingem espessura; cabelo fino longo e reto só parece mais ralo.",diff:2},
+    coarse:{name:"Bônus para cabelo grosso: camadas longas com peso",short:"Camadas com peso",why:"O comprimento é seu amigo — o peso mantém os fios grossos deitados em vez de armados.",diff:1}
   },
   hairAvoid:{
     round:{
@@ -2145,10 +2163,13 @@ function applyLockState(){
   const un = state.unlocked;
   $("#lockedContent").classList.toggle("locked", !un);
   $("#lockVeil").style.display = un ? "none" : "flex";
-  $("#hsLockedStyles").classList.toggle("locked", !un);
-  $("#hsVeil1").style.display = un ? "none" : "flex";
-  $("#hsLockedRest").classList.toggle("locked", !un);
-  $("#hsVeil2").style.display = un ? "none" : "flex";
+  /* v7: styles 2–3 lock inside the switcher card (blur + veil follow
+     the selected tab); the join section hides once unlocked. */
+  const hLocked = !un && (state.hairTab || 0) > 0;
+  $("#hsStyleCard").classList.toggle("locked", hLocked);
+  $("#hsVeil1").style.display = hLocked ? "flex" : "none";
+  $("#hsJoin").style.display = un ? "none" : "block";
+  if (un) $("#hsUnlockBar").hidden = true;
   const showCode = un && !!state.myCode;
   $("#codeBox").style.display = showCode ? "block" : "none";
   $("#hairCodeBox").style.display = showCode ? "block" : "none";
@@ -2210,11 +2231,17 @@ $("#btnCopy").addEventListener("click", async () => {
 /* ================================================================
    HAIR STUDIO — standalone module.
    Entry points: home button (own upload) and the report screen
-   (reuses the analysed photo). Five structured sections:
-   1 reading · 2 styles · 3 avoid · 4 stylist card · 5 daily care.
-   Free: section 1 + first style. The rest unlocks with the same
-   beta signup as the main report.
+   (reuses the analysed photo). Section 1 is the face & hair
+   reading; section 2 is a three-style switcher — each style's
+   card carries the full five-part plan (pick · why · avoid ·
+   stylist words · daily care) plus its own consent-gated
+   preview button and before/after slot.
+   Free: section 1 + the first style. Styles 2–3 unlock with
+   the same beta signup as the main report.
    ================================================================ */
+/* v7: generated preview URL per style index, kept across tab
+   switches so switching back re-shows it without re-counting. */
+let hairGen = {};
 function computeHair(shape, shapeSrc){
   const d = t();
   const lib = (d.hairStyles[shape] || d.hairStyles.oval)[state.hairLen] || d.hairStyles.oval.medium;
@@ -2226,21 +2253,44 @@ function computeHair(shape, shapeSrc){
   const styles = lib.map((s, i) => Object.assign({}, s, { enName: enLib[i] ? enLib[i].name : s.name }));
   styles.push(Object.assign({}, d.hairTexStyle[state.hairTex],
     { enName: I18N.en.hairTexStyle[state.hairTex].name }));
+  /* v7 roles for the switcher tabs: the library's first pick is the
+     safe classic; of the other two, the higher upkeep score is the
+     biggest change and the remaining one is the easy everyday pick. */
+  styles[0].role = "classic";
+  if (styles.length === 3) {
+    const bold = styles[2].diff > styles[1].diff ? styles[2] : styles[1];
+    styles.forEach(s => { if (!s.role) s.role = (s === bold) ? "bold" : "easy"; });
+  }
   const avoids = [ (d.hairAvoid[shape] || d.hairAvoid.oval)[state.hairLen], d.hairTexAvoid[state.hairTex] ];
   const talk = (d.hairTalk[shape] || d.hairTalk.oval)[state.hairLen];
   const care = d.hairCare[state.hairTex];
   return { shape, shapeSrc, styles, avoids, talk, care,
            len: state.hairLen, vol: state.hairVol, tex: state.hairTex };
 }
-function styleCardHTML(s, free, idx){
+function styleCardHTML(s, free, idx, h){
   const d = t();
+  const tk = h.talk, c = h.care;
   return "<div class='stylecard'>" +
     (free ? "<div class='sf'>" + d.styleFreeTag + "</div>" : "") +
     "<div class='sn'>💇‍♀️ " + s.name + "</div>" +
     "<p><b>" + d.styleWhy + ":</b> " + s.why + "</p>" +
     "<p><b>" + d.styleDiff + ":</b> <span class='stars'>" + "★★★".slice(0, s.diff) + "</span> " +
     (d.diffStars[s.diff] || "") + "</p>" +
-    /* v4: per-style preview button. Disabled until the consent box is
+    "<div class='seg'><div class='segh'>" + d.segAvoid + "</div>" +
+    h.avoids.map(a =>
+      "<div class='avoiditem'><span class='an'>✗ " + a.name + "</span><p>" + a.why + "</p></div>").join("") +
+    "</div>" +
+    "<div class='seg'><div class='segh'>" + d.segTalk + "</div><div class='talkcard'>" +
+    "<div class='trow'><span class='tk'>" + d.talkLen + "</span><span>" + tk.len + "</span></div>" +
+    "<div class='trow'><span class='tk'>" + d.talkLayer + "</span><span>" + tk.layer + "</span></div>" +
+    "<div class='trow'><span class='tk'>" + d.talkBang + "</span><span>" + tk.bang + "</span></div>" +
+    "<div class='trow'><span class='tk'>" + d.talkTrim + "</span><span>" + tk.trim + "</span></div>" +
+    "</div></div>" +
+    "<div class='seg'><div class='segh'>" + d.segCare + "</div>" +
+    "<p><b>" + d.careBlow + ":</b> " + c.blow + "</p>" +
+    "<p><b>" + d.careStyle + ":</b> " + c.style + "</p>" +
+    "<p><b>" + d.careRoot + ":</b> " + c.root + "</p></div>" +
+    /* per-style preview button. Disabled until the consent box is
        ticked (refreshGenButtons); with no provider connected, clicking
        explains that honestly in .genstatus — it never invents an image. */
     "<button type='button' class='btn teal genbtn small genbtn-hair' data-idx='" + idx + "'>" + d.previewBtn + "</button>" +
@@ -2256,25 +2306,66 @@ function renderHair(){
   $("#hsObsHair").textContent = d.hsObsHair
     .replace("{len}", d.hairLen[h.len]).replace("{vol}", d.vol[h.vol]).replace("{tex}", d.tex[h.tex]);
   $("#hsObsNote").textContent = d.hsObsNote;
-  $("#hsStylesFree").innerHTML = styleCardHTML(h.styles[0], true, 0);
-  $("#hsLockedStyles").innerHTML = h.styles.slice(1).map((s, i) => styleCardHTML(s, false, i + 1)).join("");
-  $("#hsAvoid").innerHTML = h.avoids.map(a =>
-    "<div class='avoiditem'><span class='an'>✗ " + a.name + "</span><p>" + a.why + "</p></div>").join("");
-  const tk = h.talk;
-  $("#hsTalk").innerHTML =
-    "<div class='trow'><span class='tk'>" + d.talkLen + "</span><span>" + tk.len + "</span></div>" +
-    "<div class='trow'><span class='tk'>" + d.talkLayer + "</span><span>" + tk.layer + "</span></div>" +
-    "<div class='trow'><span class='tk'>" + d.talkBang + "</span><span>" + tk.bang + "</span></div>" +
-    "<div class='trow'><span class='tk'>" + d.talkTrim + "</span><span>" + tk.trim + "</span></div>";
-  const c = h.care;
-  $("#hsCare").innerHTML =
-    "<p><b>" + d.careBlow + ":</b> " + c.blow + "</p>" +
-    "<p><b>" + d.careStyle + ":</b> " + c.style + "</p>" +
-    "<p><b>" + d.careRoot + ":</b> " + c.root + "</p>";
+  /* v7: the three styles live in a switcher — tabs on top, one card
+     below. Switching tabs is free; only a generated preview counts. */
+  state.hairTab = 0;
+  hairGen = {};
+  $("#hsUnlockBar").hidden = true;
+  $("#hsTabs").innerHTML = h.styles.map((s, i) =>
+    "<button type='button' class='htab" + (i === 0 ? " on" : "") + "' data-htab='" + i + "' role='tab'>" +
+    "<span class='htn'>" + d.hairTabN.replace("{n}", i + 1) + "</span>" +
+    "<span class='hts'>" + (s.short || s.name) + "</span>" +
+    "<span class='htr'>" + (d.hairRoles[s.role] || "") + "</span></button>").join("");
+  renderHairStyle(0);
   $("#hairOut").style.display = "block";
   $("#talkPrev").style.display = "none";
   applyLockState();
   refreshGenButtons(); // the style cards (and their preview buttons) were just re-rendered
+}
+/* v7 switcher: render only the selected style's card. Styles 2–3
+   stay blurred behind the mini veil until the beta signup unlocks
+   them — the v6 lock rule, one card instead of a stack. A preview
+   already generated for a style is kept in hairGen and re-shown on
+   switch-back (switching never re-counts). */
+function renderHairStyle(idx){
+  const h = state.hairResult; if (!h) return;
+  state.hairTab = idx;
+  document.querySelectorAll("#hsTabs .htab").forEach((b, i) =>
+    b.classList.toggle("on", i === idx));
+  const locked = idx > 0 && !state.unlocked;
+  const box = $("#hsStyleCard");
+  box.innerHTML = styleCardHTML(h.styles[idx], idx === 0, idx, h);
+  box.classList.toggle("locked", locked);
+  $("#hsVeil1").style.display = locked ? "flex" : "none";
+  if (hairGen[idx]) {
+    const cmp = box.querySelector(".gencompare");
+    renderCompare(cmp, state.imgURL, hairGen[idx]);
+    stripBaNote(cmp);
+  }
+  refreshGenButtons();
+}
+/* The AI-preview disclaimer now lives exactly once on the hair
+   screen — the small .hsdisc line under the switcher — so a compare
+   rendered inside a style card drops its own copy of the note. */
+function stripBaNote(box){
+  if (!box) return;
+  box.querySelectorAll(".banote").forEach(n => n.remove());
+}
+function scrollToJoin(){
+  const j = $("#hsJoin"); if (!j) return;
+  j.scrollIntoView({ behavior: "smooth", block: "center" });
+  const em = $("#hEmail");
+  if (em) setTimeout(() => { try { em.focus({ preventScroll: true }); } catch(e){} }, 500);
+}
+/* Conversion hook: after any style preview succeeds, offer the full
+   version (other 2 styles + outfit & makeup breakdown) through the
+   beta list. {n} is the live spots-left count, never hard-coded. */
+function showUnlockBar(){
+  if (state.unlocked) return;
+  const bar = $("#hsUnlockBar"); if (!bar) return;
+  const left = (typeof window._spotsLeft === "number") ? window._spotsLeft : "…";
+  $("#hsUnlockText").textContent = t().unlockText.replace("{n}", left);
+  bar.hidden = false;
 }
 async function runHair(fromResult){
   hideHairErr();
@@ -2623,9 +2714,19 @@ function buildPrompt(kind, promptKey){
   if (kind === "hair") {
     const h = state.hairResult;
     const s = h && h.styles[promptKey];
-    const name = s ? (s.enName || s.name) : "a flattering hairstyle";
+    /* Texture picks carry a "Bonus for … hair:" prefix in their
+       display name — strip it so the model gets a clean instruction. */
+    const name = (s ? (s.enName || s.name) : "a flattering hairstyle")
+      .replace(/^Bonus for [^:]+:\s*/i, "");
+    /* v7 aesthetic direction: every style preview aims for neat,
+       smooth, salon-finished and face-flattering — never messy,
+       choppy or frizzy. The keep-everything-else rule is untouched. */
+    const AESTHETIC = "The new hairstyle must look neat, smooth and " +
+      "salon-finished: well-proportioned, tidy edges, flattering to " +
+      "the face shape. No frizz, no messy flyaways, no choppy uneven " +
+      "ends. ";
     return "Change ONLY the hairstyle to: " + name + ". Keep the natural hair " +
-      "colour unless the style itself requires otherwise. " + KEEP;
+      "colour unless the style itself requires otherwise. " + AESTHETIC + KEEP;
   }
   if (kind === "outfit") {
     /* the #1 fix, in English, recomputed with the same deterministic
@@ -2752,14 +2853,26 @@ $("#btnGenOutfit").addEventListener("click", () =>
 $("#btnGenMakeup").addEventListener("click", () =>
   runPreview("makeup", "makeup-map", { btn: $("#btnGenMakeup"),
     statusEl: $("#genStatusMakeup"), compareEl: $("#genCompareMakeup") }));
-/* hair style cards are rendered dynamically — delegate from #hairOut.
-   (Buttons inside the blurred lock area can't be clicked at all:
-   .locked sets pointer-events:none, which is the intended behaviour.) */
-$("#hairOut").addEventListener("click", ev => {
+/* Hair switcher + style cards are rendered dynamically — delegate
+   from #hairOut. (Buttons inside the blurred lock area can't be
+   clicked at all: .locked sets pointer-events:none, as intended.) */
+$("#hairOut").addEventListener("click", async ev => {
+  const join = ev.target.closest(".btnHsJoin");
+  if (join) { scrollToJoin(); return; }
+  const tab = ev.target.closest(".htab");
+  if (tab) { renderHairStyle(Number(tab.dataset.htab)); return; }
   const b = ev.target.closest(".genbtn-hair"); if (!b) return;
   const card = b.closest(".stylecard"); if (!card) return;
-  runPreview("hair", Number(b.dataset.idx), { btn: b,
+  const idx = Number(b.dataset.idx);
+  await runPreview("hair", idx, { btn: b,
     statusEl: card.querySelector(".genstatus"), compareEl: card.querySelector(".gencompare") });
+  const cmp = card.querySelector(".gencompare");
+  stripBaNote(cmp);
+  const imgs = cmp.querySelectorAll(".bafig img");
+  if (imgs.length === 2) {          // a real preview came back
+    hairGen[idx] = imgs[1].src;     // keep it across tab switches
+    showUnlockBar();                // conversion hook → beta list below
+  }
 });
 
 /* ---------- Init ---------- */
