@@ -586,7 +586,7 @@
    ================================================================ */
 const CONFIG = {
   SUPABASE_URL: "https://dedfqfcjoilgjxdmrojd.supabase.co",
-  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5CI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRlZGZxZmNqb2lsZ2p4ZG1yb2pkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NjM4MjMsImV4cCI6MjExMjQzOTgyM30.qDRZ4Tk7OXP0YUf0ktF2fQmWMo8rZkKPOnEpdt04Ejc",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRlZGZxZmNqb2lsZ2p4ZG1yb2pkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NjM4MjMsImV4cCI6MjExMjQzOTgyM30.qDRZ4Tk7OXP0YUf0ktF2fQmWMo8rZkKPOnEpdt04Ejc",
   TOTAL_SPOTS: 50,
   SITE_URL: "https://ll1408710-droid.github.io/cutcue/"
 };
@@ -1750,17 +1750,25 @@ async function guardrail(mode){
   if (fd && !fd.none) faceBox = fd;
 
   const needsFace = mode !== "outfit";
+  /* Person-evidence gate — decided FIRST, in every mode, before any
+     face verdict. "No person in frame" and "person present but face
+     covered" are different failures and must not be conflated: warm
+     background pixels (sun, sand, wood) pass the skin-tone rule, so
+     existence is settled on whole-frame skin coverage before the
+     occlusion check may speak. A detector box cannot overrule this —
+     a "face" in a frame with essentially no skin anywhere is a
+     false positive, not a covered face. */
+  if (px.skinRatio < 0.012) return { error: d.errNoPerson };
   if (needsFace) {
     if (fd && fd.none) return { error: d.errNoFace };
     if (!faceBox && px.skinRatio < 0.05) return { error: d.errNoFace };
-    /* occlusion: the face region must actually show skin — a face
+    /* occlusion: only reachable with a person subject established by
+       the gates above — the face region itself must show skin; a face
        buried under hair / hands / mask / shadow fails this share. */
     let frac = null;
     if (faceBox) frac = skinFracInBox(px, faceBox);
     else if (px.skinBox) frac = px.skinInBox;
     if (frac !== null && frac < 0.30) return { error: d.errOccluded };
-  } else {
-    if (px.skinRatio < 0.012) return { error: d.errNoPerson };
   }
 
   let shape = null, shapeSrc = "none";
