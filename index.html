@@ -213,6 +213,24 @@
   .soon{display:inline-block;margin-top:8px;font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--plum-deep);background:#EFE7F3;border-radius:999px;padding:4px 10px;text-transform:uppercase;}
   .pickszone{border:1.5px dashed var(--line);border-radius:14px;padding:15px 12px;text-align:center;background:#FFFCF8;margin-top:10px;}
   .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:26px;line-height:1.7;}
+  /* ---------- v4: consent gate + AI preview ---------- */
+  .consentbox{border:1.5px solid var(--teal);background:#F2F8F7;border-radius:16px;padding:15px;margin-top:16px;}
+  .consent-t{font-size:15px;font-weight:800;color:var(--teal-deep);margin-bottom:6px;}
+  .consentbox p{font-size:13.5px;line-height:1.6;margin:0 0 8px;}
+  .consentrow{display:flex;gap:9px;align-items:flex-start;font-size:14px;font-weight:600;line-height:1.5;cursor:pointer;margin:4px 0 8px;}
+  .consentrow input{width:19px;height:19px;margin-top:2px;flex:none;accent-color:var(--teal);}
+  .consent-local{color:var(--muted);font-size:12.5px;}
+  .genzone{margin-top:12px;}
+  .genbtn.small{padding:11px 16px;font-size:14px;margin-top:10px;}
+  .genbtn:disabled{cursor:not-allowed;}
+  .genstatus{font-size:13.5px;line-height:1.55;background:#FBF3EA;border:1px solid var(--line);border-radius:12px;padding:10px 13px;margin-top:10px;}
+  .genCount{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.5;}
+  .bacmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+  .bafig{position:relative;}
+  .bafig img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block;aspect-ratio:3/4;}
+  .balab{position:absolute;left:8px;bottom:8px;background:rgba(34,28,23,.8);color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 10px;}
+  .balab.alt{background:var(--teal-deep);}
+  .banote{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px;}
 </style>
 </head>
 <body>
@@ -403,6 +421,32 @@
         <div class="ph2" id="planHair"></div>
       </div>
 
+      <!-- ============ v4: AI VISUAL PREVIEW (consent-gated, pluggable provider) ============
+           Local analysis above never sends the photo anywhere. A preview
+           DOES send it to the connected AI provider — only with the box
+           ticked. With no provider connected, the buttons explain that
+           honestly and no image is generated. -->
+      <div class="consentbox">
+        <div class="consent-t" data-i18n="consentTitle">AI visual previews — only with your OK</div>
+        <p class="consentBodyText"></p>
+        <label class="consentrow"><input type="checkbox" class="consentCheck"><span data-i18n="consentCheck">I agree — send my photo to the AI preview provider to create my previews.</span></label>
+        <p class="consent-local" data-i18n="consentLocal">No tick, no sending: the local check and the full written plan always work without it.</p>
+      </div>
+
+      <div class="secttl" data-i18n="genTag">See it on your photo</div>
+      <p class="sectsub" data-i18n="genSub">Optional AI previews of the plan above, drawn on your own photo. They need your consent (the box above) and a connected AI provider.</p>
+      <div class="genzone">
+        <button class="btn genbtn" id="btnGenOutfit" type="button" data-i18n="genOutfitBtn">Preview fix #1 on my photo</button>
+        <div class="genstatus" id="genStatusOutfit" hidden></div>
+        <div class="gencompare" id="genCompareOutfit"></div>
+      </div>
+      <div class="genzone">
+        <button class="btn genbtn" id="btnGenMakeup" type="button" data-i18n="genMakeupBtn">Preview the makeup map on my photo</button>
+        <div class="genstatus" id="genStatusMakeup" hidden></div>
+        <div class="gencompare" id="genCompareMakeup"></div>
+      </div>
+      <p class="genCount"></p>
+
       <!-- hair studio entry from the report -->
       <div class="secttl" data-i18n="hairTag">Your hairstyle studio</div>
       <p class="sectsub" data-i18n="hairSub">A full plan for your next cut — face-shape reading, styles picked for you, what to avoid, and a card to show your stylist.</p>
@@ -509,6 +553,15 @@
         <p id="hsObsNote"></p>
       </div>
 
+      <!-- v4: consent gate for hairstyle previews (same switch as the report screen) -->
+      <div class="consentbox" style="margin:0 0 12px">
+        <div class="consent-t" data-i18n="consentTitle">AI visual previews — only with your OK</div>
+        <p class="consentBodyText"></p>
+        <label class="consentrow"><input type="checkbox" class="consentCheck"><span data-i18n="consentCheck">I agree — send my photo to the AI preview provider to create my previews.</span></label>
+        <p class="consent-local" data-i18n="consentLocal">No tick, no sending: the local check and the full written plan always work without it.</p>
+      </div>
+      <p class="genCount" style="margin:0 0 12px"></p>
+
       <div class="hsect">
         <div class="hh" data-i18n="hsRecTag">2 · Styles picked for you</div>
         <div id="hsStylesFree"></div>
@@ -588,7 +641,26 @@ const CONFIG = {
   SUPABASE_URL: "https://dedfqfcjoilgjxdmrojd.supabase.co",
   SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRlZGZxZmNqb2lsZ2p4ZG1yb2pkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NjM4MjMsImV4cCI6MjExMjQzOTgyM30.qDRZ4Tk7OXP0YUf0ktF2fQmWMo8rZkKPOnEpdt04Ejc",
   TOTAL_SPOTS: 50,
-  SITE_URL: "https://ll1408710-droid.github.io/cutcue/"
+  SITE_URL: "https://ll1408710-droid.github.io/cutcue/",
+  /* ---- v4: AI visual-preview generation (all optional, $0 to ship) ----
+     Leave every field below empty and the site runs exactly like v3:
+     local analysis + written plans, preview buttons show an honest
+     "not connected" status and NO image is ever generated or faked.
+     To switch previews on, fill in ONE provider:
+       a) GENERATION_ENDPOINT — URL of a Supabase Edge Function that
+          accepts {image, kind, prompt} and returns {imageUrl} (or
+          {image: dataURL}). Keys live server-side in the function.
+       b) HF_TOKEN + HF_MODEL — a Hugging Face user token and an
+          image-to-image model id, called directly from the browser.
+          (A browser-side token is visible in page source — fine for
+          beta testing with a free, scope-limited token only.)      */
+  GENERATION_ENDPOINT: "",
+  HF_TOKEN: "",
+  HF_MODEL: "",
+  /* Monetization hook: free previews per session before credits
+     would apply. Beta behaviour: we only COUNT and show the count —
+     previews are never hard-blocked by this number during beta.   */
+  FREE_PREVIEW_LIMIT: 3
 };
 </script>
 <script>
@@ -605,8 +677,8 @@ en:{
   btnOutfit:"Rate My Outfit", btnOutfitD:"Full-look photo → score, the measured reasons, and the 3 fastest fixes",
   btnMakeup:"Face, Makeup & Hair Guide", btnMakeupD:"Selfie → your face shape, where makeup should go, and the hairstyle that suits it",
   btnHair:"Hair Studio", btnHairD:"Just your hair: face-shape reading, 2–3 cuts picked for you, what to avoid, and a card to show your stylist",
-  privacyHome:"<b>Private by design:</b> your photo never leaves your phone. The check runs right here in your browser — nothing is uploaded, nothing is stored.",
-  privacySetup:"<b>Private by design:</b> your photo stays on your phone. Nothing is uploaded.",
+  privacyHome:"<b>Private by design:</b> the check runs right here in your browser — nothing is uploaded, nothing is stored. Optional AI previews send a photo only if you tick the consent box first.",
+  privacySetup:"<b>Private by design:</b> your photo stays on your phone. Nothing is uploaded. Optional AI previews are sent only with your consent.",
   back:"Back", uplTitle:"Add your photo",
   uplHint:"Tap to take a photo or pick one from your gallery.<br>Natural light works best.",
   hairUplHint:"A front-facing photo with your hair down works best.<br>Natural light, hair off your forehead.",
@@ -700,6 +772,27 @@ en:{
   clubT:"👑 CutCue Club", clubD:"Members get unlimited reports and first access to new guides.",
   picksT:"🛍️ Picked for your report", picksD:"Makeup, outfit and hair picks matched to your diagnosis will land here.",
   soonTag:"Coming soon",
+  consentTitle:"AI visual previews — only with your OK",
+  consentBody:"The check above runs on your phone and sends nothing. Visual previews are different: to draw a new hairstyle, outfit fix or makeup look on your photo, the photo is sent to {provider}, which processes it once to create the preview. CutCue does not store your photo, and the preview exists only on this screen. Don't tick the box and nothing is ever sent — the full written plan still works.",
+  consentCheck:"I agree — send my photo to the AI preview provider to create my previews.",
+  consentLocal:"No tick, no sending: the local check and the full written plan always work without it.",
+  consentNoProvider:"no AI provider is connected yet",
+  consentProviderEdge:"the CutCue preview service",
+  consentProviderHF:"Hugging Face ({model})",
+  genTag:"See it on your photo",
+  genSub:"Optional AI previews of the plan above, drawn on your own photo. They need your consent (the box above) and a connected AI provider.",
+  genOutfitBtn:"Preview fix #1 on my photo",
+  genMakeupBtn:"Preview the makeup map on my photo",
+  previewBtn:"Preview on my photo",
+  genWorking:"Creating your preview… this can take a little while.",
+  genOff:"Visual preview isn't connected yet — no image was generated. Your full plan is right here on this page; previews switch on when an AI provider is connected in the settings.",
+  genNeedConsent:"First tick the consent box above — your photo only leaves this phone with your permission.",
+  genError:"The preview service didn't come back with an image. Nothing was charged or stored — your written plan still stands; try again later.",
+  genUsed:"Previews created this session: {n}",
+  genLimitNote:"That's past the free-preview count of {limit} — during the beta, previews stay free; later they'll draw on credits.",
+  baBefore:"Before — your photo",
+  baAfter:"After — AI preview",
+  baNote:"AI preview, drawn from your photo by the connected provider — guidance only. Your stylist's or mirror's real result may vary.",
   foot:"CutCue · Scores are friendly estimates read from your photo's light, color and proportions — you are the final judge. 💗",
   shapeName:{round:"round",oval:"oval",square:"square",heart:"heart-shaped"},
   toneName:{warm:"warm",cool:"cool",neutral:"neutral"},
@@ -893,8 +986,8 @@ zh:{
   btnOutfit:"给我的穿搭打分", btnOutfitD:"全身照 → 分数、实测依据 + 最快的 3 条调整",
   btnMakeup:"脸型、妆容与发型指南", btnMakeupD:"自拍 → 看懂你的脸型 + 妆该落在哪 + 适合你的发型",
   btnHair:"发型设计", btnHairD:"只看头发：脸型解读、为你挑的 2–3 款发型、避坑清单、还有一张给理发师看的话术卡",
-  privacyHome:"<b>隐私放心：</b>照片不会离开你的手机。检测就在浏览器里完成——不上传、不保存。",
-  privacySetup:"<b>隐私放心：</b>照片只留在你手机里，不上传。",
+  privacyHome:"<b>隐私放心：</b>检测就在浏览器里完成——不上传、不保存。可选的 AI 效果预览只有在你先勾选同意框后才会发送照片。",
+  privacySetup:"<b>隐私放心：</b>照片只留在你手机里，不上传。可选的 AI 效果预览只有经你同意才会发送。",
   back:"返回", uplTitle:"添加你的照片",
   uplHint:"点这里拍照，或从相册选一张。<br>自然光下效果最好。",
   hairUplHint:"正脸、头发放下来的照片最好。<br>自然光，刘海别挡住额头轮廓。",
@@ -988,6 +1081,27 @@ zh:{
   clubT:"👑 CutCue 俱乐部", clubD:"会员不限次看报告，新指南优先体验。",
   picksT:"🛍️ 按你的报告挑的单品", picksD:"和你诊断结果匹配的妆容、穿搭、护发单品会放在这里。",
   soonTag:"即将上线",
+  consentTitle:"AI 效果预览——要你点头才行",
+  consentBody:"上面的检测在你手机本地完成，什么都不发。效果预览不一样：要把新发型、新调整、新妆容画到你的照片上，照片需要发给 {provider} 处理一次来生成预览。CutCue 不保存你的照片，预览只出现在这个屏幕上。不勾选，照片永远不发——完整的文字方案照样能用。",
+  consentCheck:"我同意——把我的照片发给 AI 预览服务，生成我的效果预览。",
+  consentLocal:"不勾选就不发送：本地检测和完整文字方案永远不需要这个授权。",
+  consentNoProvider:"目前还没有接入 AI 服务商",
+  consentProviderEdge:"CutCue 预览服务",
+  consentProviderHF:"Hugging Face（{model}）",
+  genTag:"在你的照片上看效果",
+  genSub:"把上面的方案画到你自己的照片上看（可选）。需要你先勾选上面的同意框，并且已接入 AI 服务商。",
+  genOutfitBtn:"在我的照片上预览第 1 条调整",
+  genMakeupBtn:"在我的照片上预览妆容落点",
+  previewBtn:"在我的照片上预览",
+  genWorking:"正在生成预览…可能要等一小会儿。",
+  genOff:"效果预览还没接通——没有生成任何图片。你的完整方案就在这一页里；等设置里接上 AI 服务商，预览就会打开。",
+  genNeedConsent:"先勾选上面的同意框——没有你的允许，照片不会离开这部手机。",
+  genError:"预览服务没有返回图片。没有扣费、没有存图——你的文字方案照样成立，晚点再试。",
+  genUsed:"本次已生成预览：{n} 次",
+  genLimitNote:"已超过免费预览计数 {limit} 次——内测期间预览继续免费；以后会改用点数。",
+  baBefore:"之前——你的照片",
+  baAfter:"之后——AI 预览",
+  baNote:"AI 预览：由接入的服务商按你的照片生成，仅供参考。理发师手里和镜子里的真实效果可能不同。",
   foot:"CutCue · 分数是按照片的光线、色彩和比例读出来的友好估算——最后拍板的永远是你自己。💗",
   shapeName:{round:"圆脸",oval:"鹅蛋脸",square:"方脸",heart:"心形脸"},
   toneName:{warm:"暖调",cool:"冷调",neutral:"中性调"},
@@ -1178,8 +1292,8 @@ pt:{
   btnOutfit:"Avaliar Meu Look", btnOutfitD:"Foto de corpo inteiro → nota, os motivos medidos e os 3 ajustes mais rápidos",
   btnMakeup:"Guia de Rosto, Maquiagem & Cabelo", btnMakeupD:"Selfie → seu formato de rosto, onde vai a maquiagem e o penteado ideal",
   btnHair:"Estúdio de Cabelo", btnHairD:"Só o cabelo: leitura do rosto, 2–3 cortes escolhidos para você, o que evitar e um cartão para mostrar ao cabeleireiro",
-  privacyHome:"<b>Privado por design:</b> sua foto nunca sai do seu celular. A análise roda aqui mesmo, no seu navegador — nada é enviado, nada é salvo.",
-  privacySetup:"<b>Privado por design:</b> sua foto fica no seu celular. Nada é enviado.",
+  privacyHome:"<b>Privado por design:</b> a análise roda aqui mesmo, no seu navegador — nada é enviado, nada é salvo. As prévias opcionais com IA só enviam uma foto se você marcar a caixa de consentimento antes.",
+  privacySetup:"<b>Privado por design:</b> sua foto fica no seu celular. Nada é enviado. Prévias opcionais com IA só são enviadas com o seu consentimento.",
   back:"Voltar", uplTitle:"Adicione sua foto",
   uplHint:"Toque para tirar uma foto ou escolher da galeria.<br>Luz natural funciona melhor.",
   hairUplHint:"Uma foto de frente, com o cabelo solto, funciona melhor.<br>Luz natural, cabelo longe da testa.",
@@ -1273,6 +1387,27 @@ pt:{
   clubT:"👑 Clube CutCue", clubD:"Membros têm relatórios ilimitados e acesso antecipado a novos guias.",
   picksT:"🛍️ Escolhidos para o seu relatório", picksD:"Produtos de maquiagem, moda e cabelo combinando com o seu diagnóstico vão aparecer aqui.",
   soonTag:"Em breve",
+  consentTitle:"Prévias visuais com IA — só com o seu OK",
+  consentBody:"A análise acima roda no seu celular e não envia nada. As prévias visuais são diferentes: para desenhar um novo penteado, ajuste ou maquiagem na sua foto, a foto é enviada para {provider}, que a processa uma vez para criar a prévia. A CutCue não salva a sua foto, e a prévia só existe nesta tela. Sem marcar a caixa, nada é enviado — o plano completo em texto continua funcionando.",
+  consentCheck:"Concordo — enviar minha foto ao provedor de prévia com IA para criar minhas prévias.",
+  consentLocal:"Sem marcar, nada é enviado: a análise local e o plano completo em texto funcionam sempre sem isso.",
+  consentNoProvider:"nenhum provedor de IA conectado ainda",
+  consentProviderEdge:"o serviço de prévia da CutCue",
+  consentProviderHF:"Hugging Face ({model})",
+  genTag:"Veja na sua foto",
+  genSub:"Prévias opcionais com IA do plano acima, desenhadas na sua própria foto. Precisam do seu consentimento (caixa acima) e de um provedor de IA conectado.",
+  genOutfitBtn:"Pré-visualizar o ajuste nº 1 na minha foto",
+  genMakeupBtn:"Pré-visualizar o mapa de maquiagem na minha foto",
+  previewBtn:"Pré-visualizar na minha foto",
+  genWorking:"Criando sua prévia… pode demorar um pouquinho.",
+  genOff:"A prévia visual ainda não está conectada — nenhuma imagem foi gerada. Seu plano completo está nesta página; as prévias ligam quando um provedor de IA for conectado nas configurações.",
+  genNeedConsent:"Primeiro marque a caixa de consentimento acima — sua foto só sai deste celular com a sua permissão.",
+  genError:"O serviço de prévia não devolveu uma imagem. Nada foi cobrado nem salvo — seu plano em texto continua valendo; tente mais tarde.",
+  genUsed:"Prévias criadas nesta sessão: {n}",
+  genLimitNote:"Você passou da contagem de prévias grátis de {limit} — durante o beta elas continuam grátis; depois, usarão créditos.",
+  baBefore:"Antes — sua foto",
+  baAfter:"Depois — prévia com IA",
+  baNote:"Prévia com IA, desenhada da sua foto pelo provedor conectado — só como referência. O resultado real do seu cabeleireiro ou do espelho pode variar.",
   foot:"CutCue · As notas são estimativas amigáveis lidas da luz, da cor e das proporções da sua foto — quem manda é você. 💗",
   shapeName:{round:"redondo",oval:"oval",square:"quadrado",heart:"em formato de coração"},
   toneName:{warm:"quente",cool:"frio",neutral:"neutro"},
@@ -1458,8 +1593,11 @@ pt:{
 </script>
 <script>
 /* ================================================================
-   Main logic. Everything visual runs locally in the browser;
-   the only network call is the beta signup (email + nickname).
+   Main logic. Analysis runs locally in the browser; the only
+   network calls are (1) the beta signup (email + nickname) and
+   (2) v4's OPTIONAL AI preview generation — which sends the photo
+   to a provider ONLY when the user has ticked the consent box and
+   a provider is configured in CONFIG (both empty by default).
    Scoring is DETERMINISTIC: same photo + same choices = same
    score, every time. No random numbers anywhere in this file.
    ================================================================ */
@@ -1530,6 +1668,8 @@ function applyLang(lang){
   updateSpotsText(window._spotsLeft);
   if (state.result) renderResultTexts();
   if (state.hairResult) renderHair();
+  refreshConsent();   // v4: consent copy names the connected provider — re-render per language
+  updateGenCount();   // v4: preview counter line follows the UI language
 }
 document.querySelectorAll(".langbar button").forEach(b =>
   b.addEventListener("click", () => applyLang(b.dataset.lang)));
@@ -2029,21 +2169,34 @@ $("#btnCopy").addEventListener("click", async () => {
 function computeHair(shape, shapeSrc){
   const d = t();
   const lib = (d.hairStyles[shape] || d.hairStyles.oval)[state.hairLen] || d.hairStyles.oval.medium;
-  const styles = lib.concat([d.hairTexStyle[state.hairTex]]);
+  /* enName: the same style's English name, looked up in the en library
+     by parallel index (all three libraries share shape/length/order).
+     AI preview prompts are always built in English, whatever the UI
+     language is — image models follow English instructions best. */
+  const enLib = (I18N.en.hairStyles[shape] || I18N.en.hairStyles.oval)[state.hairLen] || I18N.en.hairStyles.oval.medium;
+  const styles = lib.map((s, i) => Object.assign({}, s, { enName: enLib[i] ? enLib[i].name : s.name }));
+  styles.push(Object.assign({}, d.hairTexStyle[state.hairTex],
+    { enName: I18N.en.hairTexStyle[state.hairTex].name }));
   const avoids = [ (d.hairAvoid[shape] || d.hairAvoid.oval)[state.hairLen], d.hairTexAvoid[state.hairTex] ];
   const talk = (d.hairTalk[shape] || d.hairTalk.oval)[state.hairLen];
   const care = d.hairCare[state.hairTex];
   return { shape, shapeSrc, styles, avoids, talk, care,
            len: state.hairLen, vol: state.hairVol, tex: state.hairTex };
 }
-function styleCardHTML(s, free){
+function styleCardHTML(s, free, idx){
   const d = t();
   return "<div class='stylecard'>" +
     (free ? "<div class='sf'>" + d.styleFreeTag + "</div>" : "") +
     "<div class='sn'>💇‍♀️ " + s.name + "</div>" +
     "<p><b>" + d.styleWhy + ":</b> " + s.why + "</p>" +
     "<p><b>" + d.styleDiff + ":</b> <span class='stars'>" + "★★★".slice(0, s.diff) + "</span> " +
-    (d.diffStars[s.diff] || "") + "</p></div>";
+    (d.diffStars[s.diff] || "") + "</p>" +
+    /* v4: per-style preview button. Disabled until the consent box is
+       ticked (refreshGenButtons); with no provider connected, clicking
+       explains that honestly in .genstatus — it never invents an image. */
+    "<button type='button' class='btn teal genbtn small genbtn-hair' data-idx='" + idx + "'>" + d.previewBtn + "</button>" +
+    "<div class='genstatus' hidden></div>" +
+    "<div class='gencompare'></div></div>";
 }
 function renderHair(){
   const h = state.hairResult; if (!h) return;
@@ -2054,8 +2207,8 @@ function renderHair(){
   $("#hsObsHair").textContent = d.hsObsHair
     .replace("{len}", d.hairLen[h.len]).replace("{vol}", d.vol[h.vol]).replace("{tex}", d.tex[h.tex]);
   $("#hsObsNote").textContent = d.hsObsNote;
-  $("#hsStylesFree").innerHTML = styleCardHTML(h.styles[0], true);
-  $("#hsLockedStyles").innerHTML = h.styles.slice(1).map(s => styleCardHTML(s, false)).join("");
+  $("#hsStylesFree").innerHTML = styleCardHTML(h.styles[0], true, 0);
+  $("#hsLockedStyles").innerHTML = h.styles.slice(1).map((s, i) => styleCardHTML(s, false, i + 1)).join("");
   $("#hsAvoid").innerHTML = h.avoids.map(a =>
     "<div class='avoiditem'><span class='an'>✗ " + a.name + "</span><p>" + a.why + "</p></div>").join("");
   const tk = h.talk;
@@ -2072,6 +2225,7 @@ function renderHair(){
   $("#hairOut").style.display = "block";
   $("#talkPrev").style.display = "none";
   applyLockState();
+  refreshGenButtons(); // the style cards (and their preview buttons) were just re-rendered
 }
 async function runHair(fromResult){
   hideHairErr();
@@ -2261,6 +2415,256 @@ $("#btnPoster").addEventListener("click", () => {
   const dl = $("#btnDownload"); dl.href = url;
   $("#posterPrev").style.display = "block";
   $("#posterPrev").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+/* ================================================================
+   v4 — AI VISUAL PREVIEW: consent gate + pluggable provider layer
+   ================================================================
+   Design rules (do not weaken these):
+   1. The photo leaves this device ONLY through generatePreview(),
+      ONLY when genState.consent is true (explicit checkbox, stored
+      in localStorage "cc_consent"), and ONLY to the one provider
+      selected from CONFIG. Local analysis never touches this code.
+   2. An adapter may return a generated image ONLY if a provider
+      actually returned one. There is no local fallback image, no
+      filter trick, no "simulated" preview — unavailable means the
+      UI says so in words and shows the written plan instead.
+   3. The before/after comparison is rendered ONLY by renderCompare()
+      with a provider-returned image URL. No score is attached to a
+      preview, and no score ever changes because of one.
+   ================================================================ */
+const genState = {
+  consent: false,
+  used: 0   // previews actually generated this session (monetization counter)
+};
+try { genState.consent = localStorage.getItem("cc_consent") === "1"; } catch(e){}
+
+/* ---------- Provider adapters ----------
+   One async shape for every provider:
+     generate({ imageDataUrl, kind, prompt })
+       → { status:"ok", imageUrl }                 a real returned image
+       → { status:"unavailable", reason }          not configured
+       → { status:"error", reason }                configured but failed
+   Selection: first configured provider wins —
+   GENERATION_ENDPOINT (gemini-edge) → HF_TOKEN+HF_MODEL
+   (huggingface) → none. */
+const PROVIDERS = {
+  /* Default / ships with the site: generation is OFF. */
+  none: {
+    id: "none",
+    async generate(){
+      return { status: "unavailable", reason: "not-configured" };
+    }
+  },
+  /* Gemini (or any image model) behind a Supabase Edge Function.
+     Request contract — POST JSON to CONFIG.GENERATION_ENDPOINT:
+       { "image": "<data URL>", "kind": "hair|outfit|makeup",
+         "prompt": "<english edit instruction>" }
+     Response contract — HTTP 200 JSON, either field accepted:
+       { "imageUrl": "https://…/preview.png" }
+       { "image": "data:image/png;base64,…" }
+     The function holds the provider key server-side (e.g. calls the
+     Gemini image-editing API) so no secret ever ships in this page.
+     Anything else (non-200, missing image) is an honest error. */
+  "gemini-edge": {
+    id: "gemini-edge",
+    async generate(req){
+      const url = CONFIG.GENERATION_ENDPOINT;
+      if (!url) return { status: "unavailable", reason: "not-configured" };
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: req.imageDataUrl, kind: req.kind, prompt: req.prompt })
+        });
+        if (!res.ok) return { status: "error", reason: "http-" + res.status };
+        const data = await res.json();
+        const imageUrl = data && (data.imageUrl || data.image);
+        if (!imageUrl) return { status: "error", reason: "no-image-in-response" };
+        return { status: "ok", imageUrl };
+      } catch(e){ return { status: "error", reason: "network" }; }
+    }
+  },
+  /* Hugging Face Inference API, called straight from the browser
+     with the user's own free-tier token (CONFIG.HF_TOKEN) and an
+     image-to-image model id (CONFIG.HF_MODEL). Standard shape:
+     POST /models/{model} with a JSON body { inputs: prompt,
+     parameters: { image: <base64> } }; image models answer with
+     binary image bytes. Payload details vary by model — if a chosen
+     model expects raw bytes instead, adjust ONLY this adapter. */
+  huggingface: {
+    id: "huggingface",
+    async generate(req){
+      const token = CONFIG.HF_TOKEN, model = CONFIG.HF_MODEL;
+      if (!token || !model) return { status: "unavailable", reason: "not-configured" };
+      try {
+        const b64 = String(req.imageDataUrl || "").split(",")[1] || "";
+        const res = await fetch("https://api-inference.huggingface.co/models/" + model, {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+          body: JSON.stringify({ inputs: req.prompt, parameters: { image: b64 } })
+        });
+        if (!res.ok) return { status: "error", reason: "http-" + res.status };
+        const blob = await res.blob();
+        if (!blob || blob.type.indexOf("image") !== 0) return { status: "error", reason: "unexpected-response" };
+        return { status: "ok", imageUrl: URL.createObjectURL(blob) };
+      } catch(e){ return { status: "error", reason: "network" }; }
+    }
+  }
+};
+function activeProvider(){
+  if (CONFIG.GENERATION_ENDPOINT) return PROVIDERS["gemini-edge"];
+  if (CONFIG.HF_TOKEN && CONFIG.HF_MODEL) return PROVIDERS.huggingface;
+  return PROVIDERS.none;
+}
+
+/* ---------- Prompt builder (always English, strict constraints) ----------
+   promptKey: hair → index into state.hairResult.styles
+              outfit → "top-fix" (the report's #1 fix)
+              makeup → "makeup-map" (the report's placement map)   */
+function buildPrompt(kind, promptKey){
+  const KEEP = "Photorealistic photo edit. Keep the person's face, skin, body, " +
+    "clothes and background exactly identical — change nothing except what is " +
+    "asked below. No text, no watermark, no beauty filter.";
+  if (kind === "hair") {
+    const h = state.hairResult;
+    const s = h && h.styles[promptKey];
+    const name = s ? (s.enName || s.name) : "a flattering hairstyle";
+    return "Change ONLY the hairstyle to: " + name + ". Keep the natural hair " +
+      "colour unless the style itself requires otherwise. " + KEEP;
+  }
+  if (kind === "outfit") {
+    /* the #1 fix, in English, recomputed with the same deterministic
+       pick the report used (same photo measurements → same tip) */
+    const px = state.px;
+    const idx = px ? (Math.round(px.mean) + Math.round(px.sat * 1000)) % 3 : 0;
+    const tipEn = state.mode === "makeup"
+      ? I18N.en.tipsMakeup[idx]
+      : (I18N.en.tipsOutfit[state.occ] || I18N.en.tipsOutfit.Casual)[idx];
+    return "Apply ONLY this one outfit adjustment: " + tipEn + " " + KEEP;
+  }
+  /* makeup */
+  const shape = state.result ? state.result.shape : "oval";
+  const mm = I18N.en.makeupMap[shape] || I18N.en.makeupMap.oval;
+  return "Apply makeup ONLY, following this placement guide — Blush: " + mm.blush +
+    " Lip color: " + mm.lip + " Highlight & contour: " + mm.highlight + " " + KEEP;
+}
+
+/* ---------- The single gateway every preview goes through ---------- */
+async function generatePreview({ imageDataUrl, kind, promptKey, providerId }){
+  const provider = (providerId && PROVIDERS[providerId]) ? PROVIDERS[providerId] : activeProvider();
+  if (!provider || provider.id === "none") return { status: "unavailable", reason: "not-configured" };
+  const prompt = buildPrompt(kind, promptKey);
+  return provider.generate({ imageDataUrl, kind, prompt });
+}
+
+/* ---------- Consent UI ---------- */
+function providerLabel(){
+  const d = t(), p = activeProvider();
+  if (p.id === "gemini-edge") return d.consentProviderEdge;
+  if (p.id === "huggingface") return d.consentProviderHF.replace("{model}", CONFIG.HF_MODEL || "");
+  return d.consentNoProvider;
+}
+function refreshConsent(){
+  document.querySelectorAll(".consentBodyText").forEach(el =>
+    el.textContent = t().consentBody.replace("{provider}", providerLabel()));
+  document.querySelectorAll(".consentCheck").forEach(c => c.checked = genState.consent);
+  refreshGenButtons();
+}
+function refreshGenButtons(){
+  /* consent gate: unchecked = every generation button disabled.
+     (Provider availability is NOT a disable reason — clicking an
+     enabled button with no provider connected shows the honest
+     "not connected" status instead.) */
+  document.querySelectorAll(".genbtn").forEach(b => b.disabled = !genState.consent);
+}
+document.querySelectorAll(".consentCheck").forEach(c =>
+  c.addEventListener("change", () => {
+    genState.consent = !!c.checked;
+    try { localStorage.setItem("cc_consent", genState.consent ? "1" : "0"); } catch(e){}
+    refreshConsent(); // syncs the other screen's checkbox too
+  }));
+
+/* ---------- Preview counter (monetization hook, count-only in beta) ---------- */
+function updateGenCount(){
+  document.querySelectorAll(".genCount").forEach(el => {
+    let s = t().genUsed.replace("{n}", genState.used);
+    if (genState.used >= CONFIG.FREE_PREVIEW_LIMIT)
+      s += " " + t().genLimitNote.replace("{limit}", CONFIG.FREE_PREVIEW_LIMIT);
+    el.textContent = s;
+  });
+}
+
+/* ---------- Photo → data URL for the provider (max 1024px, JPEG) ---------- */
+function photoDataUrl(){
+  const img = state.img; if (!img) return "";
+  const scale = Math.min(1, 1024 / Math.max(img.naturalWidth, img.naturalHeight));
+  const cv = document.createElement("canvas");
+  cv.width = Math.max(1, Math.round(img.naturalWidth * scale));
+  cv.height = Math.max(1, Math.round(img.naturalHeight * scale));
+  cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+  return cv.toDataURL("image/jpeg", 0.85);
+}
+
+/* ---------- Before/after: rendered ONLY with a provider-returned image ---------- */
+function renderCompare(box, origUrl, genUrl){
+  const d = t();
+  box.innerHTML = "";
+  const wrap = document.createElement("div"); wrap.className = "bacmp";
+  [[origUrl, d.baBefore, "balab"], [genUrl, d.baAfter, "balab alt"]].forEach(([src, label, cls]) => {
+    const fig = document.createElement("div"); fig.className = "bafig";
+    const im = document.createElement("img"); im.src = src; im.alt = label;
+    const lb = document.createElement("span"); lb.className = cls; lb.textContent = label;
+    fig.appendChild(im); fig.appendChild(lb); wrap.appendChild(fig);
+  });
+  const note = document.createElement("p"); note.className = "banote"; note.textContent = d.baNote;
+  box.appendChild(wrap); box.appendChild(note);
+}
+function showGenStatus(el, msg){
+  if (!el) return;
+  el.textContent = msg; el.hidden = false;
+}
+
+/* ---------- One click flow for all three frameworks ---------- */
+async function runPreview(kind, promptKey, zone){
+  const d = t();
+  if (!genState.consent) { showGenStatus(zone.statusEl, d.genNeedConsent); return; }
+  if (!state.img) { showGenStatus(zone.statusEl, d.errNoPhoto); return; }
+  if (activeProvider().id === "none") { showGenStatus(zone.statusEl, d.genOff); return; }
+  zone.btn.disabled = true;
+  showGenStatus(zone.statusEl, d.genWorking);
+  try {
+    const res = await generatePreview({ imageDataUrl: photoDataUrl(), kind, promptKey });
+    if (res.status === "ok" && res.imageUrl) {
+      genState.used++;               // count only real, returned previews
+      updateGenCount();
+      renderCompare(zone.compareEl, state.imgURL, res.imageUrl);
+      zone.statusEl.hidden = true;
+    } else if (res.status === "unavailable") {
+      showGenStatus(zone.statusEl, d.genOff);
+    } else {
+      showGenStatus(zone.statusEl, d.genError);
+    }
+  } catch(e) {
+    showGenStatus(zone.statusEl, d.genError);
+  } finally {
+    zone.btn.disabled = !genState.consent;
+  }
+}
+$("#btnGenOutfit").addEventListener("click", () =>
+  runPreview("outfit", "top-fix", { btn: $("#btnGenOutfit"),
+    statusEl: $("#genStatusOutfit"), compareEl: $("#genCompareOutfit") }));
+$("#btnGenMakeup").addEventListener("click", () =>
+  runPreview("makeup", "makeup-map", { btn: $("#btnGenMakeup"),
+    statusEl: $("#genStatusMakeup"), compareEl: $("#genCompareMakeup") }));
+/* hair style cards are rendered dynamically — delegate from #hairOut.
+   (Buttons inside the blurred lock area can't be clicked at all:
+   .locked sets pointer-events:none, which is the intended behaviour.) */
+$("#hairOut").addEventListener("click", ev => {
+  const b = ev.target.closest(".genbtn-hair"); if (!b) return;
+  const card = b.closest(".stylecard"); if (!card) return;
+  runPreview("hair", Number(b.dataset.idx), { btn: b,
+    statusEl: card.querySelector(".genstatus"), compareEl: card.querySelector(".gencompare") });
 });
 
 /* ---------- Init ---------- */
