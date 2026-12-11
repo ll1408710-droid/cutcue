@@ -83,6 +83,23 @@
     background:var(--bg);border-radius:10px;padding:10px}
   .copybtn{border:0;border-radius:12px;background:var(--ink);color:#fff;font-size:16px;
     font-weight:800;padding:13px 22px;cursor:pointer}
+  .detail{margin-top:12px}
+  .actRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+  .actBtn{border:0;border-radius:14px;background:var(--ink);color:#fff;font-size:15.5px;
+    font-weight:900;padding:16px 6px;cursor:pointer;line-height:1.3}
+  .actBtn.locked{background:#d8d2c4;color:#8a8271}
+  .actBtn:active{transform:scale(.98)}
+  .actBtn:disabled{opacity:.55;cursor:wait}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:14px;margin-top:12px;text-align:center}
+  .panel img{width:100%;border-radius:12px;display:block}
+  .panelHint{font-size:14.5px;font-weight:700;color:var(--mut);margin-top:10px}
+  .panelMsg{font-size:15.5px;font-weight:800;margin:4px 0 10px}
+  .panelFoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  .miniBtn{border:0;border-radius:10px;background:var(--teal);color:#fff;font-size:15px;
+    font-weight:800;padding:10px 18px;cursor:pointer}
+  .scriptTxt{font-size:20px;line-height:1.55;font-weight:700;text-align:left;margin-bottom:14px}
+  .unlock .perks{color:var(--teal-d);font-size:15px;margin-top:8px}
   .again{display:block;margin:20px auto 0;border:0;background:none;color:var(--mut);
     font-size:15px;font-weight:700;cursor:pointer;text-decoration:underline}
 </style>
@@ -140,8 +157,30 @@
       <div class="cells" id="cells"></div>
     </div>
     <div class="tagcard" id="tagCard" hidden></div>
+    <div class="detail" id="detailBox" hidden>
+      <div class="actRow">
+        <button class="actBtn" id="btnPoster" type="button"></button>
+        <button class="actBtn" id="btnAngles" type="button"></button>
+        <button class="actBtn" id="btnScript" type="button"></button>
+      </div>
+      <div class="panel" id="posterBox" hidden>
+        <img id="posterImg" alt="CutCue poster">
+        <div class="panelHint" id="posterHint"></div>
+      </div>
+      <div class="panel" id="anglesBox" hidden>
+        <div class="panelMsg" id="anglesMsg"></div>
+        <img id="anglesImg" alt="Front, sides and back view">
+        <div class="panelFoot"><span class="aitag">AI generated</span>
+          <button class="miniBtn" id="btnAnglesRetry" type="button" hidden></button></div>
+      </div>
+      <div class="panel" id="scriptBox" hidden>
+        <div class="scriptTxt" id="scriptTxt"></div>
+        <button class="copybtn" id="btnScriptCopy" type="button"></button>
+      </div>
+    </div>
     <div class="unlock" id="unlockBox">
       <p id="unlockLine"></p>
+      <p class="perks" id="unlockPerks"></p>
       <input type="email" id="email" autocomplete="email" inputmode="email">
       <button class="bigbtn" id="btnUnlock" type="button"></button>
       <div class="formmsg" id="formMsg"></div>
@@ -165,7 +204,7 @@ const CONFIG = {
   TOTAL_SPOTS: 50,
   SITE_URL: "https://ll1408710-droid.github.io/cutcue/"
 };
-const DATA = {"female":[{"name":{"en":"Sleek chin-length bob","pt":"Bob liso na altura do queixo","zh":"利落齐下巴Bob"},"why":{"en":"Frames your chin, sharpens your jawline","pt":"Emoldura o queixo, afina o maxilar","zh":"框住下巴，脸型更利落"},"tell":{"en":"Chin length, one clean line, no layers","pt":"Na altura do queixo, linha única","zh":"齐下巴一刀切，不要层次"},"effort":2,"shapes":["round","heart","oval"],"color":0,"prompt":"sleek chin-length bob with a clean sharp line, centre part, glossy straight finish"},{"name":{"en":"Pixie with height","pt":"Pixie com altura","zh":"高颅顶精灵短发"},"why":{"en":"Height on top lengthens your face","pt":"Altura no topo alonga o rosto","zh":"头顶增高，脸显长"},"tell":{"en":"Textured top 6–8 cm, tapered sides","pt":"Topo 6–8 cm texturizado, laterais curtas","zh":"头顶6–8cm打薄，两侧收紧"},"effort":1,"shapes":["round","oval","heart"],"color":0,"prompt":"textured pixie cut with height and volume on top, tapered sides, wispy fringe"},{"name":{"en":"Long mermaid waves","pt":"Ondas longas de sereia","zh":"长发大波浪"},"why":{"en":"Soft waves soften strong angles","pt":"Ondas suaves suavizam ângulos fortes","zh":"柔软大波浪，柔化硬朗线条"},"tell":{"en":"Keep length, layers in last third","pt":"Manter o comprimento, camadas nas pontas","zh":"保留长度，发尾三分之一打层次"},"effort":2,"shapes":["oval","square","heart"],"color":0,"prompt":"long mermaid waves past the chest, soft loose curls, centre part, glossy finish"},{"name":{"en":"Sleek high ponytail","pt":"Rabo de cavalo alto sleek","zh":"利落高马尾"},"why":{"en":"Lifts your whole face, shows cheekbones","pt":"Levanta o rosto, mostra as maçãs","zh":"整脸提拉，露出颧骨下颌线"},"tell":{"en":"Smooth crown, one clean tail","pt":"Topo liso, rabo único e limpo","zh":"头顶梳光滑，一束干净马尾"},"effort":1,"shapes":["round","oval","square"],"color":0,"prompt":"sleek high ponytail pulled up tight, smooth crown, long straight tail, face fully open"},{"name":{"en":"Blunt bangs + long straight","pt":"Franja reta + longo liso","zh":"齐刘海长直发"},"why":{"en":"Fringe makes your eyes the focus","pt":"A franja destaca seus olhos","zh":"刘海让眼睛成为焦点"},"tell":{"en":"Full fringe above brows, cut dry","pt":"Franja reta acima das sobrancelhas","zh":"眉上齐刘海，干发修剪"},"effort":2,"shapes":["oval","heart"],"color":0,"prompt":"long pin-straight hair with full blunt bangs across the forehead, glass-hair shine"},{"name":{"en":"Wolf-cut shag","pt":"Wolf cut shag","zh":"狼尾鲻鱼头"},"why":{"en":"Choppy layers add volume and attitude","pt":"Camadas repicadas dão volume e atitude","zh":"碎层次增蓬松，有态度"},"tell":{"en":"Heavy top layers, flipped point-cut ends","pt":"Camadas no topo, pontas viradas","zh":"头顶重层次，发尾外翻"},"effort":2,"shapes":["round","square","oval"],"color":0,"prompt":"wolf cut shag with choppy layers, curtain fringe, textured flipped ends at the shoulders"},{"name":{"en":"French curly bob","pt":"Bob cacheado francês","zh":"法式羊毛卷Bob"},"why":{"en":"Curls melt strong jaw lines","pt":"Cachos suavizam maxilar forte","zh":"卷发柔化硬朗下颌线"},"tell":{"en":"Jaw length, cut dry curl by curl","pt":"Na mandíbula, cortar seco cacho a cacho","zh":"齐下巴，干发逐缕剪"},"effort":1,"shapes":["square","oval","round"],"color":0,"prompt":"french curly bob at jaw length, soft defined curls, wispy fringe, romantic volume"},{"name":{"en":"Milk-tea brown balayage","pt":"Balayage marrom chá com leite","zh":"奶茶棕渐变染"},"why":{"en":"Warm gradient brightens your skin","pt":"Gradiente quente ilumina a pele","zh":"暖色渐变，提亮肤色"},"tell":{"en":"Balayage mid-length down, natural roots","pt":"Balayage do meio para baixo","zh":"中段以下渐变，发根保留自然"},"effort":2,"shapes":["round","oval","square","heart"],"color":1,"prompt":"milk-tea brown balayage colour, soft gradient from darker roots to warm beige-brown ends, clearly warm colour, glossy waves"},{"name":{"en":"Cool ash face-framing highlights","pt":"Mechas frontais cinza frio","zh":"冷茶灰脸侧挑染"},"why":{"en":"Icy front pieces brighten your face","pt":"Mechas frias na frente iluminam o rosto","zh":"脸侧冷灰，提亮面部"},"tell":{"en":"Ash highlights front only, dark base","pt":"Mechas cinza só na frente","zh":"只挑染前区，底色保持深色"},"effort":3,"shapes":["round","heart","oval"],"color":1,"prompt":"collarbone hair with cool ash-grey face-framing highlights around the front, icy cool tone strands, soft layers, natural dark base colour"}],"male":[{"name":{"en":"Buzz cut","pt":"Buzz cut","zh":"利落圆寸"},"why":{"en":"Clean reset, jawline does the work","pt":"Reset limpo, maxilar em destaque","zh":"干净利落，下颌线撑全场"},"tell":{"en":"Uniform short top, tapered edges","pt":"Topo curto uniforme, bordas em degradê","zh":"头顶统一短，两侧渐变"},"effort":1,"shapes":["oval","square","round"],"color":0,"prompt":"short buzz cut all over with a clean hairline and tapered neckline, very neat"},{"name":{"en":"Faux hawk","pt":"Faux hawk","zh":"飞机头"},"why":{"en":"Raised centre adds height and edge","pt":"Centro elevado alonga e marca","zh":"中间增高，脸显长有型"},"tell":{"en":"Centre 5–7 cm, sides faded tight","pt":"Centro 5–7 cm, laterais bem curtas","zh":"中间5–7cm，两侧铲紧"},"effort":2,"shapes":["round","oval"],"color":0,"prompt":"faux hawk with spiky textured centre strip, faded sides, sharp clean edges"},{"name":{"en":"Korean two-block fringe","pt":"Two-block coreano com franja","zh":"韩式碎盖两边铲"},"why":{"en":"Fringe softens a wide forehead","pt":"Franja suaviza testa larga","zh":"刘海柔化宽额头"},"tell":{"en":"Top 7–9 cm forward, undercut sides","pt":"Topo 7–9 cm para frente, undercut","zh":"头顶7–9cm向前，两边铲短"},"effort":2,"shapes":["heart","oval","round"],"color":0,"prompt":"Korean two-block haircut, textured fringe falling forward, undercut sides, soft volume on top"},{"name":{"en":"Man bun / top knot","pt":"Coque masculino (man bun)","zh":"武士头丸子头"},"why":{"en":"Tied up, face fully open, confident","pt":"Preso, rosto aberto e confiante","zh":"扎起来脸全露，自信"},"tell":{"en":"Grow top 15 cm+, tapered sides","pt":"Topo 15 cm+, laterais em degradê","zh":"头顶留15cm+，两侧收紧"},"effort":2,"shapes":["oval","square","heart"],"color":0,"prompt":"man bun top knot with long hair tied up, tapered sides, clean hairline, beard-free neat look"},{"name":{"en":"Textured perm top","pt":"Permanente texturizado no topo","zh":"纹理烫蓬松顶"},"why":{"en":"Perm volume makes flat hair look thicker","pt":"Volume do permanente engrossa fios finos","zh":"烫出蓬松，细软发显厚"},"tell":{"en":"Perm on top only, clean fade","pt":"Permanente só no topo, fade limpo","zh":"只烫头顶，下面渐变干净"},"effort":1,"shapes":["round","heart","oval"],"color":0,"prompt":"textured perm on top with soft loose curls, mid fade sides, natural matte finish"},{"name":{"en":"Hard-part undercut","pt":"Undercut com risca marcada","zh":"刻线侧分油头"},"why":{"en":"Shaved part line, instant sharpness","pt":"Risca marcada, nitidez imediata","zh":"刻线一划，立刻锋利"},"tell":{"en":"Hard part shaved, top swept over","pt":"Risca raspada, topo penteado de lado","zh":"刻线剃净，头顶侧梳"},"effort":2,"shapes":["square","oval","round"],"color":0,"prompt":"undercut with a hard part line shaved in, top swept to the side, sharp contrast"},{"name":{"en":"Wolf mullet","pt":"Wolf mullet médio","zh":"狼尾中长发"},"why":{"en":"Back length balances a narrow chin","pt":"Comprimento atrás equilibra queixo estreito","zh":"后面留长，平衡窄下巴"},"tell":{"en":"Layered top, longer tapered back","pt":"Topo em camadas, trás mais longo","zh":"头顶打层次，后面留长收尾"},"effort":2,"shapes":["heart","oval","square"],"color":0,"prompt":"medium wolf mullet with layered top, textured fringe, longer tapered back, edgy silhouette"},{"name":{"en":"Silver-grey highlights","pt":"Mechas prateadas","zh":"银灰挑染"},"why":{"en":"Silver streaks read premium and deliberate","pt":"Mechas prateadas, visual premium","zh":"银灰挑染，高级醒目"},"tell":{"en":"Highlights on top, fade stays natural","pt":"Mechas no topo, fade natural","zh":"只挑染头顶，渐变保持自然"},"effort":3,"shapes":["oval","square","round"],"color":1,"prompt":"icy silver-grey highlights through a textured top with faded sides, cool metallic streaks, clearly cool silver colour"},{"name":{"en":"Warm linen-blond dye","pt":"Tintura loiro linho quente","zh":"亚麻金染发"},"why":{"en":"Warm blond brightens your whole face","pt":"Loiro quente ilumina o rosto todo","zh":"暖金发色，整脸提亮"},"tell":{"en":"Full warm blond, deeper roots","pt":"Loiro linho total, raiz mais escura","zh":"全头暖亚麻金，发根稍深"},"effort":3,"shapes":["heart","oval","round"],"color":1,"prompt":"warm linen-blond dyed textured crop, golden warm tone all over, clearly warm blonde colour, tapered sides"}]};
+const DATA = {"female":[{"name":{"en":"Sleek chin-length bob","pt":"Bob liso na altura do queixo","zh":"利落齐下巴Bob"},"why":{"en":"Frames your chin, sharpens your jawline","pt":"Emoldura o queixo, afina o maxilar","zh":"框住下巴，脸型更利落"},"tell":{"en":"Chin length, one clean line, no layers","pt":"Na altura do queixo, linha única","zh":"齐下巴一刀切，不要层次"},"effort":2,"shapes":["round","heart","oval"],"color":0,"prompt":"sleek chin-length bob with a clean sharp line, centre part, glossy straight finish","script":{"en":"Hi! Sleek bob right at chin length, one clean line all around, no layers, centre part. Please keep the ends sharp and slightly tucked under. At home I'll flat-iron it smooth.","pt":"Oi! Bob liso na altura do queixo, linha única ao redor, sem camadas, repartido no meio. Pontas bem retas, levemente viradas para dentro. Em casa passo chapinha para deixar liso.","zh":"你好，我想剪齐下巴的利落Bob，四周一刀切、不要层次，中分。发尾剪整齐、稍微内扣。回家我会用直板夹拉直。"}},{"name":{"en":"Pixie with height","pt":"Pixie com altura","zh":"高颅顶精灵短发"},"why":{"en":"Height on top lengthens your face","pt":"Altura no topo alonga o rosto","zh":"头顶增高，脸显长"},"tell":{"en":"Textured top 6–8 cm, tapered sides","pt":"Topo 6–8 cm texturizado, laterais curtas","zh":"头顶6–8cm打薄，两侧收紧"},"effort":1,"shapes":["round","oval","heart"],"color":0,"prompt":"textured pixie cut with height and volume on top, tapered sides, wispy fringe","script":{"en":"Hi! Textured pixie, please — top 6–8 cm with height and volume, sides tapered tight, wispy fringe. Keep the neckline clean. I'll style it with a little wax, pushed up.","pt":"Oi! Pixie texturizado, por favor: topo com 6–8 cm, altura e volume, laterais bem curtas, franja desfiada. Nuca limpa. Finalizo com um pouco de cera, levantando o topo.","zh":"你好，我想剪高颅顶精灵短发：头顶留6–8厘米、打薄出蓬松感，两侧收紧，碎刘海，后颈修干净。回家抹一点发蜡把头顶抓起来。"}},{"name":{"en":"Long mermaid waves","pt":"Ondas longas de sereia","zh":"长发大波浪"},"why":{"en":"Soft waves soften strong angles","pt":"Ondas suaves suavizam ângulos fortes","zh":"柔软大波浪，柔化硬朗线条"},"tell":{"en":"Keep length, layers in last third","pt":"Manter o comprimento, camadas nas pontas","zh":"保留长度，发尾三分之一打层次"},"effort":2,"shapes":["oval","square","heart"],"color":0,"prompt":"long mermaid waves past the chest, soft loose curls, centre part, glossy finish","script":{"en":"Hi! Keep my length, please — just trim the ends and add soft layers in the last third for loose waves. Centre part, no fringe. I'll curl it with a big-barrel iron at home.","pt":"Oi! Quero manter o comprimento: só aparar as pontas e fazer camadas suaves no último terço para ondas soltas. Repartido no meio, sem franja. Em casa faço ondas com modelador largo.","zh":"你好，长度保留，只修发尾，发尾三分之一打柔和层次，方便烫大波浪。中分，不要刘海。回家我用大卷棒自己卷。"}},{"name":{"en":"Sleek high ponytail","pt":"Rabo de cavalo alto sleek","zh":"利落高马尾"},"why":{"en":"Lifts your whole face, shows cheekbones","pt":"Levanta o rosto, mostra as maçãs","zh":"整脸提拉，露出颧骨下颌线"},"tell":{"en":"Smooth crown, one clean tail","pt":"Topo liso, rabo único e limpo","zh":"头顶梳光滑，一束干净马尾"},"effort":1,"shapes":["round","oval","square"],"color":0,"prompt":"sleek high ponytail pulled up tight, smooth crown, long straight tail, face fully open","script":{"en":"Hi! I wear a sleek high ponytail most days. Please trim the ends straight, keep the sides long enough to pull back smoothly, and tidy baby hairs at the hairline. No layers near the face.","pt":"Oi! Uso rabo de cavalo alto quase todo dia. Apare as pontas retas, mantenha as laterais longas para prender liso e limpe os fiozinhos da testa. Sem camadas perto do rosto.","zh":"你好，我平时扎利落高马尾。麻烦发尾修齐，两侧留够长度能梳光滑扎起，发际线碎发修干净，脸边不要打层次。"}},{"name":{"en":"Blunt bangs + long straight","pt":"Franja reta + longo liso","zh":"齐刘海长直发"},"why":{"en":"Fringe makes your eyes the focus","pt":"A franja destaca seus olhos","zh":"刘海让眼睛成为焦点"},"tell":{"en":"Full fringe above brows, cut dry","pt":"Franja reta acima das sobrancelhas","zh":"眉上齐刘海，干发修剪"},"effort":2,"shapes":["oval","heart"],"color":0,"prompt":"long pin-straight hair with full blunt bangs across the forehead, glass-hair shine","script":{"en":"Hi! Long straight hair with full blunt bangs just above the brows — please cut the fringe dry so it doesn't jump up. Keep the length, ends blunt. I'll flat-iron it glass-smooth.","pt":"Oi! Cabelo longo liso com franja reta cheia logo acima das sobrancelhas — corte a franja seca para não subir. Manter o comprimento, pontas retas. Em casa passo chapinha.","zh":"你好，我想留长直发加眉上齐刘海，刘海麻烦干发剪，免得缩上去。长度保留，发尾一刀切。回家用直板夹拉成玻璃发。"}},{"name":{"en":"Wolf-cut shag","pt":"Wolf cut shag","zh":"狼尾鲻鱼头"},"why":{"en":"Choppy layers add volume and attitude","pt":"Camadas repicadas dão volume e atitude","zh":"碎层次增蓬松，有态度"},"tell":{"en":"Heavy top layers, flipped point-cut ends","pt":"Camadas no topo, pontas viradas","zh":"头顶重层次，发尾外翻"},"effort":2,"shapes":["round","square","oval"],"color":0,"prompt":"wolf cut shag with choppy layers, curtain fringe, textured flipped ends at the shoulders","script":{"en":"Hi! Wolf-cut shag, please: heavy choppy layers on top, curtain fringe, ends point-cut and flipped out at the shoulders. Keep the length. I'll scrunch in texture cream and air-dry.","pt":"Oi! Wolf cut, por favor: camadas repicadas e pesadas no topo, franja cortina, pontas desfiadas viradas para fora na altura dos ombros. Manter o comprimento. Finalizo com creme texturizador.","zh":"你好，我想剪狼尾鲻鱼头：头顶重层次打碎，八字刘海，发尾剪尖外翻，到肩膀长度。回家抹造型乳抓出纹理、自然晾干。"}},{"name":{"en":"French curly bob","pt":"Bob cacheado francês","zh":"法式羊毛卷Bob"},"why":{"en":"Curls melt strong jaw lines","pt":"Cachos suavizam maxilar forte","zh":"卷发柔化硬朗下颌线"},"tell":{"en":"Jaw length, cut dry curl by curl","pt":"Na mandíbula, cortar seco cacho a cacho","zh":"齐下巴，干发逐缕剪"},"effort":1,"shapes":["square","oval","round"],"color":0,"prompt":"french curly bob at jaw length, soft defined curls, wispy fringe, romantic volume","script":{"en":"Hi! French curly bob at jaw length. Please cut it dry, curl by curl, so the shape sits right, with a wispy fringe. I'll use curl cream and diffuse — no brushing.","pt":"Oi! Bob cacheado francês na altura da mandíbula. Corte seco, cacho a cacho, para o formato assentar, com franja desfiada. Uso creme para cachos e difusor, sem escovar.","zh":"你好，我想剪齐下巴的法式羊毛卷Bob，麻烦干发逐缕剪，形状才准，带一点碎刘海。回家抹卷发乳烘干，不梳头。"}},{"name":{"en":"Milk-tea brown balayage","pt":"Balayage marrom chá com leite","zh":"奶茶棕渐变染"},"why":{"en":"Warm gradient brightens your skin","pt":"Gradiente quente ilumina a pele","zh":"暖色渐变，提亮肤色"},"tell":{"en":"Balayage mid-length down, natural roots","pt":"Balayage do meio para baixo","zh":"中段以下渐变，发根保留自然"},"effort":2,"shapes":["round","oval","square","heart"],"color":1,"prompt":"milk-tea brown balayage colour, soft gradient from darker roots to warm beige-brown ends, clearly warm colour, glossy waves","script":{"en":"Hi! Milk-tea brown balayage, please: keep my natural roots, gradient from mid-length down to warm beige-brown ends. Soft waves to finish. I'll use purple shampoo once a week.","pt":"Oi! Balayage marrom chá com leite: manter a raiz natural, degradê do meio para baixo até pontas bege quentes. Finalizar com ondas suaves. Uso shampoo roxo uma vez por semana.","zh":"你好，我想染奶茶棕渐变：发根保留自然色，中段以下渐变到暖奶茶棕，发尾最浅。做完烫个柔和大波浪。回家每周用一次去黄洗发水。"}},{"name":{"en":"Cool ash face-framing highlights","pt":"Mechas frontais cinza frio","zh":"冷茶灰脸侧挑染"},"why":{"en":"Icy front pieces brighten your face","pt":"Mechas frias na frente iluminam o rosto","zh":"脸侧冷灰，提亮面部"},"tell":{"en":"Ash highlights front only, dark base","pt":"Mechas cinza só na frente","zh":"只挑染前区，底色保持深色"},"effort":3,"shapes":["round","heart","oval"],"color":1,"prompt":"collarbone hair with cool ash-grey face-framing highlights around the front, icy cool tone strands, soft layers, natural dark base colour","script":{"en":"Hi! Cool ash face-framing highlights, please — icy strands only around the front, dark natural base everywhere else, collarbone length with soft layers. I'll tone it cool at home.","pt":"Oi! Mechas frontais cinza frio: fios gelados só ao redor do rosto, base escura natural no resto, comprimento na clavícula com camadas suaves. Mantenho o tom frio em casa.","zh":"你好，我想做冷茶灰脸侧挑染：只挑染脸周围前区，冰灰色，其余保持深色底，长度到锁骨、柔和层次。回家用固色护发素保持冷调。"}}],"male":[{"name":{"en":"Buzz cut","pt":"Buzz cut","zh":"利落圆寸"},"why":{"en":"Clean reset, jawline does the work","pt":"Reset limpo, maxilar em destaque","zh":"干净利落，下颌线撑全场"},"tell":{"en":"Uniform short top, tapered edges","pt":"Topo curto uniforme, bordas em degradê","zh":"头顶统一短，两侧渐变"},"effort":1,"shapes":["oval","square","round"],"color":0,"prompt":"short buzz cut all over with a clean hairline and tapered neckline, very neat","script":{"en":"Hi! Buzz cut all over, uniform short on top, tapered edges and a clean hairline and neckline. Nothing fancy — just neat. I'll maintain it every two weeks.","pt":"Oi! Buzz cut geral: topo curto e uniforme, laterais em degradê, contorno e nuca limpos. Nada elaborado, só bem feito. Mantenho a cada duas semanas.","zh":"你好，我想剪利落圆寸：头顶统一推短，两侧渐变，发际线和后颈修干净。不用花哨，整齐就行。两周修一次。"}},{"name":{"en":"Faux hawk","pt":"Faux hawk","zh":"飞机头"},"why":{"en":"Raised centre adds height and edge","pt":"Centro elevado alonga e marca","zh":"中间增高，脸显长有型"},"tell":{"en":"Centre 5–7 cm, sides faded tight","pt":"Centro 5–7 cm, laterais bem curtas","zh":"中间5–7cm，两侧铲紧"},"effort":2,"shapes":["round","oval"],"color":0,"prompt":"faux hawk with spiky textured centre strip, faded sides, sharp clean edges","script":{"en":"Hi! Faux hawk, please: centre strip 5–7 cm, textured and spiky, sides faded tight, sharp clean edges. I'll push the centre up with matte wax.","pt":"Oi! Faux hawk: faixa central de 5–7 cm, texturizada e espetada, laterais bem curtas em fade, contornos marcados. Levanto o centro com cera fosca.","zh":"你好，我想剪飞机头：中间留5–7厘米、打碎抓出尖，两侧铲紧渐变，边缘修锋利。回家用哑光发蜡把中间抓起来。"}},{"name":{"en":"Korean two-block fringe","pt":"Two-block coreano com franja","zh":"韩式碎盖两边铲"},"why":{"en":"Fringe softens a wide forehead","pt":"Franja suaviza testa larga","zh":"刘海柔化宽额头"},"tell":{"en":"Top 7–9 cm forward, undercut sides","pt":"Topo 7–9 cm para frente, undercut","zh":"头顶7–9cm向前，两边铲短"},"effort":2,"shapes":["heart","oval","round"],"color":0,"prompt":"Korean two-block haircut, textured fringe falling forward, undercut sides, soft volume on top","script":{"en":"Hi! Korean two-block: top 7–9 cm falling forward as a textured fringe, sides undercut short but not skin-faded. Keep volume on top. I'll blow-dry forward and use light wax.","pt":"Oi! Two-block coreano: topo de 7–9 cm caindo para frente como franja texturizada, laterais em undercut curto, sem fade raspado. Manter volume no topo. Seco para frente e uso cera leve.","zh":"你好，我想剪韩式碎盖：头顶留7–9厘米向前盖、打碎成碎刘海，两边铲短但不要铲到露头皮，头顶保留蓬松。回家向前吹干、抹少量发蜡。"}},{"name":{"en":"Man bun / top knot","pt":"Coque masculino (man bun)","zh":"武士头丸子头"},"why":{"en":"Tied up, face fully open, confident","pt":"Preso, rosto aberto e confiante","zh":"扎起来脸全露，自信"},"tell":{"en":"Grow top 15 cm+, tapered sides","pt":"Topo 15 cm+, laterais em degradê","zh":"头顶留15cm+，两侧收紧"},"effort":2,"shapes":["oval","square","heart"],"color":0,"prompt":"man bun top knot with long hair tied up, tapered sides, clean hairline, beard-free neat look","script":{"en":"Hi! I'm growing the top out for a man bun — keep 15 cm plus on top, just clean the ends, taper the sides and neckline. Don't take length off the top.","pt":"Oi! Estou deixando o topo crescer para coque: manter 15 cm ou mais no topo, só limpar as pontas, laterais e nuca em degradê. Não tire comprimento do topo.","zh":"你好，我在留武士头：头顶留15厘米以上，只修发尾，两侧和后颈渐变收紧。头顶长度千万别剪短。"}},{"name":{"en":"Textured perm top","pt":"Permanente texturizado no topo","zh":"纹理烫蓬松顶"},"why":{"en":"Perm volume makes flat hair look thicker","pt":"Volume do permanente engrossa fios finos","zh":"烫出蓬松，细软发显厚"},"tell":{"en":"Perm on top only, clean fade","pt":"Permanente só no topo, fade limpo","zh":"只烫头顶，下面渐变干净"},"effort":1,"shapes":["round","heart","oval"],"color":0,"prompt":"textured perm on top with soft loose curls, mid fade sides, natural matte finish","script":{"en":"Hi! Textured perm on top only, soft loose curls, mid fade on the sides, natural matte finish. Keep the fringe light. I'll scrunch in curl cream, no combing.","pt":"Oi! Permanente texturizado só no topo, cachos suaves e soltos, fade médio nas laterais, acabamento fosco natural. Franja leve. Uso creme para cachos, sem pentear.","zh":"你好，我想只烫头顶纹理：松软大卷，两侧中渐变，哑光自然感，刘海轻一点。回家抹卷发乳抓一抓，不梳。"}},{"name":{"en":"Hard-part undercut","pt":"Undercut com risca marcada","zh":"刻线侧分油头"},"why":{"en":"Shaved part line, instant sharpness","pt":"Risca marcada, nitidez imediata","zh":"刻线一划，立刻锋利"},"tell":{"en":"Hard part shaved, top swept over","pt":"Risca raspada, topo penteado de lado","zh":"刻线剃净，头顶侧梳"},"effort":2,"shapes":["square","oval","round"],"color":0,"prompt":"undercut with a hard part line shaved in, top swept to the side, sharp contrast","script":{"en":"Hi! Undercut with a hard part shaved in, top swept to the side, sharp contrast between top and sides. Clean up the sideburns. I'll comb it over with pomade.","pt":"Oi! Undercut com risca marcada raspada, topo penteado de lado, contraste forte entre topo e laterais. Costeletas limpas. Penteio com pomada.","zh":"你好，我想剪刻线侧分：分界线剃出刻线，头顶向侧面梳，上下对比要明显，鬓角修干净。回家用发油侧梳定型。"}},{"name":{"en":"Wolf mullet","pt":"Wolf mullet médio","zh":"狼尾中长发"},"why":{"en":"Back length balances a narrow chin","pt":"Comprimento atrás equilibra queixo estreito","zh":"后面留长，平衡窄下巴"},"tell":{"en":"Layered top, longer tapered back","pt":"Topo em camadas, trás mais longo","zh":"头顶打层次，后面留长收尾"},"effort":2,"shapes":["heart","oval","square"],"color":0,"prompt":"medium wolf mullet with layered top, textured fringe, longer tapered back, edgy silhouette","script":{"en":"Hi! Medium wolf mullet: layered textured top, fringe in front, longer tapered back. Keep the back length — that's the point. I'll use texture powder for volume.","pt":"Oi! Wolf mullet médio: topo em camadas texturizado, franja na frente, trás mais longo e afunilado. Manter o comprimento atrás, é o charme. Uso pó texturizador para volume.","zh":"你好，我想剪狼尾中长发：头顶打层次、有刘海，后面留长收尾。后面长度别剪掉，那是重点。回家用蓬松粉抓体积。"}},{"name":{"en":"Silver-grey highlights","pt":"Mechas prateadas","zh":"银灰挑染"},"why":{"en":"Silver streaks read premium and deliberate","pt":"Mechas prateadas, visual premium","zh":"银灰挑染，高级醒目"},"tell":{"en":"Highlights on top, fade stays natural","pt":"Mechas no topo, fade natural","zh":"只挑染头顶，渐变保持自然"},"effort":3,"shapes":["oval","square","round"],"color":1,"prompt":"icy silver-grey highlights through a textured top with faded sides, cool metallic streaks, clearly cool silver colour","script":{"en":"Hi! Icy silver-grey highlights through the textured top only, faded sides kept natural. Cool metallic tone, no yellow. I'll use purple shampoo to keep it silver.","pt":"Oi! Mechas prateadas geladas só no topo texturizado, laterais em fade naturais. Tom metálico frio, sem amarelo. Uso shampoo roxo para manter o prata.","zh":"你好，我想只在头顶挑染银灰色，两侧渐变保持自然。颜色要冷银、不要发黄。回家用去黄洗发水保持银灰。"}},{"name":{"en":"Warm linen-blond dye","pt":"Tintura loiro linho quente","zh":"亚麻金染发"},"why":{"en":"Warm blond brightens your whole face","pt":"Loiro quente ilumina o rosto todo","zh":"暖金发色，整脸提亮"},"tell":{"en":"Full warm blond, deeper roots","pt":"Loiro linho total, raiz mais escura","zh":"全头暖亚麻金，发根稍深"},"effort":3,"shapes":["heart","oval","round"],"color":1,"prompt":"warm linen-blond dyed textured crop, golden warm tone all over, clearly warm blonde colour, tapered sides","script":{"en":"Hi! Warm linen-blond dye all over the textured crop, golden warm tone, roots slightly deeper, sides tapered. I'll use colour-safe shampoo so it doesn't fade fast.","pt":"Oi! Tintura loiro linho quente em todo o corte texturizado, tom dourado quente, raiz um pouco mais escura, laterais em degradê. Uso shampoo para cabelos tingidos.","zh":"你好，我想全头染暖亚麻金，带金色暖调，发根稍微深一点，两侧渐变。回家用护色洗发水，颜色掉得慢。"}}]};
 const T = {
 en:{h1:"One photo. Nine hairstyles. Pick yours.",spots:"Only {n} of 50 free beta spots left",
  spotsWait:"Beta is full — join the waitlist",spotsPlain:"Free beta — 50 spots",
@@ -182,7 +221,16 @@ en:{h1:"One photo. Nine hairstyles. Pick yours.",spots:"Only {n} of 50 free beta
  errEmail:"That email looks wrong — check it.",errNet:"Network hiccup — try again.",
  errNoFace:"No face found. Use a clear front selfie.",errPhoto:"Too dark or blurry. Retake in good light.",
  errFile:"That file is not a photo we can read.",genFail:"Generation failed. Tap retry — no fake results here.",
- retry:"Retry",again:"↺ New photo"},
+ retry:"Retry",again:"↺ Try another photo",
+ perks:"Unlock all 9 + 4 angles + poster + barber script",
+ btnPoster:"🖼 Save poster",btnAngles:"👀 Front · sides · back",
+ btnScriptF:"💬 Words for my stylist",btnScriptM:"💬 Words for my barber",
+ posterHead:"I picked this one. Which number wins?",
+ posterScan:"Scan to try your 9 hairstyles",
+ posterHint:"Long-press to save · share it anywhere",
+ posterFail:"Poster failed — tap again.",
+ anglesWait:"Creating front, sides & back… ~20s",
+ scriptCopy:"Copy script"},
 pt:{h1:"Uma foto. Nove cortes. Escolha o seu.",spots:"Restam só {n} de 50 vagas beta grátis",
  spotsWait:"Beta lotado — entre na lista de espera",spotsPlain:"Beta grátis — 50 vagas",
  consent:"Concordo em enviar minha foto à IA para criar meus cortes.",
@@ -198,7 +246,16 @@ pt:{h1:"Uma foto. Nove cortes. Escolha o seu.",spots:"Restam só {n} de 50 vagas
  errEmail:"Esse e-mail parece errado — confira.",errNet:"Falha de rede — tente de novo.",
  errNoFace:"Nenhum rosto encontrado. Use uma selfie de frente e nítida.",errPhoto:"Escura ou borrada demais. Tire em boa luz.",
  errFile:"Esse arquivo não é uma foto legível.",genFail:"A geração falhou. Toque em tentar de novo — sem resultados falsos.",
- retry:"Tentar de novo",again:"↺ Nova foto"},
+ retry:"Tentar de novo",again:"↺ Testar outra foto",
+ perks:"Desbloqueie os 9 + 4 ângulos + pôster + texto p/ barbeiro",
+ btnPoster:"🖼 Salvar pôster",btnAngles:"👀 Frente · lados · trás",
+ btnScriptF:"💬 Texto p/ cabeleireiro",btnScriptM:"💬 Texto p/ barbeiro",
+ posterHead:"Escolhi este. Qual número ganha?",
+ posterScan:"Escaneie e teste seus 9 cortes",
+ posterHint:"Pressione e segure para salvar e compartilhar",
+ posterFail:"O pôster falhou — toque de novo.",
+ anglesWait:"Criando frente, lados e trás… ~20s",
+ scriptCopy:"Copiar texto"},
 zh:{h1:"一张照片，9 款发型，挑你的。",spots:"免费内测名额只剩 {n} / 50",
  spotsWait:"内测已满 — 加入候补名单",spotsPlain:"免费内测 — 50 个名额",
  consent:"我同意把照片发给 AI 生成发型。",
@@ -214,12 +271,22 @@ zh:{h1:"一张照片，9 款发型，挑你的。",spots:"免费内测名额只�
  errEmail:"邮箱好像写错了，检查一下。",errNet:"网络卡了一下，再试一次。",
  errNoFace:"没找到人脸，请用清晰的正脸自拍。",errPhoto:"太暗或太糊，换个光线好的地方重拍。",
  errFile:"这个文件读不出照片。",genFail:"生成失败，点重试 — 这里不做假图。",
- retry:"重试",again:"↺ 换张照片"}
+ retry:"重试",again:"↺ 换一张照片再测",
+ perks:"解锁全部 9 款＋四角度＋海报＋理发师话术",
+ btnPoster:"🖼 保存海报",btnAngles:"👀 前后左右",
+ btnScriptF:"💬 给发型师的话",btnScriptM:"💬 给理发师的话",
+ posterHead:"我选了这款，你觉得几号好看？",
+ posterScan:"扫码测你的 9 款发型",
+ posterHint:"长按保存，发朋友圈",
+ posterFail:"海报生成失败，再点一次。",
+ anglesWait:"正在生成前后左右…约20秒",
+ scriptCopy:"复制话术"}
 };
 const $ = s => document.querySelector(s);
 let lang = "en", sb = null, spotsLeft = null;
 let photoImg = null, photoUrl = "", shape = "oval", pool = "female";
 let nine = [], unlocked = false, myCode = "", sel = -1, genBusy = false;
+let gridUrl = "", anglesCache = {}, anglesBusy = false, detailSel = -1;
 const refParam = (new URLSearchParams(location.search).get("ref") || "").toUpperCase();
 const refCode = /^CUT-[A-Z0-9]{6}$/.test(refParam) ? refParam : null;
 try { if (window.supabase) sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY); } catch(e){ sb = null; }
@@ -255,6 +322,7 @@ function applyLang(l){
   $("#creatingSub").textContent = d.creatingSub;
   $("#resTitle").textContent = d.resTitle;
   $("#unlockLine").textContent = d.unlockLine;
+  $("#unlockPerks").textContent = d.perks;
   $("#email").placeholder = d.emailPh;
   if (!$("#btnUnlock").disabled) $("#btnUnlock").textContent = d.unlockBtn;
   $("#btnCopy").textContent = d.copy;
@@ -427,7 +495,7 @@ function photoB64(){
 }
 async function startGen(p){
   if (genBusy) return;
-  pool = p; nine = pickNine(); sel = -1;
+  pool = p; nine = pickNine(); sel = -1; detailSel = -1; anglesCache = {};
   show("scr-gen");
   genBusy = true;
   try {
@@ -452,10 +520,12 @@ async function startGen(p){
   } finally { genBusy = false; }
 }
 function renderResult(imgUrl){
+  gridUrl = imgUrl;
   $("#beforeThumb").src = photoUrl;
   $("#gridImg").src = imgUrl;
   $("#genErr").style.display = "none";
   $("#tagCard").hidden = true;
+  $("#detailBox").hidden = true;
   $("#cells").innerHTML = nine.map((s, i) =>
     "<button type='button' class='cell' data-i='" + i + "' aria-label='" + (i+1) + ". " +
     s.name[lang].replace(/'/g, "") + "'><span class='num'>" + (i+1) + "</span></button>").join("");
@@ -505,6 +575,7 @@ function renderTag(i){
     "<div class='tag'><b>" + (pool === "male" ? d.tellM : d.tellF) + "</b><span>" + s.tell[lang] + "</span></div>" +
     "<div class='tag'><b>" + d.effort + "</b><span class='stars'>" + stars + "</span></div>";
   $("#tagCard").hidden = false;
+  renderDetail(i);
 }
 
 /* ---------- email unlock + invite (same backend as v9.4) ---------- */
@@ -553,6 +624,7 @@ $("#btnUnlock").addEventListener("click", async () => {
     }
     unlocked = true; myCode = res.referral_code;
     applyLock();
+    if (sel >= 0 && nine.length) renderTag(sel);
     const tpl = res.status === "existing" ? d.okOld : res.status === "waitlist" ? d.okWait : d.okNew;
     $("#inviteMsg").textContent = tpl.replace("{q}", res.queue_no);
     $("#inviteLink").textContent = CONFIG.SITE_URL + "?ref=" + myCode;
@@ -587,6 +659,315 @@ $("#btnCopy").addEventListener("click", async () => {
   setTimeout(() => { b.textContent = t().copy; }, 1600);
 });
 $("#btnAgain").addEventListener("click", () => show("scr-home"));
+
+/* Minimal QR encoder (byte mode, EC level M, versions 1-6, mask 0).
+   Self-contained, no external API. Returns array of rows of 0/1. */
+function qrMatrix(text){
+  var T={1:{ec:10,b:[16],al:[],rem:0},2:{ec:16,b:[28],al:[6,18],rem:7},
+         3:{ec:26,b:[44],al:[6,22],rem:7},4:{ec:18,b:[32,32],al:[6,26],rem:7},
+         5:{ec:24,b:[43,43],al:[6,30],rem:7},6:{ec:16,b:[27,27,27,27],al:[6,34],rem:7}};
+  var bytes=[]; for(var i=0;i<text.length;i++){var c=text.charCodeAt(i);
+    if(c<128)bytes.push(c);else if(c<2048){bytes.push(192|(c>>6),128|(c&63));}
+    else{bytes.push(224|(c>>12),128|((c>>6)&63),128|(c&63));}}
+  var ver=0,spec=null;
+  for(var v=1;v<=6;v++){var tot=T[v].b.reduce(function(a,x){return a+x;},0);
+    if(bytes.length<=tot-2){ver=v;spec=T[v];break;}}
+  if(!spec) throw new Error("qr-too-long");
+  var totalData=spec.b.reduce(function(a,x){return a+x;},0);
+  var bits=[];
+  function push(val,len){for(var i=len-1;i>=0;i--)bits.push((val>>>i)&1);}
+  push(4,4); push(bytes.length,8);
+  bytes.forEach(function(b){push(b,8);});
+  var cap=totalData*8;
+  push(0,Math.min(4,cap-bits.length));
+  while(bits.length%8)bits.push(0);
+  var pads=[0xEC,0x11],pi=0;
+  while(bits.length<cap){push(pads[pi++%2],8);}
+  var data=[];for(var i=0;i<bits.length;i+=8){var x=0;for(var j=0;j<8;j++)x=(x<<1)|bits[i+j];data.push(x);}
+  /* GF(256) + Reed-Solomon */
+  var EXP=new Array(512),LOG=new Array(256),x=1;
+  for(var i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11D;}
+  for(var i=255;i<512;i++)EXP[i]=EXP[i-255];
+  function gmul(a,b){return a&&b?EXP[LOG[a]+LOG[b]]:0;}
+  function rsDiv(n){var p=[0,0]; /* coefficients as exponents, x^n + ... */
+    var poly=[1];for(var i=0;i<n;i++){var np=new Array(poly.length+1).fill(0);
+      for(var j=0;j<poly.length;j++){np[j]^=gmul(poly[j],EXP[i]);np[j+1]^=poly[j];}poly=np;}
+    return poly;} /* poly[k] = coeff of x^k, leading coeff last */
+  function rsEcc(msg,n){var gen=rsDiv(n),res=new Array(n).fill(0);
+    msg.forEach(function(b){var f=b^res.shift();res.push(0);
+      for(var i=0;i<n;i++)res[i]^=gmul(gen[n-1-i],f);});
+    return res;}
+  var blocks=[],off=0;
+  spec.b.forEach(function(len){var blk=data.slice(off,off+len);off+=len;
+    blocks.push({d:blk,e:rsEcc(blk,spec.ec)});});
+  var out=[];
+  var maxLen=Math.max.apply(null,spec.b);
+  for(var i=0;i<maxLen;i++)blocks.forEach(function(bl){if(i<bl.d.length)out.push(bl.d[i]);});
+  for(var i=0;i<spec.ec;i++)blocks.forEach(function(bl){out.push(bl.e[i]);});
+  var finalBits=[];out.forEach(function(b){push2(finalBits,b,8);});
+  function push2(arr,val,len){for(var i=len-1;i>=0;i--)arr.push((val>>>i)&1);}
+  for(var i=0;i<spec.rem;i++)finalBits.push(0);
+  /* module placement */
+  var size=ver*4+17,mod=[],fn=[];
+  for(var r=0;r<size;r++){mod.push(new Array(size).fill(0));fn.push(new Array(size).fill(false));}
+  function setF(x,y,val){if(x>=0&&x<size&&y>=0&&y<size){mod[y][x]=val;fn[y][x]=true;}}
+  function finder(cx,cy){for(var dy=-4;dy<=4;dy++)for(var dx=-4;dx<=4;dx++){
+    var d=Math.max(Math.abs(dx),Math.abs(dy));
+    setF(cx+dx,cy+dy,(d!==2&&d!==4)?1:0);}}
+  finder(3,3);finder(size-4,3);finder(3,size-4);
+  for(var i=0;i<size;i++){if(!fn[6][i])setF(i,6,i%2===0?1:0);
+                          if(!fn[i][6])setF(6,i,i%2===0?1:0);}
+  spec.al.forEach(function(cx){spec.al.forEach(function(cy){
+    if(fn[cy][cx])return;
+    for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++)
+      setF(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1?1:0);});});
+  /* reserve format areas */
+  for(var i=0;i<9;i++){if(!fn[8][i])setF(i,8,0);if(!fn[i][8])setF(8,i,0);}
+  for(var i=0;i<8;i++){setF(size-1-i,8,0);setF(8,size-1-i,0);}
+  /* data zigzag, mask 0 */
+  var bi=0,up=true;
+  for(var right=size-1;right>=1;right-=2){
+    if(right===6)right=5;
+    for(var vert=0;vert<size;vert++){
+      var y=up?size-1-vert:vert;
+      for(var j=0;j<2;j++){var xx=right-j;
+        if(!fn[y][xx]){var bit=bi<finalBits.length?finalBits[bi++]:0;
+          if((xx+y)%2===0)bit^=1; mod[y][xx]=bit;}}
+    }
+    up=!up;
+  }
+  /* format bits: EC M (00) + mask 0 */
+  var fdata=0,rem=fdata;
+  for(var i=0;i<10;i++)rem=(rem<<1)^(((rem>>>9)&1)?0x537:0);
+  var fbits=((fdata<<10)|(rem&0x3FF))^0x5412;
+  function fb(i){return (fbits>>>i)&1;}
+  for(var i=0;i<=5;i++)setF(8,i,fb(i));
+  setF(8,7,fb(6));setF(8,8,fb(7));setF(7,8,fb(8));
+  for(var i=9;i<15;i++)setF(14-i,8,fb(i));
+  for(var i=0;i<8;i++)setF(size-1-i,8,fb(i));
+  for(var i=8;i<15;i++)setF(8,size-15+i,fb(i));
+  setF(8,size-8,1);
+  return mod;
+}
+
+/* ---------- v11: poster / 4 angles / barber script (unlock-only) ---------- */
+function goUnlock(){
+  $("#unlockBox").scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => { try { $("#email").focus({ preventScroll: true }); } catch(e){} }, 450);
+}
+function renderDetail(i){
+  const d = t();
+  const reset = i !== detailSel;
+  detailSel = i;
+  const lock = unlocked ? "" : "🔒 ";
+  [["#btnPoster", d.btnPoster], ["#btnAngles", d.btnAngles],
+   ["#btnScript", pool === "male" ? d.btnScriptM : d.btnScriptF]].forEach(([id, label]) => {
+    const b = $(id);
+    b.textContent = lock + label;
+    b.classList.toggle("locked", !unlocked);
+  });
+  $("#posterHint").textContent = d.posterHint;
+  $("#btnScriptCopy").textContent = d.scriptCopy;
+  $("#btnAnglesRetry").textContent = d.retry;
+  if (reset) {
+    $("#posterBox").hidden = true;
+    $("#scriptBox").hidden = true;
+    const cached = anglesCache[pool + ":" + i];
+    if (cached && unlocked) showAngles(cached);
+    else $("#anglesBox").hidden = true;
+  } else if (!$("#scriptBox").hidden) {
+    $("#scriptTxt").textContent = nine[i].script[lang];
+  }
+  $("#detailBox").hidden = false;
+}
+function showAngles(url){
+  $("#anglesMsg").textContent = "";
+  $("#anglesImg").src = url;
+  $("#anglesImg").style.display = "block";
+  $("#btnAnglesRetry").hidden = true;
+  $("#anglesBox").hidden = false;
+}
+function anglesPrompt(s){
+  const who = pool === "male" ? "the exact same man" : "the exact same woman";
+  const back = pool === "male"
+    ? "back view of the head showing the fade and clean neckline"
+    : "back view of the head showing the layers and length";
+  const colour = s.color ? "" : " Natural black hair colour in every panel.";
+  return "Create one clean 2x2 grid collage photo with exactly four panels in exactly " +
+    "2 rows and 2 columns, no extra rows and no extra panels. All four panels are equal " +
+    "size and aligned in a strict grid with thin white dividers, plain white background, " +
+    "showing " + who + ". Keep the exact same face, facial features, skin tone, skin " +
+    "texture, age and expression — do not beautify, smooth or alter the face. Keep the " +
+    "same clothing unchanged; do not add scarves, accessories or new clothing items. " +
+    "The identical hairstyle and identical hair color in all four panels: " + s.prompt +
+    ". Do not change the hairstyle or hair color between panels." + colour +
+    " Top-left panel: front view facing camera. Top-right panel: left side profile view, " +
+    "face pointing to the left edge of the panel, nose visible in profile. Bottom-left " +
+    "panel: right side profile view, face pointing to the right edge of the panel, nose " +
+    "visible in profile — not a back view. Bottom-right panel: " + back + ". " +
+    "Neat, smooth, salon-finished hair, no frizz. Photorealistic, even studio lighting, " +
+    "no text, no labels, no watermark.";
+}
+async function genAngles(){
+  if (!unlocked) return goUnlock();
+  if (sel < 0 || anglesBusy) return;
+  const key = pool + ":" + sel;
+  if (anglesCache[key]) { showAngles(anglesCache[key]); return; }
+  anglesBusy = true;
+  const btn = $("#btnAngles"); btn.disabled = true;
+  $("#anglesBox").hidden = false;
+  $("#anglesImg").removeAttribute("src");
+  $("#anglesImg").style.display = "none";
+  $("#btnAnglesRetry").hidden = true;
+  $("#anglesMsg").textContent = t().anglesWait;
+  $("#anglesBox").scrollIntoView({ behavior: "smooth", block: "center" });
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 90000);
+    const res = await fetch(CONFIG.SUPABASE_URL + "/functions/v1/generate-image", {
+      method: "POST",
+      headers: { "Content-Type": "application/json",
+                 "apikey": CONFIG.SUPABASE_ANON_KEY,
+                 "Authorization": "Bearer " + CONFIG.SUPABASE_ANON_KEY },
+      body: JSON.stringify({ image_base64: photoB64(), prompt: anglesPrompt(nine[sel]) }),
+      signal: ctl.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error("http-" + res.status);
+    const data = await res.json();
+    const raw = data && data.image;
+    if (!raw) throw new Error("no-image");
+    const url = String(raw).startsWith("data:") ? raw : "data:image/png;base64," + raw;
+    anglesCache[key] = url;
+    showAngles(url);
+  } catch(e) {
+    $("#anglesMsg").textContent = t().genFail;
+    $("#btnAnglesRetry").hidden = false;
+  } finally { anglesBusy = false; btn.disabled = false; }
+}
+function wrapLines(cx, text, maxW){
+  const units = text.includes(" ") ? text.split(" ") : text.split("");
+  const joiner = text.includes(" ") ? " " : "";
+  const lines = []; let cur = "";
+  units.forEach(u => {
+    const test = cur ? cur + joiner + u : u;
+    if (cx.measureText(test).width > maxW && cur) { lines.push(cur); cur = u; }
+    else cur = test;
+  });
+  if (cur) lines.push(cur);
+  return lines;
+}
+function drawCover(cx, img, dx, dy, dw, dh, sx, sy, sw, sh){
+  sx = sx || 0; sy = sy || 0; sw = sw || img.naturalWidth; sh = sh || img.naturalHeight;
+  const scale = Math.max(dw / sw, dh / sh);
+  const w = sw * scale, h = sh * scale;
+  cx.save();
+  cx.beginPath();
+  if (cx.roundRect) cx.roundRect(dx, dy, dw, dh, 28); else cx.rect(dx, dy, dw, dh);
+  cx.clip();
+  cx.drawImage(img, sx, sy, sw, sh, dx + (dw - w) / 2, dy + (dh - h) / 2, w, h);
+  cx.restore();
+}
+function chip(cx, text, x, y){
+  let size = 30;
+  cx.font = "800 " + size + "px sans-serif";
+  while (cx.measureText(text).width > 400 && size > 20) {
+    size -= 2; cx.font = "800 " + size + "px sans-serif";
+  }
+  const w = cx.measureText(text).width + 36;
+  cx.fillStyle = "rgba(20,32,28,.82)";
+  cx.beginPath();
+  if (cx.roundRect) cx.roundRect(x, y, w, 48, 24); else cx.rect(x, y, w, 48);
+  cx.fill();
+  cx.fillStyle = "#fff"; cx.textBaseline = "middle";
+  cx.fillText(text, x + 18, y + 26);
+  cx.textBaseline = "alphabetic";
+}
+async function makePoster(){
+  if (!unlocked) return goUnlock();
+  if (sel < 0) return;
+  const d = t(), s = nine[sel];
+  try {
+    const grid = new Image();
+    await new Promise((ok, bad) => { grid.onload = ok; grid.onerror = bad; grid.src = gridUrl; });
+    const cv = document.createElement("canvas");
+    cv.width = 1080; cv.height = 1350;
+    const cx = cv.getContext("2d");
+    cx.fillStyle = "#f6f3ec"; cx.fillRect(0, 0, 1080, 1350);
+    cx.fillStyle = "#14201c"; cx.font = "900 56px sans-serif";
+    cx.fillText("Cut", 56, 92);
+    cx.fillStyle = "#0b7a63";
+    cx.fillText("Cue", 56 + cx.measureText("Cut").width, 92);
+    cx.fillStyle = "#14201c"; cx.font = "900 62px sans-serif";
+    wrapLines(cx, d.posterHead, 968).slice(0, 2)
+      .forEach((ln, i) => cx.fillText(ln, 56, 185 + i * 74));
+    const py = 345, ph = 620, pw = 464;
+    drawCover(cx, photoImg, 56, py, pw, ph);
+    const gw = grid.naturalWidth / 3, gh = grid.naturalHeight / 3;
+    drawCover(cx, grid, 560, py, pw, ph, (sel % 3) * gw, Math.floor(sel / 3) * gh, gw, gh);
+    chip(cx, "Before", 76, py + ph - 68);
+    chip(cx, "#" + (sel + 1) + " " + s.name[lang], 580, py + ph - 68);
+    const url = CONFIG.SITE_URL + (myCode ? "?ref=" + myCode : "");
+    const qr = qrMatrix(url), qn = qr.length, qbox = 252, cell = qbox / (qn + 8);
+    cx.fillStyle = "#fff";
+    cx.beginPath();
+    if (cx.roundRect) cx.roundRect(56, 1010, qbox, qbox, 20); else cx.rect(56, 1010, qbox, qbox);
+    cx.fill();
+    cx.fillStyle = "#14201c";
+    for (let y = 0; y < qn; y++) for (let x = 0; x < qn; x++)
+      if (qr[y][x]) cx.fillRect(56 + (x + 4) * cell, 1010 + (y + 4) * cell,
+                                Math.ceil(cell), Math.ceil(cell));
+    cx.font = "900 42px sans-serif";
+    wrapLines(cx, d.posterScan, 640).slice(0, 3)
+      .forEach((ln, i) => cx.fillText(ln, 348, 1075 + i * 54));
+    cx.font = "600 25px sans-serif"; cx.fillStyle = "#6b7a74";
+    cx.fillText(url.replace("https://", ""), 348, 1245);
+    cx.font = "700 24px sans-serif";
+    const ai = "AI generated";
+    cx.fillText(ai, 1080 - 56 - cx.measureText(ai).width, 1300);
+    const blob = await new Promise(ok => cv.toBlob(ok, "image/png"));
+    if (!blob) throw new Error("no-blob");
+    $("#posterImg").src = URL.createObjectURL(blob);
+    $("#posterHint").textContent = d.posterHint;
+    $("#posterBox").hidden = false;
+    $("#posterBox").scrollIntoView({ behavior: "smooth", block: "center" });
+    const file = new File([blob], "cutcue-poster.png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: "CutCue" }); return; }
+      catch(e) { if (e && e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a");
+    a.href = $("#posterImg").src; a.download = "cutcue-poster.png";
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch(e) {
+    $("#posterImg").removeAttribute("src");
+    $("#posterHint").textContent = t().posterFail;
+    $("#posterBox").hidden = false;
+  }
+}
+function showScript(){
+  if (!unlocked) return goUnlock();
+  if (sel < 0) return;
+  $("#scriptTxt").textContent = nine[sel].script[lang];
+  $("#btnScriptCopy").textContent = t().scriptCopy;
+  $("#scriptBox").hidden = false;
+  $("#scriptBox").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+$("#btnPoster").addEventListener("click", makePoster);
+$("#btnAngles").addEventListener("click", genAngles);
+$("#btnAnglesRetry").addEventListener("click", genAngles);
+$("#btnScript").addEventListener("click", showScript);
+$("#btnScriptCopy").addEventListener("click", async () => {
+  const text = nine[sel].script[lang];
+  try { await navigator.clipboard.writeText(text); }
+  catch(e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+  }
+  const b = $("#btnScriptCopy"); b.textContent = t().copied;
+  setTimeout(() => { b.textContent = t().scriptCopy; }, 1600);
+});
 
 applyLang(detectLang());
 fetchSpots();
