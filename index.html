@@ -462,14 +462,17 @@ function pickNine(){
 function gridPrompt(){
   const who = pool === "male" ? "the exact same man" : "the exact same woman";
   const IDENTITY = "Keep the exact same face, facial features, skin tone, skin texture, age and " +
-    "expression in every panel — do not beautify, smooth or alter the face. Keep the same " +
-    "clothing unchanged; do not add scarves, accessories or new clothing items.";
-  const cell = i => nine[i].prompt + ((i === 4 || i === 7) ? "" : ", natural black hair");
+    "expression in every panel — do not beautify, smooth or alter the face. This is the same " +
+    "real person in all nine panels, not a model and not a different person. Keep any facial " +
+    "hair exactly as in the photo. Keep the same clothing unchanged; do not add scarves, " +
+    "accessories or new clothing items.";
+  const cell = i => nine[i].prompt + ((i === 4 || i === 7) ? "" : ", in the person's own natural hair colour");
   const list = "Top row, left to right: " + cell(0) + "; " + cell(1) + "; " + cell(2) +
     ". Middle row, left to right: " + cell(3) + "; center panel: " + cell(4) + "; " + cell(5) +
     ". Bottom row, left to right: " + cell(6) + "; middle panel: " + cell(7) + "; " + cell(8) + ".";
   const iso = "Only panel 5 (" + nine[4].prompt + ") and panel 8 (" + nine[7].prompt +
-    ") have dyed hair color; every other panel keeps natural black hair unchanged. " +
+    ") have dyed hair color; every other panel keeps the person's own natural hair colour " +
+    "exactly as in the photo, unchanged. " +
     "Do not put dyed, grey or coloured hair in any other panel. ";
   return "Create one clean 3x3 grid collage photo with exactly nine panels in exactly 3 rows and " +
     "3 columns, no extra rows, no extra panels, and no partial or cropped heads. All nine panels " +
@@ -792,13 +795,15 @@ function anglesPrompt(s){
   const back = pool === "male"
     ? "back view of the head showing the fade and clean neckline"
     : "back view of the head showing the layers and length";
-  const colour = s.color ? "" : " Natural black hair colour in every panel.";
+  const colour = s.color ? "" : " Keep the person's own natural hair colour, exactly as in the photo, in every panel.";
   return "Create one clean 2x2 grid collage photo with exactly four panels in exactly " +
     "2 rows and 2 columns, no extra rows and no extra panels. All four panels are equal " +
     "size and aligned in a strict grid with thin white dividers, plain white background, " +
     "showing " + who + ". Keep the exact same face, facial features, skin tone, skin " +
-    "texture, age and expression — do not beautify, smooth or alter the face. Keep the " +
-    "same clothing unchanged; do not add scarves, accessories or new clothing items. " +
+    "texture, age and expression — do not beautify, smooth or alter the face. This is the " +
+    "same real person in all four panels, not a model and not a different person. Keep any " +
+    "facial hair exactly as in the photo. Keep the same clothing unchanged; do not add " +
+    "scarves, accessories or new clothing items. " +
     "The identical hairstyle and identical hair color in all four panels: " + s.prompt +
     ". Do not change the hairstyle or hair color between panels." + colour +
     " Top-left panel: front view facing camera. Top-right panel: left side profile view, " +
